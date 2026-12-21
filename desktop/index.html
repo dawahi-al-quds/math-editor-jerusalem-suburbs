@@ -444,28 +444,34 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 .mline sub{font-size:.62em;line-height:1;vertical-align:-.28em}
 /* الكسور: بسط ومقام بمسافة واضحة عن الخط، والخط بطول الأطول مع حشوة */
 .frac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;margin:.06em .2em;line-height:1.28}
-.frac>.slot{padding:.1em .42em;line-height:1.3;min-width:.8em}
+.frac>.slot{padding:.12em .42em;line-height:1.35;min-width:.8em;white-space:nowrap}
 .frac>.bar{height:.055em;min-height:2px;background:currentColor;align-self:stretch;border-radius:2px;margin:.02em 0}
 .frac .frac{font-size:.92em;margin:.03em .14em}
 .frac .frac>.slot{padding:.06em .3em}
-/* الجذور: العلامة ملاصقة لخط المجذور دون قصّ */
-.root{display:inline-flex;align-items:center;vertical-align:middle;margin:.04em .14em;line-height:1.3}
-.root .rad{display:flex;align-items:center;justify-content:center;font-size:1.28em;line-height:1;padding:0 .02em .1em;margin-inline-end:-.14em}
-.root .radicand{border-top:.055em solid currentColor;padding:.07em .34em .04em .22em;display:flex;align-items:center;line-height:1.3}
-.root .rindex{font-size:.56em;line-height:1.1;align-self:flex-start;margin-top:.04em;margin-inline-end:-.28em;min-width:.55em;padding:0;z-index:1}
-[dir="rtl"] .root .rad{transform:scaleX(-1)}
-.root:has(.frac) .rad{font-size:2.15em}
-.root .radicand{line-height:1.18}
-.root:has(.frac) .radicand{padding-top:.02em}
-.root:has(.frac .frac) .rad{font-size:2.8em}
+/* الجذور: علامة مرسومة كشكل واحد متصل بخط المجذور العلوي، تكبر مع المجذور دون انفصال أو قصّ */
+.root{display:inline-flex;align-items:stretch;vertical-align:middle;margin:.04em .14em;line-height:1.3;position:relative}
+.root .rad{flex:0 0 .6em;width:.6em;align-self:stretch;position:relative;color:inherit;-webkit-text-fill-color:transparent;font-size:1em;line-height:1;padding:0;margin:0;overflow:visible}
+.root .rad::before{content:'';position:absolute;inset:0;background:currentColor;
+  -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 100' preserveAspectRatio='none'><path d='M1 1.6 H27 L14.5 95 L3 62 L8.5 56' fill='none' stroke='black' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 100' preserveAspectRatio='none'><path d='M1 3.5 H27 L14.5 95 L3 62 L8.5 56' fill='none' stroke='black' stroke-width='5' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>");
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.root .radicand{border-top:.06em solid currentColor;padding:.44em .34em .06em .55em;display:flex;align-items:center;line-height:1.35;margin-inline-start:-.06em}
+.root .rindex{font-size:.66em;line-height:1.1;position:absolute;top:.14em;inset-inline-start:.52em;min-width:.55em;padding:0;z-index:2}
+[dir="ltr"] .root .rad{transform:scaleX(-1)}
+[dir="ltr"] .root .radicand{margin-inline-start:0;margin-inline-end:-.06em}
+.root:has(.frac) .rad{flex-basis:.72em;width:.72em}
+.root:has(.frac .frac) .rad{flex-basis:.82em;width:.82em}
+/* رموز اتجاهية تُعكس في الكتابة العربية (المجموع والجداء والتكامل والمقارنات...) */
+[dir="rtl"] .dirsym{display:inline-block;transform:scaleX(-1)}
+.alif{display:inline-block;transform:translateY(.3em)}
 [dir="rtl"] .intsign{transform:scaleX(-1);display:inline-block}
+[dir="rtl"] .sumw .ssign:not(.intsign){transform:scaleX(-1);display:inline-block}
 /* الأسس والأدلة: أصغر وملاصقة للقاعدة دون انفصال أو تداخل */
 .pow{display:inline-flex;align-items:flex-start;vertical-align:middle;line-height:1.3}
 .pow>.base{padding-inline-end:0}
 .pow>.sup{font-size:.64em;line-height:1.15;margin-top:.08em;margin-inline-start:-.1em;padding-inline:0;min-width:.4em}
 .subw{display:inline-flex;align-items:flex-end;vertical-align:middle;line-height:1.3}
 .subw>.base{padding-inline-end:0}
-.subw>.sub{font-size:.64em;line-height:1.15;margin-bottom:.02em;margin-inline-start:-.08em;padding-inline:0;min-width:.4em}
+.subw>.sub{font-size:.64em;line-height:1.15;margin-bottom:.02em;margin-inline-start:.03em;padding-inline:0;min-width:.4em}
 .supsub{display:inline-flex;align-items:center;vertical-align:middle;line-height:1.3}
 .supsub .ss{display:inline-flex;flex-direction:column;justify-content:center;font-size:.64em;line-height:1.12;margin-inline-start:-.08em}
 .supsub .ss .slot{padding:0;min-width:.42em;min-height:.95em;text-align:start}
@@ -490,15 +496,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 /* النهايات والمجموع والجداء والتكامل: حدود متمركزة فوق الرمز وتحته */
 .limw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .16em;line-height:1.22}
 .limw .lname{font-weight:700;line-height:1.25}
-.limw .lsub{font-size:.66em;line-height:1.18;margin-top:.02em;padding:0 .1em;min-width:.6em}
+.limw .lsub{font-size:.72em;line-height:1.15;margin-top:-.04em;padding:0 .1em;min-width:.6em;white-space:nowrap}
 .sumw{display:inline-flex;align-items:center;vertical-align:middle;margin:.04em .14em;line-height:1.28}
 .sumw .scol{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.12}
-.sumw .ssign{font-size:1.62em;line-height:1;padding:.02em 0;font-family:'STIX Two Math','Cambria Math','Times New Roman',serif;font-style:italic}
-.sumw .sbound{font-size:.62em;line-height:1.18;padding:0 .16em;min-width:.62em;min-height:.95em}
+.sumw .ssign{font-size:1.95em;line-height:.92;padding:0;font-family:'STIX Two Math','Cambria Math','Times New Roman',serif;font-style:normal}
+.sumw .ssign.intsign{font-size:2.15em;font-style:italic;line-height:.9}
+.sumw .sbound{font-size:.66em;line-height:1.15;padding:0 .1em;min-width:.62em;min-height:.9em;white-space:nowrap}
+.sumw .scol>.sbound:first-child{margin-bottom:-.22em}
+.sumw .scol>.sbound:last-child{margin-top:-.22em}
 .sumw>.slot{padding-inline-start:.14em}
 /* رموز فوق الحرف وخطوط علوية/سفلية */
 .overw{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;line-height:1.25}
-.overw .ovsym{text-align:center;font-size:.72em;line-height:.95;letter-spacing:-.08em;margin-bottom:-.22em}
+.overw .ovsym{text-align:center;font-size:.85em;line-height:.9;letter-spacing:-.08em;margin-bottom:-.34em}
 .oline{border-top:.055em solid currentColor;padding-top:.08em}
 .uline{border-bottom:.055em solid currentColor;padding-bottom:.04em}
 .mline img.eqimg{max-width:100%;vertical-align:middle}
@@ -1041,7 +1050,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 const EQ_TAGS=new Set(['DIV','SPAN','BR','IMG','B','STRONG','I','EM','U','SUP','SUB']);
 const EQ_CLASSES=new Set(['mline','slot','frac','bar','root','rad','radicand','rindex','pow','base','sup',
  'subw','sub','supsub','ss','bigp','paren','xl','matrix','mgrid','detbar','cases','brace','crows','limw',
- 'lname','lsub','sumw','scol','ssign','intsign','sbound','overw','ovsym','oline','uline','eqimg','active-line']);
+ 'lname','lsub','dirsym','alif','sumw','scol','ssign','intsign','sbound','overw','ovsym','oline','uline','eqimg','active-line']);
 function sanitizeEqHTML(html){
   const doc=new DOMParser().parseFromString('<body>'+String(html||'')+'</body>','text/html');
   (function clean(node){
@@ -1154,7 +1163,7 @@ const integ=(up,lo,body)=>'<span class="sumw"'+CE+'><span class="scol">'+SL('sbo
 const summa=(up,lo,body)=>'<span class="sumw"'+CE+'><span class="scol">'+SL('sbound',up)+'<span class="ssign">Σ</span>'+SL('sbound',lo)+'</span>'+SL('',body)+'</span>';
 
 const READY=[
- ['القانون العام لحل المعادلة التربيعية','س = '+fr('−ب ± '+rt(pw('ب','٢')+' − ٤أج'),'٢ أ')],
+ ['القانون العام لحل المعادلة التربيعية','س = '+fr('−ب ± '+rt(pw('ب','٢')+' − ٤أج'),'٢ <span class="alif">أ</span>')],
  ['المميّز','Δ = '+pw('ب','٢')+' − ٤أج'],
  ['نظرية فيثاغورس',pw('أ','٢')+' + '+pw('ب','٢')+' = '+pw('ج','٢')],
  ['مساحة الدائرة','م = ط '+pw('نق','٢')],
@@ -1164,13 +1173,13 @@ const READY=[
  ['نقطة المنتصف',pr(fr(sb('س','١')+' + '+sb('س','٢'),'٢')+' ، '+fr(sb('ص','١')+' + '+sb('ص','٢'),'٢'))],
  ['معادلة الدائرة',pw(pr('س − أ'),'٢')+' + '+pw(pr('ص − ب'),'٢')+' = '+pw('نق','٢')],
  ['الحد العام — متتالية حسابية',sb('ح','ن')+' = أ + '+pr('ن − ١')+' د'],
- ['مجموع متتالية حسابية',sb('ج','ن')+' = '+fr('ن','٢')+' '+pr('٢أ + '+pr('ن − ١')+' د')],
+ ['مجموع متتالية حسابية',sb('ج','ن')+' = '+fr('ن','٢')+' '+pr('٢<span class="alif">أ</span> + '+pr('ن − ١')+' د')],
  ['الحد العام — متتالية هندسية',sb('ح','ن')+' = أ '+pw('ر','ن − ١')],
  ['تعريف المشتقة','ق′(س) = '+lim('هـ ← ٠',fr('ق(س + هـ) − ق(س)','هـ'))],
  ['تكامل محدّد',integ('ب','أ','ق(س) دس')+' = ع(ب) − ع(أ)'],
  ['نهاية اقتران',lim('س ← أ','ق(س)')+' = ل'],
  ['متطابقة مثلثية أساسية',pw('جا','٢')+' س + '+pw('جتا','٢')+' س = ١'],
- ['قانون الجيب',fr('أ','جا أ')+' = '+fr('ب','جا ب')+' = '+fr('ج','جا ج')],
+ ['قانون الجيب',fr('<span class="alif">أ</span>','جا <span class="alif">أ</span>')+' = '+fr('ب','جا ب')+' = '+fr('ج','جا ج')],
  ['قانون جيب التمام',pw('ج','٢')+' = '+pw('أ','٢')+' + '+pw('ب','٢')+' − ٢أب جتا ج'],
  ['مساحة المثلث','م = '+fr('١','٢')+' × القاعدة × الارتفاع'],
  ['احتمال حدث','ح(أ) = '+fr('عدد النواتج المواتية','عدد النواتج جميعها')],
@@ -1291,9 +1300,18 @@ function insertHTML(html,opts){
   }
   record(); refreshPlaceholder();
 }
+const DIRSYMS=new Set(['<','>','≤','≥','∀','¬','∂','∮','Σ','∑','Π','∏','∫','√']);
 function insertText(txt){
   const r=currentRange(); r.deleteContents();
-  const n=document.createTextNode(txt); r.insertNode(n);
+  let n;
+  if(editor.dir==='rtl'&&DIRSYMS.has(txt.trim())){
+    const sp=document.createElement('span'); sp.className='dirsym'; sp.dir='ltr'; sp.textContent=txt.trim();
+    const frag=document.createDocumentFragment();
+    if(/^\s/.test(txt))frag.appendChild(document.createTextNode(' '));
+    frag.appendChild(sp);
+    if(/\s$/.test(txt))frag.appendChild(document.createTextNode(' '));
+    n=frag.lastChild; r.insertNode(frag);
+  }else{ n=document.createTextNode(txt); r.insertNode(n); }
   const nr=document.createRange(); nr.setStartAfter(n); nr.collapse(true);
   const s=getSelection(); s.removeAllRanges(); s.addRange(nr); savedRange=nr.cloneRange();
   let p=n.parentNode; while(p&&p.contentEditable!=='true')p=p.parentNode; if(p)p.focus();
@@ -1345,6 +1363,7 @@ editor.addEventListener('keydown',e=>{
     return;
   }
   if(e.key===')'||e.key===']'||e.key==='}'){e.preventDefault(); moveSlot(1); return}
+  if(editor.dir==='rtl'&&(e.key==='<'||e.key==='>')){e.preventDefault(); insertText(' '+e.key+' '); return}
   if(e.key==='*'){e.preventDefault(); insertText(' × '); return}
   if(e.key==='-'){e.preventDefault(); insertText(' − '); return}
   if(editor.dir==='rtl'&&/^[0-9]$/.test(e.key)){e.preventDefault(); insertText(AR[+e.key]); return}
@@ -1408,7 +1427,8 @@ function previewOf(html){
 }
 function symBtn(txt,insert,title){
   const b=document.createElement('button');
-  b.className='sym'; b.type='button'; b.innerHTML=esc(txt);
+  b.className='sym'; b.type='button';
+  b.innerHTML=(typeof DIRSYMS!=='undefined'&&DIRSYMS.has(txt))?'<span class="dirsym" dir="ltr">'+esc(txt)+'</span>':esc(txt);
   if(title)b.title=title;
   b.addEventListener('mousedown',e=>e.preventDefault());
   b.addEventListener('click',()=>insertText(insert!=null?insert:txt));
@@ -1480,7 +1500,7 @@ const OPS=['+','−','×','÷','=','≠','≈','≡','<','>','≤','≥','±','�
   [['limit','نهاية'],['deriv','مشتقة أولى'],['deriv2','مشتقة ثانية'],['partial','مشتقة جزئية'],['func','اقتران'],['pow','قوة']]
     .forEach(([k,l])=>g.appendChild(tplBtn(T[k],l)));
   g=section(C,'التكامل والمجاميع','tplgrid');
-  [['integral','تكامل محدّد'],['integral0','تكامل غير محدّد'],['integral2','تكامل ثنائي'],['sum','مجموع Σ'],['product','جداء Π'],['frac','كسر']]
+  [['integral','تكامل محدّد'],['integral0','تكامل غير محدّد'],['integral2','تكامل ثنائي'],['sum','مجموع'],['product','جداء'],['frac','كسر']]
     .forEach(([k,l])=>g.appendChild(tplBtn(T[k],l)));
   g=section(C,'رموز التفاضل');
   ['دس','دص','دع','Δس','Δص','′','″','∞','←','∂','∇','∮','→','٠⁺','٠⁻'].forEach(s=>g.appendChild(symBtn(s,s==='←'||s==='→'?' '+s+' ':s)));
@@ -1599,6 +1619,15 @@ async function equationCanvas(){
         ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
       }
     });
+    if(el.classList.contains('rad')){
+      /* علامة الجذر المرسومة: شكل واحد متصل بخط المجذور */
+      const rtl=editor.dir==='rtl', X=f=>rtl?r.left+r.width*f:r.right-r.width*f, Y=f=>r.top+r.height*f;
+      ctx.strokeStyle=cs.color==='rgba(0, 0, 0, 0)'?(bg==='#12222e'?'#ffffff':(editor.style.color||'#12222e')):cs.color;
+      ctx.lineWidth=Math.max(2,r.width*.09); ctx.lineJoin='round'; ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(X(.03),Y(.035)); ctx.lineTo(X(.79),Y(.035)); ctx.lineTo(X(.43),Y(.95));
+      ctx.lineTo(X(.09),Y(.62)); ctx.lineTo(X(.25),Y(.56)); ctx.stroke();
+    }
     if(el.tagName==='IMG'&&el.complete&&el.naturalWidth){
       try{ctx.drawImage(el,r.left,r.top,r.width,r.height)}catch(e){}
     }
@@ -1606,7 +1635,7 @@ async function equationCanvas(){
   const walker=document.createTreeWalker(wrap,NodeFilter.SHOW_TEXT);
   let tn;
   while((tn=walker.nextNode())){
-    if(!tn.textContent.trim())continue;
+    if(!tn.textContent.trim()||tn.parentElement.classList.contains('rad'))continue;
     const parent=tn.parentElement, cs=getComputedStyle(parent);
     const range=document.createRange(); range.selectNodeContents(tn);
     const rects=Array.from(range.getClientRects()).filter(r=>r.width>0);
