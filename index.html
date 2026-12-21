@@ -437,15 +437,23 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 <style id="math-css">
 /* ===== تنسيق المعادلات الاحترافي (المحرر والتصدير وأوراق العمل) ===== */
 .mline{font-family:var(--eqfont,'Amiri','Traditional Arabic','Times New Roman',serif);line-height:1.75;min-height:1.6em;padding:.22em 0;outline:none;white-space:pre-wrap;word-break:break-word}
-.mline .slot{display:inline-block;min-width:.42em;min-height:1em;padding:.03em .05em;text-align:center;outline:none;border-radius:.18em;line-height:1.32;vertical-align:middle}
-.mline .slot:empty{min-width:.72em}
-.mline .slot:empty::before{content:'□';opacity:.35;font-size:.78em}
+.mline .slot{display:inline-block;position:relative;box-sizing:border-box;min-width:.42em;min-height:1em;padding:.03em .05em;text-align:center;outline:none;border-radius:.18em;line-height:1.32;vertical-align:middle}
+.mline .slot:empty{min-width:.82em;min-height:1.24em;background:rgba(15,118,110,.055);border-radius:.16em}
+.mline .slot:empty::before{content:'';position:absolute;inset:.09em .1em;border:.052em dashed #15917b;border-radius:.13em;pointer-events:none}
+.mline .slot.sup:empty,.mline .slot.sub:empty,.mline .slot.sbound:empty,.mline .slot.rindex:empty,.mline .slot.lsub:empty{min-width:.72em;min-height:1.08em}
+.mline .slot.sup:empty::before,.mline .slot.sub:empty::before,.mline .slot.sbound:empty::before,.mline .slot.rindex:empty::before,.mline .slot.lsub:empty::before{inset:.07em .08em;border-width:.045em}
+.mline .slot.radicand:empty{min-width:1.12em;min-height:1.5em;padding:.3em .18em .06em}
+.frac>.slot:empty{min-width:1.12em;min-height:1.08em;padding:.1em .18em}
+.sumw .scol:has(.sbound:empty)>.sbound:first-child{margin-bottom:.02em}
+.sumw .scol:has(.sbound:empty)>.sbound:last-child{margin-top:.02em}
+.eq-export .slot:empty{background:transparent!important;box-shadow:none!important}
+.eq-export .slot:empty::before{display:none!important}
 .mline sup{font-size:.62em;line-height:1;vertical-align:.62em}
 .mline sub{font-size:.62em;line-height:1;vertical-align:-.28em}
 /* الكسور: بسط ومقام بمسافة واضحة عن الخط، والخط بطول الأطول مع حشوة */
 .frac{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:middle;margin:.06em .2em;line-height:1.28}
 .frac>.slot{padding:.12em .42em;line-height:1.35;min-width:.8em;white-space:nowrap}
-.frac>.bar{height:.055em;min-height:2px;background:currentColor;align-self:stretch;border-radius:2px;margin:.02em 0}
+.frac>.bar{height:.1em;min-height:3px;background:currentColor;align-self:stretch;border-radius:2px;margin:.02em 0}
 .frac .frac{font-size:.92em;margin:.03em .14em}
 .frac .frac>.slot{padding:.06em .3em}
 /* الجذور: حرف الجذر نفسه من خط رياضي (كما في المحررات العربية)، معكوساً في الكتابة العربية
@@ -453,10 +461,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 .root{display:inline-flex;align-items:stretch;vertical-align:middle;margin:.04em .14em;line-height:1.3;position:relative}
 .root .rad{flex:0 0 .62em;width:.62em;height:1em;align-self:flex-start;position:relative;color:inherit;
   font-family:'Cambria Math','STIX Two Math','Amiri','Traditional Arabic','Times New Roman',serif;
-  font-size:1.24em;line-height:1;padding:0;margin:.03em 0 0;overflow:visible;
+  font-size:1.24em;font-weight:700;-webkit-text-stroke:.032em currentColor;line-height:1;padding:0;margin:.03em 0 0;overflow:visible;
   display:flex;align-items:flex-start;justify-content:center;
   transform:scale(.9,1.4);transform-origin:50% 0}
-.root .radicand{border-top:.055em solid currentColor;border-radius:0;padding:.27em .46em .04em .3em;display:flex;align-items:center;line-height:1.3;margin-inline-start:-.24em}
+.root .radicand{border-top:.11em solid currentColor;border-radius:0;padding:.27em .46em .04em .3em;display:flex;align-items:center;line-height:1.3;margin-inline-start:-.29em}
 .root .rindex{font-size:.64em;line-height:1.1;position:absolute;top:.34em;inset-inline-start:.16em;min-width:.55em;padding:0;z-index:2}
 [dir="ltr"] .root .rad{transform:scale(.9,1.4)}
 [dir="ltr"] .root .radicand{margin-inline-start:0;margin-inline-end:-.24em}
@@ -483,7 +491,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 .supsub .ss .slot{padding:0;min-width:.42em;min-height:.95em;text-align:start}
 /* الأقواس والقيمة المطلقة: تكبر مع محتواها */
 .bigp{display:inline-flex;align-items:center;vertical-align:middle;margin:0 .06em;line-height:1.3}
-.bigp .paren{font-size:1.55em;font-weight:300;line-height:.95;font-family:'Times New Roman',serif;align-self:center}
+.bigp .paren{font-size:1.55em;font-weight:500;line-height:.95;font-family:'Times New Roman',serif;align-self:center}
 .bigp .paren.xl{font-size:2.2em}
 .bigp:has(.frac,.root,.matrix,.cases) .paren{font-size:2.55em}
 .bigp:has(.frac .frac,.root .frac) .paren{font-size:3.1em}
@@ -492,10 +500,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 .matrix{display:inline-flex;align-items:center;vertical-align:middle;margin:.05em .16em;line-height:1.3}
 .matrix .mgrid{display:grid;gap:.32em .85em;padding:.3em .4em;align-items:center;justify-items:center}
 .matrix .mgrid .slot{min-width:1.05em;padding:.04em .1em}
-.matrix .paren{font-size:2.25em;font-weight:300;line-height:.95;font-family:'Times New Roman',serif;align-self:center}
+.matrix .paren{font-size:2.25em;font-weight:500;line-height:.95;font-family:'Times New Roman',serif;align-self:center}
 .matrix .detbar{border-inline-start:.06em solid currentColor;align-self:stretch;margin:.08em .12em}
 .cases{display:inline-flex;align-items:center;vertical-align:middle;margin:.05em .16em;line-height:1.3}
-.cases .brace{font-size:2.35em;font-weight:300;line-height:.95;font-family:'Times New Roman',serif;align-self:center}
+.cases .brace{font-size:2.35em;font-weight:500;line-height:.95;font-family:'Times New Roman',serif;align-self:center}
 [dir="rtl"] .cases .brace{transform:scaleX(-1)}
 .cases .crows{display:flex;flex-direction:column;gap:.3em;text-align:start;padding:.18em .1em}
 .cases .crows .slot{text-align:start}
@@ -505,7 +513,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 .limw .lsub{font-size:.72em;line-height:1.15;margin-top:-.04em;padding:0 .1em;min-width:.6em;white-space:nowrap}
 .sumw{display:inline-flex;align-items:center;vertical-align:middle;margin:.04em .14em;line-height:1.28}
 .sumw .scol{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.12}
-.sumw .ssign{font-size:1.95em;line-height:.92;padding:0;font-family:'STIX Two Math','Cambria Math','Times New Roman',serif;font-style:normal}
+.sumw .ssign{font-size:1.95em;line-height:.92;padding:0;font-family:'STIX Two Math','Cambria Math','Noto Sans Math','Times New Roman',serif;font-style:normal;font-weight:700;-webkit-text-stroke:.006em currentColor}
 .sumw .ssign.intsign{font-size:2.15em;font-style:italic;line-height:.9}
 .sumw .sbound{font-size:.66em;line-height:1.15;padding:0 .1em;min-width:.62em;min-height:.9em;white-space:nowrap}
 .sumw .scol>.sbound:first-child{margin-bottom:-.22em}
@@ -514,8 +522,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 /* رموز فوق الحرف وخطوط علوية/سفلية */
 .overw{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;line-height:1.25}
 .overw .ovsym{text-align:center;font-size:.85em;line-height:.9;letter-spacing:-.08em;margin-bottom:-.34em}
-.oline{border-top:.055em solid currentColor;padding-top:.08em}
-.uline{border-bottom:.055em solid currentColor;padding-bottom:.04em}
+.oline{border-top:.08em solid currentColor;padding-top:.08em}
+.uline{border-bottom:.08em solid currentColor;padding-bottom:.04em}
 .mline img.eqimg{max-width:100%;vertical-align:middle}
 </style>
 <style>
@@ -605,9 +613,9 @@ label.chk input{width:19px;height:19px;accent-color:var(--teal)}
   background-size:26px 26px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
 .paper.dragover{outline:3px dashed var(--teal);outline-offset:-8px}
 #eq-editor{font-size:30px}
-#eq-editor .mline{padding:2px 6px;border-radius:8px}
+#eq-editor .mline{padding:8px 16px;border-radius:8px}
 #eq-editor .mline.active-line{background:rgba(15,118,110,.06)}
-#eq-editor .slot:focus{background:rgba(201,168,106,.22);box-shadow:0 0 0 1.5px var(--gold)}
+#eq-editor .slot:focus{background:rgba(15,118,110,.075);box-shadow:0 0 0 1.5px rgba(21,145,123,.55)}
 .paper .placeholder{position:absolute;top:36px;inset-inline-start:42px;color:#93a7b4;font-size:17px;
   font-family:'Tajawal',sans-serif;pointer-events:none;line-height:1.9;max-width:85%}
 .export-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:13px 14px;border-top:1px solid var(--line)}
@@ -1569,6 +1577,7 @@ async function equationCanvas(){
   const pt=+$('#word-size').value, scale=+$('#export-scale').value;
   const bg=exportBackground();
   const wrap=document.createElement('div');
+  wrap.className='eq-export';
   wrap.dir=editor.dir;
   wrap.style.cssText='display:inline-block;width:max-content;padding:20px 40px;'+
     'font-size:'+(pt*96/72*1.55)+'px;'+
@@ -1638,7 +1647,7 @@ async function equationCanvas(){
       ctx.translate(r.left+r.width/2,r.top);
       ctx.scale((rtl?-1:1)*sx,sy);
       ctx.direction='ltr'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-      ctx.fillText('√',0,m.actualBoundingBoxAscent||parseFloat(cs.fontSize)*.8);
+      const radY=m.actualBoundingBoxAscent||parseFloat(cs.fontSize)*.8; ctx.lineWidth=parseFloat(cs.fontSize)*.052; ctx.strokeStyle=ctx.fillStyle; ctx.strokeText('√',0,radY); ctx.fillText('√',0,radY);
       ctx.restore();
     }
     if(el.tagName==='IMG'&&el.complete&&el.naturalWidth){
