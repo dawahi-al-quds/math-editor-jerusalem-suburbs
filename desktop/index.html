@@ -440,8 +440,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 .mline .slot{display:inline-block;position:relative;box-sizing:border-box;min-width:.42em;min-height:1em;padding:.03em .05em;text-align:center;outline:none;border-radius:.18em;line-height:1.32;vertical-align:middle}
 .mline .slot:empty{min-width:.72em}
 .mline .slot:empty::before{content:'□';opacity:.35;font-size:.78em}
-.mline .slot.radicand:empty{min-width:1.12em;min-height:1.5em;padding:.3em .18em .06em;background:rgba(15,118,110,.055);border-radius:.16em}
-.mline .slot.radicand:empty::before{content:'';position:absolute;inset:.09em .1em;border:.052em dashed #15917b;border-radius:.13em;pointer-events:none}
+.mline .slot.radicand:empty{min-width:1.72em;min-height:1.5em;padding:.3em .18em .06em;background:rgba(15,118,110,.055);border-radius:.16em}
+.mline .slot.radicand:empty::before{content:'';position:absolute;top:.09em;bottom:.09em;inset-inline-start:.58em;inset-inline-end:.1em;border:.052em dashed #15917b;border-radius:.13em;pointer-events:none}
 .eq-export .slot.radicand:empty{background:transparent!important;box-shadow:none!important}
 .eq-export .slot.radicand:empty::before{display:none!important}
 .mline sup{font-size:.62em;line-height:1;vertical-align:.62em}
@@ -452,27 +452,26 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 .frac>.bar{height:.055em;min-height:2px;background:currentColor;align-self:stretch;border-radius:2px;margin:.02em 0}
 .frac .frac{font-size:.92em;margin:.03em .14em}
 .frac .frac>.slot{padding:.06em .3em}
-/* الجذور: حرف الجذر نفسه من خط رياضي (كما في المحررات العربية)، معكوساً في الكتابة العربية
-   وممدوداً عمودياً بقدر ارتفاع المجذور، وخط علوي متصل بطرفه فوق المجذور */
+/* الجذور: علامة SVG مضمّنة بمسار مطبوع سميك، لا تعتمد على خطوط الجهاز؛
+   باتجاهها العربي (العلامة يمين المجذور والخط يمتد يساراً فوقه) وتتمدد مع ارتفاعه */
 .root{display:inline-flex;align-items:stretch;vertical-align:middle;margin:.04em .14em;line-height:1.3;position:relative}
-.root .rad{flex:0 0 .62em;width:.62em;height:1em;align-self:flex-start;position:relative;color:inherit;
-  font-family:'STIX Two Math','Cambria Math','Amiri','Traditional Arabic','Times New Roman',serif;
-  font-size:1.24em;font-weight:700;-webkit-text-stroke:.055em currentColor;line-height:1;padding:0;margin:.03em 0 0;overflow:visible;
-  display:flex;align-items:flex-start;justify-content:center;
-  transform:scale(.9,1.4);transform-origin:50% 0}
-.root .radicand{border-top:.11em solid currentColor;border-radius:0;padding:.27em .46em .04em .3em;display:flex;align-items:center;line-height:1.3;margin-inline-start:-.29em}
-.root .rindex{font-size:.64em;line-height:1.1;position:absolute;top:.34em;inset-inline-start:.16em;min-width:.55em;padding:0;z-index:2}
-[dir="ltr"] .root .rad{transform:scale(.9,1.4)}
-[dir="ltr"] .root .radicand{margin-inline-start:0;margin-inline-end:-.24em}
-.root:has(.bigp) .rad{flex-basis:.8em;width:.8em;font-size:1.62em;transform:scale(.98,2)}
-[dir="ltr"] .root:has(.bigp) .rad{transform:scale(.98,2)}
-.root:has(.frac) .rad{flex-basis:.86em;width:.86em;font-size:1.76em;transform:scale(1,2.14)}
-[dir="ltr"] .root:has(.frac) .rad{transform:scale(1,2.14)}
-.root:has(.frac .frac,.matrix,.cases) .rad{flex-basis:.9em;width:.9em;font-size:1.88em;transform:scale(.96,2.46)}
-[dir="ltr"] .root:has(.frac .frac,.matrix,.cases) .rad{transform:scale(.96,2.46)}
+.root .rad{flex:0 0 .66em;width:.66em;align-self:stretch;position:relative;color:inherit;font-size:1em;line-height:1;padding:0;margin:0;overflow:hidden;
+  background:currentColor;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100' preserveAspectRatio='none'%3E%3Cpath d='M30 0H48L36 74L50 52L60 60L36 100H18Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100' preserveAspectRatio='none'%3E%3Cpath d='M30 0H48L36 74L50 52L60 60L36 100H18Z'/%3E%3C/svg%3E");
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.root .radicand{border-top:.11em solid currentColor;border-radius:0;padding:.27em .72em .04em .3em;display:flex;align-items:center;line-height:1.3;margin-inline-start:-.52em}
+.root .rindex{font-size:.64em;line-height:1.1;position:absolute;top:38%;inset-inline-start:-.24em;min-width:.4em;padding:0;z-index:2}
+[dir="ltr"] .root .rad{transform:scaleX(-1)}
+[dir="ltr"] .root .radicand{margin-inline-start:0;margin-inline-end:-.52em;padding:.27em .3em .04em .72em}
+.root:has(.bigp) .rad{flex-basis:.8em;width:.8em}
+.root:has(.frac) .rad{flex-basis:.86em;width:.86em}
+.root:has(.frac .frac,.matrix,.cases) .rad{flex-basis:.92em;width:.92em}
 /* رموز اتجاهية تُعكس في الكتابة العربية (المجموع والجداء والتكامل والمقارنات...) */
 [dir="rtl"] .dirsym{display:inline-block;transform:scaleX(-1)}
-.radsym{font-family:'STIX Two Math','Cambria Math','Amiri',serif;font-weight:700;-webkit-text-stroke:.05em currentColor}
+[dir="rtl"] .dirsym.radsym{transform:none}
+.radsym{display:inline-block;width:.62em;height:1.05em;vertical-align:-.18em;color:inherit;background:currentColor;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100' preserveAspectRatio='none'%3E%3Cpath d='M30 0H48L36 74L50 52L60 60L36 100H18Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100' preserveAspectRatio='none'%3E%3Cpath d='M30 0H48L36 74L50 52L60 60L36 100H18Z'/%3E%3C/svg%3E");
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+[dir="ltr"] .radsym{transform:scaleX(-1)}
 .alif{display:inline-block;transform:translateY(.3em)}
 [dir="rtl"] .intsign{transform:scaleX(-1);display:inline-block}
 [dir="rtl"] .sumw .ssign:not(.intsign){transform:scaleX(-1);display:inline-block}
@@ -1634,20 +1633,16 @@ async function equationCanvas(){
       }
     });
     if(el.classList.contains('rad')){
-      /* حرف الجذر من الخط الرياضي نفسه، معكوساً عربياً وممدوداً بقدر ارتفاع المجذور */
+      /* نفس مسار SVG للعلامة، مرسوماً مباشرة عند تعذّر التصدير الأساسي في سفاري */
       const rtl=editor.dir==='rtl';
-      ctx.fillStyle=cs.color==='rgba(0, 0, 0, 0)'?(bg==='#12222e'?'#ffffff':(editor.style.color||'#12222e')):cs.color;
-      ctx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
-      const m=ctx.measureText('√');
-      const inkH=(m.actualBoundingBoxAscent||parseFloat(cs.fontSize)*.8)+(m.actualBoundingBoxDescent||0);
-      const inkW=(m.actualBoundingBoxLeft||0)+(m.actualBoundingBoxRight||m.width);
-      const sy=inkH>0?(r.height*.99)/inkH:1, sx=inkW>0?(r.width*.96)/inkW:1;
-      ctx.save();
-      ctx.translate(r.left+r.width/2,r.top);
-      ctx.scale((rtl?-1:1)*sx,sy);
-      ctx.direction='ltr'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-      const radY=m.actualBoundingBoxAscent||parseFloat(cs.fontSize)*.8; ctx.lineWidth=parseFloat(cs.fontSize)*.052; ctx.strokeStyle=ctx.fillStyle; ctx.strokeText('√',0,radY); ctx.fillText('√',0,radY);
-      ctx.restore();
+      ctx.fillStyle=getComputedStyle(el.parentElement).color;
+      const pts=[[30,0],[48,0],[36,74],[50,52],[60,60],[36,100],[18,100]];
+      ctx.beginPath();
+      pts.forEach(([px,py],i)=>{
+        const x=r.left+(rtl?px/64:1-px/64)*r.width, y=r.top+py/100*r.height;
+        i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      });
+      ctx.closePath(); ctx.fill();
     }
     if(el.tagName==='IMG'&&el.complete&&el.naturalWidth){
       try{ctx.drawImage(el,r.left,r.top,r.width,r.height)}catch(e){}
