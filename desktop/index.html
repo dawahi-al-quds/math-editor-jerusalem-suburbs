@@ -819,6 +819,7 @@ footer{max-width:1440px;margin:0 auto;padding:6px 20px 30px;color:var(--muted);f
           <button class="btn" id="btn-save-eq">☆ حفظ المعادلة</button>
           <button class="btn navy" id="btn-download-png">تنزيل PNG</button>
           <button class="btn primary" id="btn-copy-img">نسخ كصورة</button>
+          <button class="btn primary" id="btn-insert-word" style="display:none;background:#185abd;border-color:#185abd">إدراج في Word</button>
         </div>
       </div>
 
@@ -2464,6 +2465,57 @@ $('#saved-download').addEventListener('click',saveWorkFile);
 $('#ws-open-file').addEventListener('click',()=>$('#ws-file').click());
 $('#saved-open').addEventListener('click',()=>$('#ws-file').click());
 $('#ws-file').addEventListener('change',e=>{openWorkFile(e.target.files[0]);e.target.value=''});
+</script>
+
+<script>
+/* ===== إضافة Word (Office Add-in) =====
+   يعمل فقط عند الفتح من داخل Word عبر word-addin.html (?word=1).
+   في المتصفح العادي لا يُحمَّل Office.js ولا يظهر الزر، فلا يتأثر عمل التطبيق. */
+(function(){
+  var inWord = /[?&]word=1(&|$)/.test(location.search);
+  if(!inWord) return;
+  var sc = document.createElement('script');
+  sc.src = 'https://appsforoffice.microsoft.com/lib/1/hosted/office.js';
+  sc.onload = function(){
+    if(typeof Office === 'undefined' || !Office.onReady) return;
+    Office.onReady(function(info){
+      if(!info || info.host !== Office.HostType.Word) return;
+      var btn = document.getElementById('btn-insert-word');
+      if(!btn) return;
+      btn.style.display = '';
+      btn.addEventListener('click', async function(){
+        if(typeof equationIsEmpty === 'function' && equationIsEmpty()){ toast('اكتب معادلة أولًا'); return; }
+        btn.disabled = true;
+        try{
+          var blob = await equationPNGBlob();
+          var dataUrl = await new Promise(function(res,rej){
+            var r = new FileReader();
+            r.onload = function(){ res(r.result); };
+            r.onerror = rej;
+            r.readAsDataURL(blob);
+          });
+          var b64 = String(dataUrl).split(',')[1];
+          if(typeof Word !== 'undefined' && Word.run){
+            await Word.run(async function(ctx){
+              ctx.document.getSelection().insertInlinePictureFromBase64(b64, Word.InsertLocation.replace);
+              await ctx.sync();
+            });
+          }else{
+            await new Promise(function(res,rej){
+              Office.context.document.setSelectedDataAsync(b64,
+                {coercionType: Office.CoercionType.Image},
+                function(r){ r.status === Office.AsyncResultStatus.Succeeded ? res() : rej(r.error); });
+            });
+          }
+          toast('أُدرجت المعادلة في مستند Word');
+        }catch(e){
+          toast('تعذّر الإدراج في Word — جرّب زر نسخ كصورة ثم الصق');
+        }finally{ btn.disabled = false; }
+      });
+    });
+  };
+  document.head.appendChild(sc);
+})();
 </script>
 </body>
 </html>
