@@ -8,7 +8,7 @@
 <title>الإشراف التربوي للرياضيات - ضواحي القدس</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;700&family=STIX+Two+Math&display=swap" rel="stylesheet">
 <script>
 /* html2canvas.min.js (MIT) - embedded for offline use */
 /*!
@@ -456,8 +456,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
    وممدوداً عمودياً بقدر ارتفاع المجذور، وخط علوي متصل بطرفه فوق المجذور */
 .root{display:inline-flex;align-items:stretch;vertical-align:middle;margin:.04em .14em;line-height:1.3;position:relative}
 .root .rad{flex:0 0 .62em;width:.62em;height:1em;align-self:flex-start;position:relative;color:inherit;
-  font-family:'Cambria Math','STIX Two Math','Amiri','Traditional Arabic','Times New Roman',serif;
-  font-size:1.24em;font-weight:700;-webkit-text-stroke:.032em currentColor;line-height:1;padding:0;margin:.03em 0 0;overflow:visible;
+  font-family:'STIX Two Math','Cambria Math','Amiri','Traditional Arabic','Times New Roman',serif;
+  font-size:1.24em;font-weight:700;-webkit-text-stroke:.055em currentColor;line-height:1;padding:0;margin:.03em 0 0;overflow:visible;
   display:flex;align-items:flex-start;justify-content:center;
   transform:scale(.9,1.4);transform-origin:50% 0}
 .root .radicand{border-top:.11em solid currentColor;border-radius:0;padding:.27em .46em .04em .3em;display:flex;align-items:center;line-height:1.3;margin-inline-start:-.29em}
@@ -472,6 +472,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 [dir="ltr"] .root:has(.frac .frac,.matrix,.cases) .rad{transform:scale(.96,2.46)}
 /* رموز اتجاهية تُعكس في الكتابة العربية (المجموع والجداء والتكامل والمقارنات...) */
 [dir="rtl"] .dirsym{display:inline-block;transform:scaleX(-1)}
+.radsym{font-family:'STIX Two Math','Cambria Math','Amiri',serif;font-weight:700;-webkit-text-stroke:.05em currentColor}
 .alif{display:inline-block;transform:translateY(.3em)}
 [dir="rtl"] .intsign{transform:scaleX(-1);display:inline-block}
 [dir="rtl"] .sumw .ssign:not(.intsign){transform:scaleX(-1);display:inline-block}
@@ -602,6 +603,8 @@ label.chk input{width:19px;height:19px;accent-color:var(--teal)}
 .toolbar .tbtn.on{background:var(--teal);color:#fff}
 .toolbar .tbtn small{font-size:11.5px;font-weight:800}
 .toolbar select{max-width:150px}
+#zoom-label{direction:ltr;unicode-bidi:isolate}
+#word-size{unicode-bidi:isolate}
 .paper-wrap{padding:14px}
 .paper{background:var(--paper);color:#12222e;border-radius:12px;border:1px solid var(--line);
   min-height:300px;padding:30px 34px;position:relative;
@@ -765,11 +768,11 @@ footer{max-width:1440px;margin:0 auto;padding:6px 20px 30px;color:var(--muted);f
 <!-- ============ محرر المعادلات ============ -->
 <section class="mode on" id="mode-editor">
   <div class="card toolbar" role="toolbar" aria-label="شريط أدوات المحرر">
-    <button class="tbtn" id="btn-undo" title="تراجع (Ctrl+Z)" aria-label="تراجع">↩</button>
-    <button class="tbtn" id="btn-redo" title="إعادة (Ctrl+Y)" aria-label="إعادة">↪</button>
+    <button class="tbtn" id="btn-undo" title="تراجع (Ctrl+Z)" aria-label="تراجع">↪</button>
+    <button class="tbtn" id="btn-redo" title="إعادة (Ctrl+Y)" aria-label="إعادة">↩</button>
     <span class="sep"></span>
     <button class="tbtn" id="btn-zoomin" title="تكبير المعاينة" aria-label="تكبير">＋</button>
-    <span id="zoom-label" style="font-weight:800;font-size:13px;min-width:52px;text-align:center">١٠٠٪</span>
+    <span id="zoom-label" dir="ltr" style="font-weight:800;font-size:13px;min-width:52px;text-align:center">١٠٠٪</span>
     <button class="tbtn" id="btn-zoomout" title="تصغير المعاينة" aria-label="تصغير">－</button>
     <span class="sep"></span>
     <button class="tbtn align-btn on" data-align="right" title="محاذاة السطر لليمين" aria-label="محاذاة لليمين">☰</button>
@@ -853,9 +856,9 @@ footer{max-width:1440px;margin:0 auto;padding:6px 20px 30px;color:var(--muted);f
           <input type="color" id="bg-color" value="#ffffff" title="لون الخلفية المخصص" aria-label="لون الخلفية المخصص" style="display:none">
           <label class="f">دقة التصدير
             <select id="export-scale">
-              <option value="2">عالية ×٢</option>
-              <option value="3" selected>فائقة ×٣</option>
-              <option value="4">للطباعة ×٤</option>
+              <option value="2">عالية ٢×</option>
+              <option value="3" selected>فائقة ٣×</option>
+              <option value="4">للطباعة ٤×</option>
             </select>
           </label>
           <span class="grow"></span>
@@ -1060,7 +1063,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 const EQ_TAGS=new Set(['DIV','SPAN','BR','IMG','B','STRONG','I','EM','U','SUP','SUB']);
 const EQ_CLASSES=new Set(['mline','slot','frac','bar','root','rad','radicand','rindex','pow','base','sup',
  'subw','sub','supsub','ss','bigp','paren','xl','matrix','mgrid','detbar','cases','brace','crows','limw',
- 'lname','lsub','dirsym','alif','sumw','scol','ssign','intsign','sbound','overw','ovsym','oline','uline','eqimg','active-line']);
+ 'lname','lsub','dirsym','radsym','alif','sumw','scol','ssign','intsign','sbound','overw','ovsym','oline','uline','eqimg','active-line']);
 function sanitizeEqHTML(html){
   const doc=new DOMParser().parseFromString('<body>'+String(html||'')+'</body>','text/html');
   (function clean(node){
@@ -1310,12 +1313,12 @@ function insertHTML(html,opts){
   }
   record(); refreshPlaceholder();
 }
-const DIRSYMS=new Set(['<','>','≤','≥','∀','¬','∂','∮','Σ','∑','Π','∏','∫','√']);
+const DIRSYMS=new Set(['<','>','≤','≥','Σ','∑','Π','∏','∫','√']);
 function insertText(txt){
   const r=currentRange(); r.deleteContents();
   let n;
   if(editor.dir==='rtl'&&DIRSYMS.has(txt.trim())){
-    const sp=document.createElement('span'); sp.className='dirsym'; sp.dir='ltr'; sp.textContent=txt.trim();
+    const sp=document.createElement('span'); sp.className='dirsym'+(txt.trim()==='√'?' radsym':''); sp.dir='ltr'; sp.textContent=txt.trim();
     const frag=document.createDocumentFragment();
     if(/^\s/.test(txt))frag.appendChild(document.createTextNode(' '));
     frag.appendChild(sp);
@@ -1438,7 +1441,7 @@ function previewOf(html){
 function symBtn(txt,insert,title){
   const b=document.createElement('button');
   b.className='sym'; b.type='button';
-  b.innerHTML=(typeof DIRSYMS!=='undefined'&&DIRSYMS.has(txt))?'<span class="dirsym" dir="ltr">'+esc(txt)+'</span>':esc(txt);
+  b.innerHTML=(typeof DIRSYMS!=='undefined'&&DIRSYMS.has(txt))?'<span class="dirsym'+(txt==='√'?' radsym':'')+'" dir="ltr">'+esc(txt)+'</span>':esc(txt);
   if(title)b.title=title;
   b.addEventListener('mousedown',e=>e.preventDefault());
   b.addEventListener('click',()=>insertText(insert!=null?insert:txt));
