@@ -761,6 +761,11 @@ footer{max-width:1440px;margin:0 auto;padding:6px 20px 30px;color:var(--muted);f
 math-field{--caret-color:#0f766e;--selection-background-color:rgba(201,168,106,.35);
   --placeholder-color:#15917b;--contains-highlight-background-color:rgba(15,118,110,.08)}
 .eq-export .ML__latex{color:inherit}
+/* الاتجاه العربي: عكس عرض المعادلة أفقياً، مع إعادة الحروف والأرقام لشكلها الطبيعي */
+#eq-editor math-field.mf-line.rtl-mirror::part(content){transform:scaleX(-1)}
+.eq-export.rtl-mirror .eq-line{transform:scaleX(-1)}
+.saved .preview.rtl-mirror .eq-line{transform:scaleX(-1)}
+.rtl-run{display:inline-block;transform:scaleX(-1)}
 </style>
 <script>/* MathLive 0.104.0 (MIT) - embedded equation editor engine */
 /** MathLive 0.104.0 */
@@ -4742,7 +4747,7 @@ async function equationCanvas(){
   const pt=+$('#word-size').value, scale=+$('#export-scale').value;
   const bg=exportBackground();
   const wrap=document.createElement('div');
-  wrap.className='eq-export';
+  wrap.className='eq-export'+(editor.dir==='rtl'?' rtl-mirror':'');
   wrap.dir=editor.dir;
   wrap.style.cssText='display:inline-block;width:max-content;padding:20px 40px;'+
     'font-size:'+(pt*96/72*1.55)+'px;'+
@@ -5907,6 +5912,48 @@ function convertDigits(mf){
   mf.value=v.replace(/[0-9]/g,d=>AR[+d]);
   try{mf.position=pos}catch(e){}
 }
+/* عكس الحروف والأرقام داخل المعادلة المعكوسة حتى لا تظهر معكوسة الشكل،
+   مع الحفاظ على ترتيب خانات العدد وكلمات الدوال العربية */
+const RTL_GLYPH=/[0-9\u0660-\u0669a-zA-Z\u0600-\u06FF%\u066A\u066B]/;
+function fixRTLRuns(root){
+  if(!root)return;
+  const leaves=Array.from(root.querySelectorAll('span')).filter(sp=>
+    !sp.children.length && sp.textContent.trim() && RTL_GLYPH.test(sp.textContent)
+    && !sp.closest('.rtl-run'));
+  let i=0;
+  while(i<leaves.length){
+    let j=i;
+    while(j+1<leaves.length && leaves[j].nextSibling===leaves[j+1])j++;
+    const group=leaves.slice(i,j+1);
+    const wrap=document.createElement('span'); wrap.className='rtl-run';
+    wrap.style.cssText='display:inline-block;transform:scaleX(-1)';
+    group[0].parentNode.insertBefore(wrap,group[0]);
+    group.forEach(g=>wrap.appendChild(g));
+    i=j+1;
+  }
+}
+function applyRTL(mf){
+  const rtl=editor.dir==='rtl';
+  mf.classList.toggle('rtl-mirror',rtl);
+  if(!mf.shadowRoot||mf.__rtlReady)return;
+  mf.__rtlReady=true;
+  const st=document.createElement('style');
+  st.textContent='.rtl-run{display:inline-block;transform:scaleX(-1)}';
+  mf.shadowRoot.appendChild(st);
+  let queued=false;
+  new MutationObserver(()=>{
+    if(queued||editor.dir!=='rtl')return;
+    queued=true;
+    requestAnimationFrame(()=>{
+      queued=false;
+      let sel=null,pos=null;
+      try{sel=JSON.parse(JSON.stringify(mf.selection));pos=mf.position}catch(e){}
+      fixRTLRuns(mf.shadowRoot);
+      try{if(sel)mf.selection=sel; if(pos!=null)mf.position=pos}catch(e){}
+    });
+  }).observe(mf.shadowRoot,{childList:true,subtree:true});
+  if(rtl)requestAnimationFrame(()=>fixRTLRuns(mf.shadowRoot));
+}
 function newLine(latex,align){
   const mf=document.createElement('math-field');
   mf.className='mline mf-line';
@@ -5924,12 +5971,20 @@ function newLine(latex,align){
     refreshPlaceholder();
     clearTimeout(mfHistTimer); mfHistTimer=setTimeout(record,450);
   });
+  applyRTL(mf);
   return mf;
 }
 /* اعتراض مفاتيح المحرر قبل معالجات contenteditable القديمة */
 editor.addEventListener('keydown',e=>{
   const mf=e.target&&e.target.closest?e.target.closest('math-field'):null;
   if(!mf)return;
+  if(editor.dir==='rtl'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+    e.preventDefault(); e.stopPropagation();
+    const fwd=e.key==='ArrowLeft';
+    try{mf.executeCommand(e.shiftKey?(fwd?'extendSelectionForward':'extendSelectionBackward')
+      :(fwd?'moveToNextChar':'moveToPreviousChar'))}catch(err){}
+    return;
+  }
   const handled=['Enter','Tab','/','^','_','(','[','{','<','>','-','.','*'].includes(e.key)
     ||(editor.dir==='rtl'&&/^[0-9]$/.test(e.key))
     ||(e.key==='Backspace'&&lines().length>1&&!String(mf.value||'').trim());
@@ -6032,7 +6087,11 @@ function setDir(d){
   editor.dir=d;
   $('#dir-ar').classList.toggle('on',d==='rtl');
   $('#dir-en').classList.toggle('on',d==='ltr');
-  lines().forEach(mf=>{if(mf.style.textAlign!=='center')mf.style.textAlign=d==='rtl'?'right':'left'});
+  lines().forEach(mf=>{
+    if(mf.style.textAlign!=='center')mf.style.textAlign=d==='rtl'?'right':'left';
+    applyRTL(mf);
+    if(d==='rtl'&&mf.shadowRoot)requestAnimationFrame(()=>fixRTLRuns(mf.shadowRoot));
+  });
   refreshPlaceholder();
 }
 rebind('dir-ar',()=>{setDir('rtl');toast('الاتجاه العربي: من اليمين إلى اليسار')});
@@ -6064,6 +6123,7 @@ async function equationCanvas(){
     (bg!=='transparent'?'background:'+bg+';':'');
   lines().forEach(mf=>{
     const d=document.createElement('div');
+    d.className='eq-line';
     d.style.cssText='white-space:nowrap;text-align:'+(mf.style.textAlign||'right')+';line-height:1.5';
     d.textContent='$$'+String(mf.value||'').replace(/\\placeholder\{\}/g,'\\phantom{0}')+'$$';
     wrap.appendChild(d);
@@ -6073,6 +6133,7 @@ async function equationCanvas(){
   holder.appendChild(wrap); document.body.appendChild(holder);
   try{
     if(window.MathLive&&MathLive.renderMathInElement)MathLive.renderMathInElement(wrap);
+    if(editor.dir==='rtl')fixRTLRuns(wrap);
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
     await new Promise(r=>setTimeout(r,60));
     const canvas=await html2canvas(wrap,{
@@ -6080,6 +6141,15 @@ async function equationCanvas(){
       backgroundColor:bg==='transparent'?null:bg
     });
     holder.remove();
+    if(editor.dir==='rtl'){
+      /* الحروف عُكست داخل الصورة، فقلب الصورة كاملة يعطي الاتجاه العربي بشكل طبيعي */
+      const flipped=document.createElement('canvas');
+      flipped.width=canvas.width; flipped.height=canvas.height;
+      const fctx=flipped.getContext('2d');
+      fctx.translate(canvas.width,0); fctx.scale(-1,1);
+      fctx.drawImage(canvas,0,0);
+      return {canvas:flipped,scale:scale};
+    }
     return {canvas:canvas,scale:scale};
   }catch(e){
     holder.remove();
@@ -6136,7 +6206,7 @@ rebind('btn-latex',async()=>{
 /* ---- معادلاتي ---- */
 function eqPreviewHTML(eq){
   const arr=eq.latex||htmlToLatexLines(eq.html||'');
-  return arr.map(v=>'<div style="white-space:nowrap">$$'+esc(v)+'$$</div>').join('');
+  return arr.map(v=>'<div class="eq-line" style="white-space:nowrap;text-align:'+(eq.dir==='ltr'?'left':'right')+'">$$'+esc(v)+'$$</div>').join('');
 }
 function renderSaved(){
   const box=$('#saved-list');
@@ -6150,7 +6220,7 @@ function renderSaved(){
   savedEqs.forEach((eq,i)=>{
     const d=document.createElement('div'); d.className='card saved';
     d.innerHTML='<div class="name">'+esc(eq.name)+'</div>'+
-      '<div class="preview" dir="ltr">'+eqPreviewHTML(eq)+'</div>'+
+      '<div class="preview'+(eq.dir==='ltr'?'':' rtl-mirror')+'" dir="ltr">'+eqPreviewHTML(eq)+'</div>'+
       '<div class="row"><button class="btn primary" data-a="load">تحرير</button>'+
       '<button class="btn" data-a="insert">إدراج</button>'+
       '<button class="btn" data-a="png">PNG</button>'+
@@ -6159,6 +6229,7 @@ function renderSaved(){
     if(window.MathLive&&MathLive.renderMathInElement){
       try{MathLive.renderMathInElement(d.querySelector('.preview'))}catch(e){}
     }
+    if(eq.dir!=='ltr')fixRTLRuns(d.querySelector('.preview'));
     d.querySelectorAll('button').forEach(b=>b.addEventListener('click',async()=>{
       const arr=eq.latex||htmlToLatexLines(eq.html||'');
       if(b.dataset.a==='del'){savedEqs.splice(i,1);renderSaved();toast('حُذفت المعادلة')}
@@ -6236,7 +6307,7 @@ activeLine=lines()[0];
 mfHistory=[]; mfHIndex=-1; record(); refreshPlaceholder(); renderSaved();
 Object.assign(window,{lines,record,refreshPlaceholder,undo,redo,placeCaretEnd,placeCaretStart,
   newLine,insertText,insertHTML,insertLatex,setDir,setZoom,equationIsEmpty,equationCanvas,
-  equationPNGBlob,openEquationImage,renderSaved,saveWorkFile,openWorkFile,htmlToLatexLines,loadLatexLines});
+  equationPNGBlob,openEquationImage,renderSaved,saveWorkFile,openWorkFile,htmlToLatexLines,loadLatexLines,fixRTLRuns});
 window.__mathliveReady=true;
 })();
 </script>
