@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإشراف التربوي للرياضيات — ضواحي القدس</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+  body{font-family:"Segoe UI",Tahoma,sans-serif;background:#0d3b66;color:#fff;
+       display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center}
+  .box{padding:24px}
+  .frac{font-size:44px;font-weight:700;line-height:1.1}
+  .bar{height:5px;background:#c9a86a;border-radius:3px;margin:6px auto;width:64px}
+  p{opacity:.85;font-size:15px}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="frac">س<div class="bar"></div>ص</div>
+  <p>جارٍ فتح محرّر المعادلات…</p>
+</div>
+<script>
+  // صفحة دخول إضافة Word: تحمّل Office.js ثم تنتقل إلى التطبيق
+  // مع تمرير معاملات Word (_host_Info وغيرها) وإضافة word=1
+  // حتى يظهر زر «إدراج في Word» داخل المحرّر.
+  var done = false;
+  function go(){
+    if (done) return; done = true;
+    var q = location.search ? location.search.replace(/^\?/,'') : '';
+    var parts = q ? q.split('&').filter(function(p){ return p && p.indexOf('word=') !== 0; }) : [];
+    parts.push('word=1');
+    location.replace('index.html?' + parts.join('&'));
+  }
+  if (typeof Office !== 'undefined' && Office.onReady) {
+    Office.onReady(go);
+    setTimeout(go, 4000);
+  } else {
+    go();
+  }
+</script>
+</body>
+</html>

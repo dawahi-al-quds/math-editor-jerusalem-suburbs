@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- ملف تعريف إضافة Word لمحرّر معادلات «الإشراف التربوي للرياضيات — ضواحي القدس» -->
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+
+  <Id>41fc28aa-5858-4f2b-a974-eac695628e5d</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>الإشراف التربوي للرياضيات — ضواحي القدس</ProviderName>
+  <DefaultLocale>ar-SA</DefaultLocale>
+
+  <DisplayName DefaultValue="محرّر المعادلات — ضواحي القدس"/>
+  <Description DefaultValue="محرّر معادلات رياضية عربي من اليمين لليسار: كسور وجذور وأسس ومصفوفات وتكاملات وقوانين جاهزة، مع إدراج المعادلة صورةً في مستند Word مكان المؤشر."/>
+
+  <IconUrl DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-80.png"/>
+  <SupportUrl DefaultValue="https://github.com/dawahi-al-quds/math-editor-jerusalem-suburbs"/>
+
+  <AppDomains>
+    <AppDomain>https://dawahi-al-quds.github.io</AppDomain>
+  </AppDomains>
+
+  <Hosts>
+    <Host Name="Document"/>
+  </Hosts>
+
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/word-addin.html"/>
+  </DefaultSettings>
+
+  <Permissions>ReadWriteDocument</Permissions>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="MathEditorGroup">
+                <Label resid="Group.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="OpenMathEditor">
+                  <Label resid="Button.Label"/>
+                  <Supertip>
+                    <Title resid="Button.Label"/>
+                    <Description resid="Button.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>MathEditorTaskpane</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Commands.Url" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/word-addin.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/word-addin.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="Group.Label" DefaultValue="الرياضيات"/>
+        <bt:String id="Button.Label" DefaultValue="محرّر المعادلات"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="Button.Tooltip" DefaultValue="افتح محرّر المعادلات العربي وأدرج المعادلة في المستند مكان المؤشر"/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
