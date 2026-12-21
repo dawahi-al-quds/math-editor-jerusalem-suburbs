@@ -458,7 +458,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 .root .rad{flex:0 0 .66em;width:.66em;align-self:stretch;position:relative;color:inherit;font-size:1em;line-height:1;padding:0;margin:0;overflow:hidden;
   background:currentColor;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100' preserveAspectRatio='none'%3E%3Cpath d='M30 0H48L36 74L50 52L60 60L36 100H18Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100' preserveAspectRatio='none'%3E%3Cpath d='M30 0H48L36 74L50 52L60 60L36 100H18Z'/%3E%3C/svg%3E");
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
-.root .radicand{border-top:.11em solid currentColor;border-radius:0;padding:.27em .72em .04em .3em;display:flex;align-items:center;line-height:1.3;margin-inline-start:-.52em}
+.root .radicand{border-top:.11em solid currentColor;border-radius:0;padding:.27em .72em .04em .3em;display:block;line-height:1.3;margin-inline-start:-.52em}
 .root .rindex{font-size:.64em;line-height:1.1;position:absolute;top:38%;inset-inline-start:-.24em;min-width:.4em;padding:0;z-index:2}
 [dir="ltr"] .root .rad{transform:scaleX(-1)}
 [dir="ltr"] .root .radicand{margin-inline-start:0;margin-inline-end:-.52em;padding:.27em .3em .04em .72em}
@@ -1326,7 +1326,7 @@ function insertText(txt){
   }else{ n=document.createTextNode(txt); r.insertNode(n); }
   const nr=document.createRange(); nr.setStartAfter(n); nr.collapse(true);
   const s=getSelection(); s.removeAllRanges(); s.addRange(nr); savedRange=nr.cloneRange();
-  let p=n.parentNode; while(p&&p.contentEditable!=='true')p=p.parentNode; if(p)p.focus();
+  let p=n.parentNode; while(p&&p.contentEditable!=='true')p=p.parentNode; if(p&&document.activeElement!==p)p.focus();
   const s2=getSelection(); s2.removeAllRanges(); s2.addRange(nr);
   record(); refreshPlaceholder();
 }
@@ -1380,6 +1380,14 @@ editor.addEventListener('keydown',e=>{
   if(e.key==='-'){e.preventDefault(); insertText(' − '); return}
   if(editor.dir==='rtl'&&/^[0-9]$/.test(e.key)){e.preventDefault(); insertText(AR[+e.key]); return}
   if(e.key==='.'){e.preventDefault(); insertText(editor.dir==='rtl'?'٫':'.'); return}
+});
+editor.addEventListener('beforeinput',e=>{
+  /* آيفون: keydown لا يعطي الرقم دائماً، فنلتقط الإدخال نفسه قبل حدوثه */
+  if(e.isComposing||e.inputType!=='insertText'||!e.data)return;
+  if(editor.dir==='rtl'&&/^[0-9٠-٩۰-۹.]+$/.test(e.data)){
+    e.preventDefault();
+    insertText(e.data.replace(/[0-9]/g,d=>AR[+d]).replace(/[۰-۹]/g,d=>AR['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/\./g,'٫'));
+  }
 });
 editor.addEventListener('input',()=>{
   refreshPlaceholder();
@@ -1443,6 +1451,7 @@ function symBtn(txt,insert,title){
   b.innerHTML=(typeof DIRSYMS!=='undefined'&&DIRSYMS.has(txt))?'<span class="dirsym'+(txt==='√'?' radsym':'')+'" dir="ltr">'+esc(txt)+'</span>':esc(txt);
   if(title)b.title=title;
   b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('pointerdown',e=>e.preventDefault());
   b.addEventListener('click',()=>insertText(insert!=null?insert:txt));
   return b;
 }
@@ -1451,6 +1460,7 @@ function tplBtn(html,label,cls){
   b.className='tpl '+(cls||''); b.type='button'; b.title=label;
   b.innerHTML=previewOf(html)+'<small>'+esc(label)+'</small>';
   b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('pointerdown',e=>e.preventDefault());
   b.addEventListener('click',()=>insertHTML(html));
   return b;
 }
