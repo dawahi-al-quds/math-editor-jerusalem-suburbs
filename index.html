@@ -448,18 +448,24 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 .frac>.bar{height:.055em;min-height:2px;background:currentColor;align-self:stretch;border-radius:2px;margin:.02em 0}
 .frac .frac{font-size:.92em;margin:.03em .14em}
 .frac .frac>.slot{padding:.06em .3em}
-/* الجذور: علامة مرسومة كشكل واحد متصل بخط المجذور العلوي، تكبر مع المجذور دون انفصال أو قصّ */
+/* الجذور: حرف الجذر نفسه من خط رياضي (كما في المحررات العربية)، معكوساً في الكتابة العربية
+   وممدوداً عمودياً بقدر ارتفاع المجذور، وخط علوي متصل بطرفه فوق المجذور */
 .root{display:inline-flex;align-items:stretch;vertical-align:middle;margin:.04em .14em;line-height:1.3;position:relative}
-.root .rad{flex:0 0 .6em;width:.6em;align-self:stretch;position:relative;color:inherit;-webkit-text-fill-color:transparent;font-size:1em;line-height:1;padding:0;margin:0;overflow:visible}
-.root .rad::before{content:'';position:absolute;inset:0;background:currentColor;
-  -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 100' preserveAspectRatio='none'><path d='M1 1.6 H27 L14.5 95 L3 62 L8.5 56' fill='none' stroke='black' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 100' preserveAspectRatio='none'><path d='M1 3.5 H27 L14.5 95 L3 62 L8.5 56' fill='none' stroke='black' stroke-width='5' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/></svg>");
-  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
-.root .radicand{border-top:.06em solid currentColor;padding:.44em .34em .06em .55em;display:flex;align-items:center;line-height:1.35;margin-inline-start:-.06em}
-.root .rindex{font-size:.66em;line-height:1.1;position:absolute;top:.14em;inset-inline-start:.52em;min-width:.55em;padding:0;z-index:2}
-[dir="ltr"] .root .rad{transform:scaleX(-1)}
-[dir="ltr"] .root .radicand{margin-inline-start:0;margin-inline-end:-.06em}
-.root:has(.frac) .rad{flex-basis:.72em;width:.72em}
-.root:has(.frac .frac) .rad{flex-basis:.82em;width:.82em}
+.root .rad{flex:0 0 .62em;width:.62em;height:1em;align-self:flex-start;position:relative;color:inherit;
+  font-family:'Cambria Math','STIX Two Math','Amiri','Traditional Arabic','Times New Roman',serif;
+  font-size:1.24em;line-height:1;padding:0;margin:.03em 0 0;overflow:visible;
+  display:flex;align-items:flex-start;justify-content:center;
+  transform:scale(.9,1.4);transform-origin:50% 0}
+.root .radicand{border-top:.055em solid currentColor;border-radius:0;padding:.27em .46em .04em .3em;display:flex;align-items:center;line-height:1.3;margin-inline-start:-.24em}
+.root .rindex{font-size:.64em;line-height:1.1;position:absolute;top:.34em;inset-inline-start:.16em;min-width:.55em;padding:0;z-index:2}
+[dir="ltr"] .root .rad{transform:scale(.9,1.4)}
+[dir="ltr"] .root .radicand{margin-inline-start:0;margin-inline-end:-.24em}
+.root:has(.bigp) .rad{flex-basis:.8em;width:.8em;font-size:1.62em;transform:scale(.98,2)}
+[dir="ltr"] .root:has(.bigp) .rad{transform:scale(.98,2)}
+.root:has(.frac) .rad{flex-basis:.86em;width:.86em;font-size:1.76em;transform:scale(1,2.14)}
+[dir="ltr"] .root:has(.frac) .rad{transform:scale(1,2.14)}
+.root:has(.frac .frac,.matrix,.cases) .rad{flex-basis:.9em;width:.9em;font-size:1.88em;transform:scale(.96,2.46)}
+[dir="ltr"] .root:has(.frac .frac,.matrix,.cases) .rad{transform:scale(.96,2.46)}
 /* رموز اتجاهية تُعكس في الكتابة العربية (المجموع والجداء والتكامل والمقارنات...) */
 [dir="rtl"] .dirsym{display:inline-block;transform:scaleX(-1)}
 .alif{display:inline-block;transform:translateY(.3em)}
@@ -1620,13 +1626,20 @@ async function equationCanvas(){
       }
     });
     if(el.classList.contains('rad')){
-      /* علامة الجذر المرسومة: شكل واحد متصل بخط المجذور */
-      const rtl=editor.dir==='rtl', X=f=>rtl?r.left+r.width*f:r.right-r.width*f, Y=f=>r.top+r.height*f;
-      ctx.strokeStyle=cs.color==='rgba(0, 0, 0, 0)'?(bg==='#12222e'?'#ffffff':(editor.style.color||'#12222e')):cs.color;
-      ctx.lineWidth=Math.max(2,r.width*.09); ctx.lineJoin='round'; ctx.lineCap='round';
-      ctx.beginPath();
-      ctx.moveTo(X(.03),Y(.035)); ctx.lineTo(X(.79),Y(.035)); ctx.lineTo(X(.43),Y(.95));
-      ctx.lineTo(X(.09),Y(.62)); ctx.lineTo(X(.25),Y(.56)); ctx.stroke();
+      /* حرف الجذر من الخط الرياضي نفسه، معكوساً عربياً وممدوداً بقدر ارتفاع المجذور */
+      const rtl=editor.dir==='rtl';
+      ctx.fillStyle=cs.color==='rgba(0, 0, 0, 0)'?(bg==='#12222e'?'#ffffff':(editor.style.color||'#12222e')):cs.color;
+      ctx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+      const m=ctx.measureText('√');
+      const inkH=(m.actualBoundingBoxAscent||parseFloat(cs.fontSize)*.8)+(m.actualBoundingBoxDescent||0);
+      const inkW=(m.actualBoundingBoxLeft||0)+(m.actualBoundingBoxRight||m.width);
+      const sy=inkH>0?(r.height*.99)/inkH:1, sx=inkW>0?(r.width*.96)/inkW:1;
+      ctx.save();
+      ctx.translate(r.left+r.width/2,r.top);
+      ctx.scale((rtl?-1:1)*sx,sy);
+      ctx.direction='ltr'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+      ctx.fillText('√',0,m.actualBoundingBoxAscent||parseFloat(cs.fontSize)*.8);
+      ctx.restore();
     }
     if(el.tagName==='IMG'&&el.complete&&el.naturalWidth){
       try{ctx.drawImage(el,r.left,r.top,r.width,r.height)}catch(e){}
