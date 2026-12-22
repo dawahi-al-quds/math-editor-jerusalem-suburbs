@@ -7,7 +7,7 @@
 <meta name="claude:search" content="محرر معادلات رياضية عربي من اليمين إلى اليسار. يكتب المستخدم الكسور والجذور والأسس والنهايات ويحفظ المعادلة صورة أو يجمعها في ورقة عمل. لوحة خضراء بأزرار لمس.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo&family=Tajawal&family=Scheherazade+New&family=Aref+Ruqaa&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef2ee;--card:#fff;--ink:#14241d;--line:#c5d3cb;--board:#1f5c46;--chalk:#fff;--mark:#f2c14e;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root{color-scheme:light;--bg:#eef2ee;--card:#fff;--ink:#14241d;--line:#c5d3cb;--board:#1f5c46;--chalk:#fff;--mark:#1e5fbf;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101815;--card:#1a2621;--ink:#e8f0eb;--line:#33473d}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#101815;--card:#1a2621;--ink:#e8f0eb;--line:#33473d}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Amiri,serif}
@@ -28,6 +28,10 @@ li p{margin:0 0 4px;min-height:1.6em}
 #bar button{text-align:right;border:0;padding:0 12px}
 @media(min-width:900px){main{max-width:1100px}.keys{grid-template-columns:repeat(12,1fr)}#board canvas{min-height:200px}}
 @media print{.no{display:none!important}body{background:#fff;color:#000}}
+#board{background:#fff;border:2px solid #1e5fbf;min-height:230px;display:flex;align-items:center}#board canvas{margin:auto;flex:none}
+button{background:#1e5fbf;color:#fff;border-color:#174a96}button.main{background:#123f85}
+#bar button{background:var(--card);color:var(--ink)}
+#icons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px}#icons button{text-align:center;min-width:64px;line-height:1.2;padding:4px 8px;font-size:1rem}#icons span{display:block;font-size:1.3rem}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
@@ -35,6 +39,7 @@ li p{margin:0 0 4px;min-height:1.6em}
 <main>
 <h1>محرر المعادلات<small>الإشراف التربوي للرياضيات - ضواحي القدس</small></h1>
 <div class="no">
+<div id="icons"></div>
 <div id="board"><canvas id="c" aria-label="المعادلة"></canvas></div>
 <details><summary>☰ القائمة</summary><div class="keys" id="m"></div></details>
 <p id="msg" aria-live="polite"></p>
@@ -88,8 +93,8 @@ function measure(row,z){
  return{w,a,d,draw(c,x,y,edit){
   if(edit){boxes.push({row,x,y:y-a,w,h:a+d});
    if(!row.length){c.setLineDash([3,3]);c.strokeRect(x+2,y-a,w-4,a+d);c.setLineDash([])}
-   if(row===path){c.fillStyle='#f2c14e';c.fillRect(x,y+d+1,w,3);c.fillStyle=c.strokeStyle}}
-  let r=ltr?x:x+w;const caret=()=>{if(edit&&row===path){c.save();c.fillStyle='#f2c14e';c.fillRect(r-1,y-z*.8,2,z);c.restore()}};
+   if(row===path){c.fillStyle='#1e5fbf';c.fillRect(x,y+d+1,w,3);c.fillStyle=c.strokeStyle}}
+  let r=ltr?x:x+w;const caret=()=>{if(edit&&row===path){c.save();c.fillStyle='#1e5fbf';c.fillRect(r-1,y-z*.8,2,z);c.restore()}};
   it.forEach((i,k)=>{if(k===pos)caret();if(!ltr)r-=i.w+z*.1;i.draw(c,r+z*.05,y,edit);if(ltr)r+=i.w+z*.1});if(row.length&&pos>=row.length)caret()}}
 }
 function text(v,z){v=conv(v);g.font=F(z);return{w:g.measureText(v).width+(/^(جا|جتا|ظا|قا|قتا|ظتا|لو)$/.test(v)?z*.25:0),a:z*.8,d:z*.3,draw(c,x,y){c.font=F(z);c.direction=ltr?'ltr':'rtl';c.textAlign='right';c.fillText(v,x+this.w,y)}}}
@@ -128,8 +133,8 @@ function paint(target,edit,minW){
  target.width=W*r;target.height=H*r;if(edit){target.style.width=W+'px';target.style.height=H+'px'}
  const c=target.getContext('2d');c.scale(r,r);
  if(!edit&&!(typeof clear!=='undefined'&&clear)){c.fillStyle='#fff';c.fillRect(0,0,W,H)}
- c.fillStyle=c.strokeStyle=edit?'#fff':$('color').value;c.lineWidth=1.6;
- m.draw(c,ltr?P:W-P-m.w,(H-m.a-m.d)/2+m.a,edit);return target}
+ c.fillStyle=c.strokeStyle=edit?'#14241d':$('color').value;c.lineWidth=1.6;
+ m.draw(c,edit?(W-m.w)/2:ltr?P:W-P-m.w,(H-m.a-m.d)/2+m.a,edit);return target}
 function draw(){boxes=[];paint(cv,true,$('board').clientWidth-16)}
 cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
  const hit=boxes.filter(o=>x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0];go(hit?hit.row:root)};
@@ -351,6 +356,8 @@ function table(it){const T0=it.tb,e=document.createElement('table');e.style.cssT
  for(let i=0;i<=5;i++){const r=e.insertRow();T0.h.forEach((h,j)=>{const d=r.insertCell();d.style.border='1px solid #888';d.textContent=!i?h:!j?'١٢٣٤٥'[i-1]:(T0.d[i+'_'+j]??T0.v[j]??'');if(i&&j){d.contentEditable=true;d.oninput=()=>{T0.d[i+'_'+j]=d.textContent;save()}}})}return e}
 [['صح/خطأ (أ)(ب)','ضعي دائرة حول الإجابة:',['م','العبارة','أ','ب'],['','','○','○']],['صح/خطأ (ص)(خ)','ضعي دائرة حول (ص) أو (خ):',['م','العبارة','صح','خطأ'],['','','(ص)','(خ)']],['صح/خطأ ✓✗','ضعي إشارة في المربع:',['م','العبارة','✓','✗'],['','','□','□']],['صح/خطأ مع التصحيح','ضعي دائرة وصححي الخطأ:',['م','العبارة','أ','ب','تصحيح الخطأ'],['','','○','○','']],['اختيار من ٤','اختاري الإجابة الصحيحة:',['م','السؤال','أ','ب','جـ','د'],[]],['اختيار من ٣','اختاري الإجابة الصحيحة:',['م','السؤال','أ','ب','جـ'],[]],['جدول توصيل','صلي من العمود (أ) ما يناسبه من العمود (ب):',['م','العمود (أ)','الإجابة','الرمز','العمود (ب)'],[]]].forEach(([n,q,h,v])=>btn('qs',n,()=>{items.push({q,u:'',tb:{h,v,d:{}}});save();sheet()},'wide'));
 let clear=false;btn('opts','خلفية شفافة/بيضاء',()=>{clear=!clear;say(clear?'الصورة بخلفية شفافة.':'الصورة بخلفية بيضاء.')},'wide');
+[['↶','تراجع','تراجع'],['↷','إعادة','إعادة'],['⧉','نسخ صورة','صورة للنسخ'],['➕','للورقة','أضف للورقة'],['💾','حفظ','احفظ المعادلة'],['✂','قص','قص'],['📋','لصق','لصق'],['🗑','مسح','مسح الكل']].forEach(([icon,label,target])=>{const b=document.createElement('button'),i=document.createElement('span');i.textContent=icon;b.append(i,label);b.setAttribute('aria-label',label);b.onclick=()=>press(target);$('icons').append(b)});
+$('figs').parentNode.open=false;$('base').after($('figs').parentNode);
 if(!window.claude)btn('m','تنزيل PNG',async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await blob());a.download='equation.png';a.click()},'wide');
 shelf();sheet();draw();document.fonts.load(F(30),'س').then(draw,draw);addEventListener('resize',draw);
 </script>
