@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<!-- ملف تعريف إضافة Word لمحرّر معادلات «الإشراف التربوي للرياضيات — ضواحي القدس» -->
+<!-- ملف تعريف إضافة Word لمحرّر معادلات «أ. عبد عمار» -->
 <OfficeApp
   xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -8,11 +8,11 @@
   xsi:type="TaskPaneApp">
 
   <Id>41fc28aa-5858-4f2b-a974-eac695628e5d</Id>
-  <Version>1.0.0.0</Version>
-  <ProviderName>الإشراف التربوي للرياضيات — ضواحي القدس</ProviderName>
+  <Version>1.0.0.1</Version>
+  <ProviderName>أ. عبد عمار</ProviderName>
   <DefaultLocale>ar-SA</DefaultLocale>
 
-  <DisplayName DefaultValue="محرّر المعادلات — ضواحي القدس"/>
+  <DisplayName DefaultValue="محرّر المعادلات — أ. عبد عمار"/>
   <Description DefaultValue="محرّر معادلات رياضية عربي من اليمين لليسار: كسور وجذور وأسس ومصفوفات وتكاملات وقوانين جاهزة، مع إدراج المعادلة صورةً في مستند Word مكان المؤشر."/>
 
   <IconUrl DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-32.png"/>
