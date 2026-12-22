@@ -7,7 +7,7 @@
 <meta name="claude:search" content="محرر معادلات رياضية عربي من اليمين إلى اليسار. يكتب المستخدم الكسور والجذور والأسس والنهايات ويحفظ المعادلة صورة أو يجمعها في ورقة عمل. لوحة خضراء بأزرار لمس.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo&family=Tajawal&family=Scheherazade+New&family=Aref+Ruqaa&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef2ee;--card:#fff;--ink:#14241d;--line:#c5d3cb;--board:#1f5c46;--chalk:#fff;--mark:#1e5fbf;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root{color-scheme:light;--bg:#f6f7f8;--card:#fff;--ink:#14241d;--line:#c5d3cb;--board:#1f5c46;--chalk:#fff;--mark:#1e5fbf;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101815;--card:#1a2621;--ink:#e8f0eb;--line:#33473d}}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#101815;--card:#1a2621;--ink:#e8f0eb;--line:#33473d}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Amiri,serif}
@@ -15,7 +15,7 @@ main{max-width:640px;margin:auto;padding:12px}
 h1{font-size:1.35rem;margin:4px 0 10px}h1 small{display:block;font-size:.95rem;font-weight:400}
 #board{background:var(--board);border-radius:10px;overflow-x:auto;padding:8px;direction:rtl}
 canvas{display:block;touch-action:manipulation}
-.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 6px;padding-bottom:4px;margin-top:8px}
 button{font:inherit;font-size:1.15rem;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
 button:focus-visible{outline:3px solid var(--mark)}
 .wide{grid-column:span 2}.main{background:var(--board);color:#fff}
@@ -28,8 +28,8 @@ li p{margin:0 0 4px;min-height:1.6em}
 #bar button{text-align:right;border:0;padding:0 12px}
 @media(min-width:900px){main{max-width:1100px}.keys{grid-template-columns:repeat(12,1fr)}#board canvas{min-height:200px}}
 @media print{.no{display:none!important}body{background:#fff;color:#000}}
-#board{background:#fff;border:2px solid #1e5fbf;min-height:230px;display:flex;align-items:center}#board canvas{margin:auto;flex:none}
-button{background:#1e5fbf;color:#fff;border-color:#174a96}button.main{background:#123f85}
+#board{background:#fff;border:2px solid #8d97a3;box-shadow:0 5px 0 #c3cbd5,0 8px 16px #00000030;margin:6px 0 16px;min-height:230px;display:flex;align-items:center}#board canvas{margin:auto;flex:none}
+button{background:#d9dee4;color:#141b24;border:1px solid #9aa4b0;border-radius:10px;box-shadow:0 3px 0 #8d97a3,0 4px 7px #0000002e}button:hover{background:#cfd5dd}button:active{transform:translateY(2px);box-shadow:0 1px 0 #8d97a3}button.main{background:#c3cbd5;color:#0f1722;font-weight:700}
 #bar button{background:var(--card);color:var(--ink)}
 #icons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px}#icons button{text-align:center;min-width:64px;line-height:1.2;padding:4px 8px;font-size:1rem}#icons span{display:block;font-size:1.3rem}
 </style>
