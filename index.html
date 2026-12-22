@@ -28,12 +28,11 @@ li p{margin:0 0 4px;min-height:1.6em}
 #bar button{text-align:right;border:0;padding:0 12px}
 @media(min-width:900px){main{max-width:1100px}.keys{grid-template-columns:repeat(12,1fr)}#board canvas{min-height:200px}}
 @media print{.no{display:none!important}body{background:#fff;color:#000}}
-#board{background:#fff;border:2px solid #8d97a3;box-shadow:0 5px 0 #c3cbd5,0 8px 16px #00000030;margin:6px 0 16px;min-height:230px;display:flex;align-items:center}#board canvas{margin:auto;flex:none}
+#board{min-height:170px!important;background:#fff;border:2px solid #8d97a3;box-shadow:0 5px 0 #c3cbd5,0 8px 16px #00000030;margin:6px 0 16px;min-height:230px;display:flex;align-items:center}#board canvas{margin:auto;flex:none}
 button{background:#d9dee4;color:#141b24;border:1px solid #9aa4b0;border-radius:10px;box-shadow:0 3px 0 #8d97a3,0 4px 7px #0000002e}button:hover{background:#cfd5dd}button:active{transform:translateY(2px);box-shadow:0 1px 0 #8d97a3}button.main{background:#c3cbd5;color:#0f1722;font-weight:700}
 #bar button{background:var(--card);color:var(--ink)}
 #icons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px}#icons button{text-align:center;min-width:64px;line-height:1.2;padding:4px 8px;font-size:1rem}#icons span{display:block;font-size:1.3rem}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 <main>
@@ -359,10 +358,24 @@ function table(it){const T0=it.tb,e=document.createElement('table');e.style.cssT
 let clear=false;btn('opts','خلفية شفافة/بيضاء',()=>{clear=!clear;say(clear?'الصورة بخلفية شفافة.':'الصورة بخلفية بيضاء.')},'wide');
 [['↶','تراجع','تراجع'],['↷','إعادة','إعادة'],['⧉','نسخ صورة','صورة للنسخ'],['➕','للورقة','أضف للورقة'],['💾','حفظ','احفظ المعادلة'],['✂','قص','قص'],['📋','لصق','لصق'],['🗑','مسح','مسح الكل']].forEach(([icon,label,target])=>{const b=document.createElement('button'),i=document.createElement('span');i.textContent=icon;b.append(i,label);b.setAttribute('aria-label',label);b.onclick=()=>press(target);$('icons').append(b)});
 $('figs').parentNode.open=false;$('base').after($('figs').parentNode);
-if(!window.claude)btn('m','تنزيل PNG',async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await blob());a.download='equation.png';a.click()},'wide');
+{const rib=document.createElement('div');rib.id='rib';rib.className='no';rib.innerHTML='<div id="rt"></div><div id="rp"></div>';$('icons').after(rib);
+document.head.insertAdjacentHTML('beforeend','<style>#rib{background:#fff;border:1px solid #9aa4b0;border-radius:10px;margin-bottom:6px}#rt{display:flex;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #d3d8de}#rt button{background:none;border:0;border-bottom:3px solid transparent;box-shadow:none;border-radius:0;font-size:1rem;padding:0 9px;flex:none;color:#1f2933}#rt button[aria-selected=true]{border-bottom-color:#1e5fbf;font-weight:700}#rp{display:flex;flex-wrap:wrap;gap:8px;padding:8px;max-height:170px;overflow:auto;align-content:flex-start}#rp button{min-width:48px;padding:2px 10px}#rp button img{display:block;margin:auto;max-width:150px;max-height:80px;background:#fff;border-radius:4px}#rp small{display:block}#rp p{margin:0;width:100%;color:#1f2933}</style>');
+const tablebox=$('table').parentNode,P0=$('rp');
+const add=(label,fn,img)=>{const b=document.createElement('button');if(img){const i=new Image();i.src=img;i.alt='';const c=document.createElement('small');c.textContent=label;b.append(i,c)}else b.textContent=label;b.onclick=fn;P0.append(b)};
+const sym=(...g)=>()=>[...new Set(g.flatMap(k=>groups[k].split(' ')))].forEach(v=>add(v,()=>ins(T(v))));
+const shot=nodes=>{const keep=root,z=$('size').value;root=nodes;$('size').value=26;const u=paint(document.createElement('canvas'),false,0).toDataURL();root=keep;$('size').value=z;return u};
+const forms=(...g)=>()=>g.forEach(k=>FM[k].forEach(([n,f])=>add(n,()=>put(...parse(f)),shot(parse(f)))));
+const all=q=>[...document.querySelectorAll(q)];
+const tools=['مستقيم','قوس','قطعة','متجه','خطان','قبعة','تلدة','نقطة فوق','نقطتان','خط تحت','إطار','شطب مائل','شطب ×','شطب أفقي'];
+const mirror=list=>list.forEach(o=>add(o.textContent,()=>o.click()));
+const stats=FIG.filter(([n,k])=>['tally','hist','poly','curve','up','down','both','dbar','lines','dlines','pie','box','stem','std','bar','norm'].includes(k));
+const pics=list=>()=>list.forEach(([n,k])=>{const v=(FIELDS[k]||[]).filter(f=>!f[2]).map(f=>f[1]).join(' '),cv2=document.createElement('canvas'),f=figure({k,v,tx:[]});cv2.width=f.w;cv2.height=f.a+f.d;const c=cv2.getContext('2d');c.lineWidth=1.6;f.draw(c,0,f.a,false);add(n,()=>all('#figs button').find(b=>b.textContent===n).click(),cv2.toDataURL())});
+const TABS=[['القوالب',()=>{mirror(all('#tpl button').filter(b=>!tools.includes(b.textContent)));P0.append(tablebox)}],['الرموز',sym('رموز كاملة','علاقات')],['الحروف',sym('حروف','يوناني','لاتيني')],['الدوال',sym('دوال')],['صيغ رياضية',forms('صيغ')],['أدوات',()=>mirror(all('#tpl button').filter(b=>tools.includes(b.textContent)))],['التفاضل والتكامل',()=>{sym('تفاضل وتكامل')();forms('مشتقات ونهايات','تفاضل')()}],['المثلثات',()=>{sym('المثلثات','زوايا')();forms('متطابقات')()}],['الأعداد المركبة',forms('مركبة')],['متتابعات ومجموعات',()=>{sym('مجموعات عربية','مجموعات')();forms('متتابعات','غير معينة')()}],['الوحدات',forms('وحدات')],['الهندسة',sym('هندسة')],['قوالب أسئلة',()=>all('#qs button').forEach(o=>add(o.textContent,()=>{o.click();say('أُضيف السؤال إلى ورقة العمل أسفل الصفحة.')}))],['رسوم إحصائية',pics(stats)],['رسوم وأشكال',pics(FIG.filter(f=>!stats.includes(f)))]];
+TABS.forEach(([n,f],i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('role','tab');b.onclick=()=>{[...$('rt').children].forEach(x=>x.setAttribute('aria-selected',x===b));P0.replaceChildren();f();P0.scrollTop=0};$('rt').append(b)});
+$('rt').children[0].click();
+$('nav').closest('details').hidden=true;$('figs').closest('details').hidden=true;}
 shelf();sheet();draw();document.fonts.load(F(30),'س').then(draw,draw);addEventListener('resize',draw);
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
 <script>
 (function(){
   if(!/[?&]word=1(&|$)/.test(location.search)) return;
