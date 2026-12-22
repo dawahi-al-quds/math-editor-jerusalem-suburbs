@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>محرر المعادلات – الإشراف التربوي للرياضيات</title>
+<title>محرر المعادلات – أ. عبد عمار</title>
 <meta name="claude:search" content="محرر معادلات رياضية عربي من اليمين إلى اليسار. يكتب المستخدم الكسور والجذور والأسس والنهايات ويحفظ المعادلة صورة أو يجمعها في ورقة عمل. لوحة خضراء بأزرار لمس.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo&family=Tajawal&family=Scheherazade+New&family=Aref+Ruqaa&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +37,7 @@ button{background:#d9dee4;color:#141b24;border:1px solid #9aa4b0;border-radius:1
 </head>
 <body>
 <main>
-<h1>محرر المعادلات<small>الإشراف التربوي للرياضيات - ضواحي القدس</small></h1>
+<h1>محرر المعادلات<small style="font-size:inherit;font-weight:inherit">أ. عبد عمار</small></h1>
 <div class="no">
 <div id="icons"></div>
 <div id="board"><canvas id="c" aria-label="المعادلة"></canvas></div>
@@ -69,6 +69,7 @@ button{background:#d9dee4;color:#141b24;border:1px solid #9aa4b0;border-radius:1
 <ol id="sheet"></ol>
 <p contenteditable="true">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق</p>
 <div class="no"><h2>معادلاتي</h2><div class="keys"><button class="wide main" id="keep">احفظ المعادلة</button><label class="wide">لون الصورة <input type="color" id="color" value="#000000"></label></div><div id="mine"></div></div>
+<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),cv=$('c');
