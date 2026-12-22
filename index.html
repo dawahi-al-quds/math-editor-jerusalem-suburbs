@@ -57,7 +57,7 @@ button{background:#d9dee4;color:#141b24;border:1px solid #9aa4b0;border-radius:1
 <div class="keys" id="pad"></div>
 </details>
 <label>حجم الخط <input type="range" id="size" min="20" max="56" value="30"></label>
-<div class="keys"><button class="wide main" id="png">صورة للنسخ</button><button class="wide main" id="add">أضف للورقة</button><button class="wide" id="clr">مسح الكل</button></div>
+<div class="keys"><button class="wide main" id="png">صورة للنسخ</button><button class="wide main" id="add">أضف للورقة</button><button class="wide" id="clr">مسح الكل</button><button class="wide main" id="word-insert" style="display:none;background:#185abd;color:#fff">إدراج في Word</button></div>
 <div id="img" aria-live="polite"></div>
 </div>
 <h2 id="title" contenteditable="true">ورقة عمل في الرياضيات</h2>
@@ -362,5 +362,42 @@ if(!window.claude)btn('m','تنزيل PNG',async()=>{const a=document.createElem
 shelf();sheet();draw();document.fonts.load(F(30),'س').then(draw,draw);addEventListener('resize',draw);
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+<script>
+(function(){
+  if(!/[?&]word=1(&|$)/.test(location.search)) return;
+  var sc=document.createElement('script');
+  sc.src='https://appsforoffice.microsoft.com/lib/1/hosted/office.js';
+  sc.onload=function(){
+    if(typeof Office==='undefined'||!Office.onReady) return;
+    Office.onReady(function(info){
+      if(!info||info.host!==Office.HostType.Word) return;
+      var btn=document.getElementById('word-insert'); if(!btn) return;
+      btn.style.display='';
+      btn.addEventListener('click',async function(){
+        btn.disabled=true;
+        try{
+          var canvas=paint(document.createElement('canvas'),false,0);
+          var b64=canvas.toDataURL('image/png').split(',')[1];
+          if(typeof Word!=='undefined'&&Word.run){
+            await Word.run(async function(ctx){
+              var pic=ctx.document.getSelection().insertInlinePictureFromBase64(b64,Word.InsertLocation.replace);
+              pic.width=canvas.width/3*0.75; pic.height=canvas.height/3*0.75;
+              await ctx.sync();
+            });
+          }else{
+            await new Promise(function(res,rej){
+              Office.context.document.setSelectedDataAsync(b64,{coercionType:Office.CoercionType.Image},
+                function(r){r.status===Office.AsyncResultStatus.Succeeded?res():rej(r.error)});
+            });
+          }
+          say('أُدرجت المعادلة في مستند Word.');
+        }catch(e){ say('تعذّر الإدراج في Word — استخدم «صورة للنسخ» ثم الصق.'); }
+        finally{ btn.disabled=false; }
+      });
+    });
+  };
+  document.head.appendChild(sc);
+})();
+</script>
 </body>
 </html>
