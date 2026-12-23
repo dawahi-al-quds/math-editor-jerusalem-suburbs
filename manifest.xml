@@ -12,7 +12,7 @@
   <ProviderName>أ. عبد عمار</ProviderName>
   <DefaultLocale>ar-SA</DefaultLocale>
 
-  <DisplayName DefaultValue="محرّر المعادلات — أ. عبد عمار"/>
+  <DisplayName DefaultValue="خطّاط الرياضيات — أ. عبد عمار"/>
   <Description DefaultValue="محرّر معادلات رياضية عربي من اليمين لليسار: كسور وجذور وأسس ومصفوفات وتكاملات وقوانين جاهزة، مع إدراج المعادلة صورةً في مستند Word مكان المؤشر."/>
 
   <IconUrl DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-32.png"/>
@@ -82,10 +82,10 @@
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Group.Label" DefaultValue="الرياضيات"/>
-        <bt:String id="Button.Label" DefaultValue="محرّر المعادلات"/>
+        <bt:String id="Button.Label" DefaultValue="خطّاط الرياضيات"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Button.Tooltip" DefaultValue="افتح محرّر المعادلات العربي وأدرج المعادلة في المستند مكان المؤشر"/>
+        <bt:String id="Button.Tooltip" DefaultValue="افتح خطّاط الرياضيات العربي وأدرج المعادلة في المستند مكان المؤشر"/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>
