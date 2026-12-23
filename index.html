@@ -803,6 +803,26 @@ dialog #pv{max-height:30vh!important}
 </style>
 <script>
 (function(){
+/* كل قائمة علوية تنزلق داخل نفسها، ولا تتحرك الصفحة معها */
+const boxes=[...document.querySelectorAll('#bar details')];
+const fit=d=>{const box=d.querySelector('div');box.style.maxHeight=Math.max(160,innerHeight-d.querySelector('summary').getBoundingClientRect().bottom-12)+'px'};
+boxes.forEach(d=>d.addEventListener('toggle',()=>{if(d.open){fit(d);d.querySelector('div').scrollTop=0}}));
+addEventListener('resize',()=>boxes.filter(d=>d.open).forEach(fit));
+addEventListener('wheel',e=>{const box=e.target.closest&&e.target.closest('#bar details>div,#pop,#rp,dialog');if(!box)return;
+ const down=e.deltaY>0,end=down?box.scrollTop+box.clientHeight>=box.scrollHeight-1:box.scrollTop<=0;
+ if(end&&!e.ctrlKey)e.preventDefault()},{passive:false});
+})();
+</script>
+<style>
+#bar{z-index:40!important}
+#bar details>div{overflow-y:auto!important;overscroll-behavior:contain;align-content:start;grid-auto-rows:max-content;padding:4px 0;box-shadow:0 14px 40px #0d3b6640}
+#bar details>div button{min-height:40px;flex:none;box-shadow:none!important;border:0!important;border-radius:0!important;transform:none!important}
+#bar details>div button:hover{background:#e3eefb!important}
+#pop,#rp,dialog{overscroll-behavior:contain}
+html:has(dialog[open]){overflow:hidden}
+</style>
+<script>
+(function(){
   if(!/[?&]word=1(&|$)/.test(location.search)) return;
   var sc=document.createElement('script');
   sc.src='https://appsforoffice.microsoft.com/lib/1/hosted/office.js';
