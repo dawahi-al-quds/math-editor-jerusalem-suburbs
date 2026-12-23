@@ -43,6 +43,48 @@ dialog label[hidden]{display:none}
 dialog br{display:none}
 dialog input,dialog select{font:inherit;width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid #b8c0ca;border-radius:8px;background:#fff;color:#14241d}
 </style>
+<style>
+:root{--navy:#0d3b66;--gold:#c9a86a}
+dialog{width:min(94vw,760px)!important;max-height:94vh!important;border:0!important;border-radius:18px!important;box-shadow:0 20px 60px #0d3b6655;background:#fff!important;color:#14243a!important}
+dialog::backdrop{background:#0d3b6673}
+dialog[open]{gap:16px 18px;padding:22px;font-family:Tajawal,"Segoe UI",Tahoma,sans-serif}
+dialog h2{color:var(--navy);font-size:1.7rem;padding-bottom:8px;border-bottom:4px solid var(--gold)}
+dialog #pv{border:2px solid #d5dfeb;border-radius:14px;background:#fff}
+dialog p{color:#56657a}
+dialog p #tx{width:min(100%,280px);margin-inline-end:8px}
+dialog label{flex:1 1 calc(50% - 18px);min-width:260px;font-size:1.1rem;font-weight:700;color:var(--navy);gap:7px}
+dialog input,dialog select{min-height:54px;font-size:1.2rem;font-weight:400;border:2px solid #c5d2e3;border-radius:12px;padding:6px 14px}
+dialog input[data-i]{text-align:center}
+dialog input:focus,dialog select:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 4px #0d3b6626}
+dialog .yn{display:flex;gap:10px;min-height:54px}
+dialog .yn button{flex:1;margin:0;min-height:54px;background:#fff;border:2px solid #c5d2e3;box-shadow:none;color:#14243a;border-radius:12px}
+dialog .yn button[aria-pressed=true]{background:#e3eefb;border-color:var(--navy);color:var(--navy);font-weight:700}
+dialog .yn button[aria-pressed=true]::before{content:"◉ "}
+dialog .yn button[aria-pressed=false]::before{content:"○ "}
+dialog .keys{display:flex;gap:12px;justify-content:flex-end}
+dialog .keys button{min-width:130px;min-height:52px;border-radius:12px;box-shadow:none}
+dialog #ok{background:#0f766e;border-color:#0f766e;color:#fff}
+dialog #no{background:#fff;border:2px solid #c5d2e3;color:#14243a}
+body{background:#eef2f8}
+#bar{background:#fff;border-radius:14px;padding:6px;box-shadow:0 2px 8px #0d3b661f}
+#bar summary{font-weight:700;color:var(--navy)}
+#icons button,#rp button{border:0;box-shadow:0 3px 0 #00000030;border-radius:12px}
+#icons button{color:#fff;min-width:74px}
+#icons button:nth-child(1),#icons button:nth-child(2){background:#475569}
+#icons button:nth-child(3){background:#2563eb}
+#icons button:nth-child(4){background:#0f766e}
+#icons button:nth-child(5){background:#b45309}
+#icons button:nth-child(6),#icons button:nth-child(7){background:#6d28d9}
+#icons button:nth-child(8){background:#b91c1c}
+#rib{border:0!important;border-radius:14px!important;box-shadow:0 2px 10px #0d3b6624}
+#rt{gap:6px;padding:8px}
+#rt button{background:#eef2f8!important;border-radius:10px!important;border:0!important;min-height:42px;font-weight:700;color:var(--navy)!important;padding:0 14px!important}
+#rt button[aria-selected=true]{background:var(--navy)!important;color:#fff!important}
+#rp button{background:#eaf1fb;color:#10213f}
+#board{border:2px solid var(--navy);box-shadow:0 4px 14px #0d3b6626;border-radius:16px}
+button.main{background:var(--navy);color:#fff}
+@media(max-width:600px){dialog label{flex-basis:100%}}
+</style>
 </head>
 <body>
 <main>
@@ -440,6 +482,7 @@ function dialog(name,k,old){const F2=[...(FIELDS[k]||[]),...COMMON];const sel=(i
  const at=e=>{const r=p.getBoundingClientRect();const b=15,w=r.width-2*b,h=r.height-2*b,z=Math.min(w/p.width,h/p.height);return[(e.clientX-r.left-b-(w-p.width*z)/2)/z/2/m.sc,(e.clientY-r.top-b-(h-p.height*z)/2)/z/2/m.sc]};
  p.onpointerdown=e=>{const[a,b]=at(e);drag=m.tx.find(q=>Math.hypot(q[0]-a,q[1]-b)<18);if(!drag&&$('tx').value){drag=[a,b,$('tx').value];m.tx.push(drag);$('tx').value=''}show()};
  p.onpointermove=e=>{if(drag){[drag[0],drag[1]]=at(e);show()}};p.onpointerup=p.onpointercancel=()=>drag=null;
+ dlg.querySelectorAll('select[data-i]').forEach(el=>{const o=[...el.options];if(o.length!==2||!o.some(x=>x.text==='نعم'))return;el.hidden=true;el.style.display='none';const g=document.createElement('span');g.className='yn';const sync=()=>[...g.children].forEach((b,i)=>b.setAttribute('aria-pressed',o[i].value===el.value));o.sort((a,b)=>(b.text==='نعم')-(a.text==='نعم')).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.text;b.onclick=e=>{e.preventDefault();el.value=x.value;sync();show()};g.append(b)});sync();el.after(g)});
  dlg.oninput=show;$('ok').onclick=()=>{dlg.close();if(old){const i=path.indexOf(old);if(i>=0){snap();path[i]=m;draw()}}else ins(m)};$('no').onclick=()=>dlg.close();show();dlg.showModal()}
 FIG.forEach(([name,k])=>btn('figs',name,()=>dialog(name,k),'wide'));
 const find=document.createElement('input');find.placeholder='ابحث عن أداة (Ctrl+K)';find.setAttribute('list','tools');const dl2=document.createElement('datalist');dl2.id='tools';bar.append(find,dl2);
