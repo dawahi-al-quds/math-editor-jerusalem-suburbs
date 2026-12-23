@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>خطّاط الرياضيات – أ. عبد عمار</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5c46">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="محرر معادلات رياضية عربي من اليمين إلى اليسار. يكتب المستخدم الكسور والجذور والأسس والنهايات ويحفظ المعادلة صورة أو يجمعها في ورقة عمل. لوحة خضراء بأزرار لمس.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo&family=Tajawal&family=Scheherazade+New&family=Aref+Ruqaa&display=swap" rel="stylesheet">
 <style>
@@ -559,6 +562,11 @@ shelf();sheet();draw();document.fonts.load(F(30),'س').then(draw,draw);addEventL
   };
   document.head.appendChild(sc);
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+}
 </script>
 </body>
 </html>
