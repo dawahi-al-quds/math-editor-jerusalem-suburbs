@@ -9,7 +9,7 @@
   xsi:type="TaskPaneApp">
 
   <Id>41fc28aa-5858-4f2b-a974-eac695628e5d</Id>
-  <Version>1.0.0.4</Version>
+  <Version>1.0.0.5</Version>
   <ProviderName>أ. عبد عمار</ProviderName>
   <DefaultLocale>ar-SA</DefaultLocale>
 
@@ -52,7 +52,7 @@
                   <bt:Image size="32" resid="Icon.32"/>
                   <bt:Image size="80" resid="Icon.80"/>
                 </Icon>
-                <Control xsi:type="Button" id="OpenMathEditor">
+                <Control xsi:type="Button" id="OpenMathEditorDialog">
                   <Label resid="Button.Label"/>
                   <Supertip>
                     <Title resid="Button.Label"/>
