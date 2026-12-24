@@ -11,7 +11,11 @@
 var mathWriterDialog = null;
 var mathWriterEvent = null;
 
-Office.onReady(function () {});
+Office.onReady(function () {
+  if (Office.actions && Office.actions.associate) {
+    Office.actions.associate('openMathWriter', openMathWriter);
+  }
+});
 
 function finishEvent() {
   if (mathWriterEvent) {
@@ -134,10 +138,7 @@ function openMathWriter(event) {
     });
 }
 
-/* تسجيل الدالة لزر الشريط */
-if (typeof Office !== 'undefined' && Office.actions && Office.actions.associate) {
-  Office.actions.associate('openMathWriter', openMathWriter);
-}
+/* تسجيل الدالة لزر الشريط يتم داخل Office.onReady أعلاه */
 </script>
 </head>
 <body></body>
