@@ -637,7 +637,7 @@ act('↶','تراجع',()=>swap(undo,redo));act('↷','إعادة',()=>swap(redo
 act('✂ قص','قص',()=>cut());act('📋 لصق','لصق',()=>paste());
 act('💾 حفظ','حفظ في معادلاتي',()=>{$('keep').click();say('حُفظت في معادلاتي.')},'c-amber');
 act('🖼 صورة','نسخ كصورة',()=>$('png').click(),'c-blue');
-act('W معادلة وورد','نسخ كمعادلة Word أصلية',()=>copyText(mathml(),'نُسخت المعادلة. الصقها في Word بـ Ctrl+V.'),'c-word');
+window.wordEquationButton=act('W نسخ معادلة وورد','نسخ كمعادلة Word أصلية',()=>copyText(mathml(),'نُسخت المعادلة. الصقها في Word بـ Ctrl+V.'),'c-word');
 const ws=E('select');ws.id='wsize';ws.setAttribute('aria-label','حجم المعادلة في Word');[12,14,16,18,20,24,28,36].forEach(n=>ws.add(new Option('في Word: '+String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])+' نقطة',n)));ws.value=16;try{ws.value=localStorage.getItem('wsize')||16}catch(e){}ws.onchange=()=>{try{localStorage.setItem('wsize',ws.value)}catch(e){}ws.blur()};fmt.append(ws);
 act('LaTeX','نسخ LaTeX',()=>copyText(latex(root),'نُسخ نص LaTeX.'),'c-violet');
 act('➕ للورقة','أدرج في ورقة العمل',()=>{$('add').click();say('أُدرجت في ورقة العمل.')},'c-green');
@@ -824,41 +824,101 @@ html:has(dialog[open]){overflow:hidden}
 <script>
 (function(){
   if(!/[?&]word=1(&|$)/.test(location.search)) return;
+  var btn=document.getElementById('word-insert');
+  var topBtn=window.wordEquationButton||null;
+  var status=document.createElement('span');
+  status.id='word-insert-status';
+  status.setAttribute('aria-live','polite');
+  status.style.cssText='display:none;flex:1 0 100%;box-sizing:border-box;padding:7px 10px;border-radius:9px;background:#fff;font-weight:700;line-height:1.5';
+  if(topBtn&&topBtn.parentNode)topBtn.after(status);
+  else if(btn&&btn.parentNode)btn.after(status);
+  function notify(text,kind){
+    status.textContent=text;
+    status.style.display='block';
+    status.style.color=kind==='error'?'#9b1c1c':kind==='success'?'#14603f':'#185abd';
+    status.style.border='1px solid '+(kind==='error'?'#e5a3a3':kind==='success'?'#8fc7a8':'#9db9dd');
+    if(typeof say==='function')say(text);
+  }
+  var busy=false;
+  function setSelectedImage(b64){
+    return new Promise(function(res,rej){
+      if(typeof Office==='undefined'||!Office.context||!Office.context.document||!Office.context.document.setSelectedDataAsync){
+        rej(new Error('Office image insertion is unavailable'));return;
+      }
+      Office.context.document.setSelectedDataAsync(b64,{coercionType:Office.CoercionType.Image},
+        function(r){r.status===Office.AsyncResultStatus.Succeeded?res():rej(r.error||new Error('Office image insertion failed'))});
+    });
+  }
+  async function insertIntoWord(){
+    if(busy)return;
+    if(typeof root==='undefined'||!root.length){notify('اكتب معادلة أولًا، ثم اضغط زر الإدراج في Word.','error');return}
+    busy=true;
+    if(btn)btn.disabled=true;
+    if(topBtn)topBtn.disabled=true;
+    notify('جارٍ إدراج المعادلة في Word…','info');
+    var editableFailed=false;
+    try{
+      if(window.proExport&&window.proExport.editable()){
+        if(typeof Word!=='undefined'&&Word.run){
+          try{
+            var xml=window.proExport.ooxml();
+            if(!xml)throw new Error('OOXML export is empty');
+            await Word.run(async function(ctx){
+              ctx.document.getSelection().insertOoxml(xml,Word.InsertLocation.replace);
+              await ctx.sync();
+            });
+            notify('أُدرجت معادلة قابلة للتعديل في Word.','success');
+            return;
+          }catch(e){ editableFailed=true; }
+        }else editableFailed=true;
+      }
+      var canvas=paint(document.createElement('canvas'),false,0);
+      var b64=canvas.toDataURL('image/png').split(',')[1];
+      if(!b64)throw new Error('Equation image export is empty');
+      var inserted=false;
+      if(typeof Word!=='undefined'&&Word.run){
+        try{
+          await Word.run(async function(ctx){
+            var pic=ctx.document.getSelection().insertInlinePictureFromBase64(b64,Word.InsertLocation.replace);
+            pic.width=canvas.width/3*0.75; pic.height=canvas.height/3*0.75;
+            await ctx.sync();
+          });
+          inserted=true;
+        }catch(e){ inserted=false; }
+      }
+      if(!inserted)await setSelectedImage(b64);
+      notify(editableFailed?'تعذّر إدراج المعادلة القابلة للتعديل، فأُدرجت صورة بدلًا منها في Word.':'أُدرجت المعادلة صورةً في Word.','success');
+    }catch(e){
+      notify('تعذّر الإدراج في Word. ضع المؤشر داخل المستند ثم حاول مرة أخرى.','error');
+    }finally{
+      busy=false;
+      if(btn)btn.disabled=false;
+      if(topBtn)topBtn.disabled=false;
+    }
+  }
   var sc=document.createElement('script');
   sc.src='https://appsforoffice.microsoft.com/lib/1/hosted/office.js';
   sc.onload=function(){
-    if(typeof Office==='undefined'||!Office.onReady) return;
+    if(typeof Office==='undefined'||!Office.onReady){
+      notify('تعذّر الاتصال بـ Word. أغلق اللوحة وافتحها مرة أخرى.','error');return;
+    }
     Office.onReady(function(info){
-      if(!info||info.host!==Office.HostType.Word) return;
-      var btn=document.getElementById('word-insert'); if(!btn) return;
-      btn.style.display='';
-      btn.addEventListener('click',async function(){
-        btn.disabled=true;
-        try{
-          if(window.proExport&&proExport.editable()&&typeof Word!=='undefined'&&Word.run){
-            await Word.run(async function(ctx){ctx.document.getSelection().insertOoxml(proExport.ooxml(),Word.InsertLocation.replace);await ctx.sync();});
-            say('أُدرجت معادلة قابلة للتعديل في Word.');return;
-          }
-          var canvas=paint(document.createElement('canvas'),false,0);
-          var b64=canvas.toDataURL('image/png').split(',')[1];
-          if(typeof Word!=='undefined'&&Word.run){
-            await Word.run(async function(ctx){
-              var pic=ctx.document.getSelection().insertInlinePictureFromBase64(b64,Word.InsertLocation.replace);
-              pic.width=canvas.width/3*0.75; pic.height=canvas.height/3*0.75;
-              await ctx.sync();
-            });
-          }else{
-            await new Promise(function(res,rej){
-              Office.context.document.setSelectedDataAsync(b64,{coercionType:Office.CoercionType.Image},
-                function(r){r.status===Office.AsyncResultStatus.Succeeded?res():rej(r.error)});
-            });
-          }
-          say('أُدرجت المعادلة في مستند Word.');
-        }catch(e){ say('تعذّر الإدراج في Word — استخدم «صورة للنسخ» ثم الصق.'); }
-        finally{ btn.disabled=false; }
-      });
+      if(!info||info.host!==Office.HostType.Word){
+        notify('زر الإدراج المباشر متاح داخل Microsoft Word فقط.','error');return;
+      }
+      if(btn){
+        btn.style.display='';
+        btn.addEventListener('click',insertIntoWord);
+      }
+      if(topBtn){
+        topBtn.textContent='W إدراج في وورد';
+        topBtn.title='إدراج المعادلة مباشرة في مستند Word';
+        topBtn.setAttribute('aria-label','إدراج المعادلة مباشرة في مستند Word');
+        topBtn.onclick=function(){topBtn.blur();insertIntoWord()};
+      }
     });
   };
+  sc.onerror=function(){notify('تعذّر تحميل خدمة Word. تحقق من الاتصال ثم أغلق اللوحة وافتحها مرة أخرى.','error')};
   document.head.appendChild(sc);
 })();
 </script>
