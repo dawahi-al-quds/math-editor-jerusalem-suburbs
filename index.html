@@ -163,15 +163,15 @@ function node(n,z){
   return{w:W+b*2,a,d:H-a,draw(c,x,y,e){const t=y-a,B=t+H,M=t+H/2,L=x+b-3,Q=x+b+W+3;
    if(n.o==='()'){[[L,-9],[Q,9]].forEach(([X,d])=>{c.beginPath();c.moveTo(X,t);c.quadraticCurveTo(X+d,M,X,B);c.stroke()})}
    if(n.o==='[]'){line(c,[[L+4,t],[L-4,t],[L-4,B],[L+4,B]]);line(c,[[Q-4,t],[Q+4,t],[Q+4,B],[Q-4,B]])}
-   if(Array.isArray(n.o))[[Q,1,n.o[0]],[L,-1,n.o[1]]].forEach(([X,d,s])=>{if(s==='r'){c.beginPath();c.moveTo(X,t);c.quadraticCurveTo(X+d*9,M,X,B);c.stroke()}else{const e=(s==='i'?d:-d)*6;line(c,[[X+e,t],[X,t],[X,B],[X+e,B]])}});
+   if(Array.isArray(n.o))(window.kmEN?[[L,-1,n.o[0]],[Q,1,n.o[1]]]:[[Q,1,n.o[0]],[L,-1,n.o[1]]]).forEach(([X,d,s])=>{if(s==='r'){c.beginPath();c.moveTo(X,t);c.quadraticCurveTo(X+d*9,M,X,B);c.stroke()}else{const e=(s==='i'?d:-d)*6;line(c,[[X+e,t],[X,t],[X,B],[X+e,B]])}});
    if(n.o==='||'){line(c,[[L,t],[L,B]]);line(c,[[Q,t],[Q,B]])}
    if(n.o==='‖')[L-4,L,Q,Q+4].forEach(X=>line(c,[[X,t],[X,B]]));
    if(n.o==='⌊'||n.o==='⌈'){const Y=n.o==='⌊'?B:t;line(c,[[L,t],[L,B]]);line(c,[[L,Y],[L+6,Y]]);line(c,[[Q,t],[Q,B]]);line(c,[[Q,Y],[Q-6,Y]])}
    if(n.o==='⟨'){line(c,[[L+4,t],[L-4,M],[L+4,B]]);line(c,[[Q-4,t],[Q+4,M],[Q-4,B]])}
    if(n.o==='{}')[[L,-1],[Q,1]].forEach(([X,d])=>line(c,[[X-d*3,t],[X+d,t+4],[X+d,M-4],[X+d*5,M],[X+d,M+4],[X+d,B-4],[X-d*3,B]]));
-   if(n.o==='{')line(c,[[Q,t],[Q+4,t+5],[Q+4,M-5],[Q+9,M],[Q+4,M+5],[Q+4,B-5],[Q,B]]);
+   if(n.o==='{')line(c,(window.kmEN?[[L,t],[L-4,t+5],[L-4,M-5],[L-9,M],[L-4,M+5],[L-4,B-5],[L,B]]:[[Q,t],[Q+4,t+5],[Q+4,M-5],[Q+9,M],[Q+4,M+5],[Q+4,B-5],[Q,B]]));
    let Y=t+4;rows.forEach((R,j)=>{let X=x+b+W;for(let i=0;i<C;i++){const m=k[j*C+i];X-=col[i]+gap;if(n.o==='#')c.strokeRect(X,Y-4,col[i]+gap,R.a+R.d+8);m.draw(c,X+gap/2+(col[i]-m.w)/2,Y+R.a,e)}Y+=R.a+R.d+8})}}}
- if(n.t==='over'){const m=measure(n.s[0],z);return{w:m.w,a:m.a+10,d:m.d,draw(c,x,y,e){const t=y-m.a-4;const o=n.o,R=x+m.w,C=x+m.w/2;if(o===0||o===1||o===2)line(c,[[x,t],[R,t]]);if(o===3){line(c,[[x,t],[R,t]]);line(c,[[x+5,t-4],[x,t],[x+5,t+4]]);line(c,[[R-5,t-4],[R,t],[R-5,t+4]])}if(o==='a'){c.beginPath();c.moveTo(x,t+2);c.quadraticCurveTo(C,t-9,R,t+2);c.stroke()}if(o===1)line(c,[[x+6,t-4],[x,t],[x+6,t+4]]);if(o===2)line(c,[[x,t-4],[R,t-4]]);if(o==='^')line(c,[[C-7,t],[C,t-6],[C+7,t]]);if(o==='~')line(c,[[C-8,t],[C-4,t-4],[C+4,t],[C+8,t-4]]);if(o==='.'||o==='..')(o==='.'?[0]:[-4,4]).forEach(d=>c.fillRect(C+d-1.5,t-3,3,3));if(o==='u')line(c,[[x,y+m.d+2],[R,y+m.d+2]]);if(o==='box')c.strokeRect(x-3,t,m.w+6,y+m.d-t+2);if(o==='/'||o==='x')line(c,[[x,y+m.d],[R,y-m.a]]);if(o==='x')line(c,[[x,y-m.a],[R,y+m.d]]);if(o==='-')line(c,[[x,y-z*.25],[R,y-z*.25]]);m.draw(c,x,y,e)}}}
+ if(n.t==='over'){const m=measure(n.s[0],z);return{w:m.w,a:m.a+10,d:m.d,draw(c,x,y,e){const t=y-m.a-4;const o=n.o,R=x+m.w,C=x+m.w/2;if(o===0||o===1||o===2)line(c,[[x,t],[R,t]]);if(o===3){line(c,[[x,t],[R,t]]);line(c,[[x+5,t-4],[x,t],[x+5,t+4]]);line(c,[[R-5,t-4],[R,t],[R-5,t+4]])}if(o==='a'){c.beginPath();c.moveTo(x,t+2);c.quadraticCurveTo(C,t-9,R,t+2);c.stroke()}if(o===1)line(c,window.kmEN?[[R-6,t-4],[R,t],[R-6,t+4]]:[[x+6,t-4],[x,t],[x+6,t+4]]);if(o===2)line(c,[[x,t-4],[R,t-4]]);if(o==='^')line(c,[[C-7,t],[C,t-6],[C+7,t]]);if(o==='~')line(c,[[C-8,t],[C-4,t-4],[C+4,t],[C+8,t-4]]);if(o==='.'||o==='..')(o==='.'?[0]:[-4,4]).forEach(d=>c.fillRect(C+d-1.5,t-3,3,3));if(o==='u')line(c,[[x,y+m.d+2],[R,y+m.d+2]]);if(o==='box')c.strokeRect(x-3,t,m.w+6,y+m.d-t+2);if(o==='/'||o==='x')line(c,[[x,y+m.d],[R,y-m.a]]);if(o==='x')line(c,[[x,y-m.a],[R,y+m.d]]);if(o==='-')line(c,[[x,y-z*.25],[R,y-z*.25]]);m.draw(c,x,y,e)}}}
  const s=Math.max(z*.72,15),k=n.s.map((r,i)=>measure(r,n.t==='frac'||n.t==='sqrt'&&!i?z*.9:s));
  const [p,q]=k;
  if(n.t==='frac'){const w=Math.max(p.w,q.w)+10,m=z*.3;return{w,a:m+p.a+p.d+4,d:q.a+q.d+4-m,draw(c,x,y,e){line(c,[[x,y-m],[x+w,y-m]]);p.draw(c,x+(w-p.w)/2,y-m-p.d-4,e);q.draw(c,x+(w-q.w)/2,y-m+q.a+4,e)}}}
@@ -321,7 +321,7 @@ const paste=()=>{const a=JSON.parse(clip);if(a.length){snap();path.splice(pos,0,
 const all=()=>{go(root);say('حُددت المعادلة كاملة. اختر نسخ أو قص.')};
 [['قص',cut],['نسخ',copy],['لصق',paste],['تحديد الكل',all]].forEach(([n,f])=>btn('nav',n,f,'wide'));
 const bar=document.createElement('div');bar.id='bar';bar.className='no';document.querySelector('h1').after(bar);
-const press=t=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent===t&&!bar.contains(b));if(b)b.click()};
+const press=t=>{const b=[...document.querySelectorAll('button')].find(b=>(b.dataset.ar===t||b.textContent===t)&&!bar.contains(b));if(b)b.click()};
 Object.entries({'ملف':'معادلة جديدة|ورقة العمل|أدرج في ورقة العمل|حفظ في معادلاتي|مكتبتي|نسخ كصورة|نسخ كجدول لـ Word|تنزيل PNG|مشاركة الصورة','تحرير':'تعديل الرسم عند المؤشر|تراجع|إعادة|قص|نسخ|لصق|تحديد الكل|حذف|مسح الكل','الرياضيات':'المجسمات|جدول تكراري ذو فئات|راسم الدوال|شجرة العوامل|قسمة متكررة|التوزيع الطبيعي|العمود المنصف|تنصيف زاوية|عمود من نقطة|مثلث بأضلاعه|المنقلة|كسر|جذر|جذر نوني|أس|دليل|نها|مجموع|تكامل|مشتقة','إدراج':'رسم المتجهات|دائرة الوحدة|شجرة الاحتمال|نموذج الكسر|الساعة|مثلث مختلف الأضلاع|مثلث قائم الزاوية|مثلث متساوي الساقين|مثلث متساوي الأضلاع|مربع|متوازي أضلاع|شبه منحرف|معين|خماسي منتظم|سداسي منتظم|لوحة القيمة المكانية|شبكة المربعات|المجموعات بأشكال فن|التقاطع والاتحاد للفترات|راسم الدوال|المجسمات|خط أعداد|فترة على الخط|مستوى إحداثي|رسم دالة|تمثيل العلاقة|مخطط سهمي|شجرة العوامل|قسمة متكررة|قسمة مطولة|أشكال فن|مخطط شريطي|مثلث|مستطيل|دائرة|( )|[ ]|مطلق|نظام|مصفوفة ٢|مصفوفة ٣|محدد|اقتران متشعب|سطر جديد','تنسيق':'اتجاه عربي|اتجاه لاتيني|١٢٣|123|Amiri|Cairo|Tajawal|Scheherazade New|Aref Ruqaa|ترقيم ١ ٢|ترقيم أ ب|بدون ترقيم|وضع النص|مساحة أكبر|عريض|مائل|تسطير|تظليل|يمين|وسط|يسار|تكبير|تصغير','مساعدة':'طريقة الكتابة'}).forEach(([n,list])=>{const d=document.createElement('details'),s=document.createElement('summary'),box=document.createElement('div');s.textContent=n;d.name='menu';d.append(s,box);bar.append(d);
  list.split('|').forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{d.open=false;if(n==='مساعدة')say('اكتب من لوحة المفاتيح. / كسر، ^ أس، _ دليل، الأسهم للتنقل، Ctrl+Z تراجع.');else press(t)};box.append(b)})});
 addEventListener('keydown',e=>{if(e.target.closest('input,select,button,summary,[contenteditable]'))return;const k=e.key;let f;
@@ -569,8 +569,8 @@ const all=q=>[...document.querySelectorAll(q)];
 const tools=['مستقيم','قوس','قطعة','متجه','خطان','قبعة','تلدة','نقطة فوق','نقطتان','خط تحت','إطار','شطب مائل','شطب ×','شطب أفقي'];
 const mirror=list=>list.forEach(o=>add(o.textContent,()=>o.click()));
 const stats=FIG.filter(([n,k])=>['tally','hist','poly','curve','up','down','both','dbar','lines','dlines','pie','box','stem','std','bar','norm'].includes(k));
-const pics=list=>()=>list.forEach(([n,k])=>{const v=(FIELDS[k]||[]).filter(f=>!f[2]).map(f=>f[1]).join(' '),cv2=document.createElement('canvas'),f=figure({k,v,tx:[]});cv2.width=f.w;cv2.height=f.a+f.d;const c=cv2.getContext('2d');c.lineWidth=1.6;f.draw(c,0,f.a,false);add(n,()=>all('#figs button').find(b=>b.textContent===n).click(),cv2.toDataURL())});
-const TABS=[['القوالب',()=>{mirror(all('#tpl button').filter(b=>!tools.includes(b.textContent)));P0.append(tablebox)}],['الرموز',sym('رموز كاملة','علاقات')],['الحروف',sym('حروف','يوناني','لاتيني')],['الدوال',sym('دوال')],['صيغ رياضية',forms('صيغ')],['أدوات',()=>mirror(all('#tpl button').filter(b=>tools.includes(b.textContent)))],['التفاضل والتكامل',()=>{sym('تفاضل وتكامل')();forms('مشتقات ونهايات','تفاضل')()}],['المثلثات',()=>{sym('المثلثات','زوايا')();forms('متطابقات')()}],['الأعداد المركبة',forms('مركبة')],['متتابعات ومجموعات',()=>{sym('مجموعات عربية','مجموعات')();forms('متتابعات','غير معينة')()}],['الوحدات',forms('وحدات')],['الهندسة',sym('هندسة')],['قوالب أسئلة',()=>all('#qs button').forEach(o=>add(o.textContent,()=>{o.click();say('أُضيف السؤال إلى ورقة العمل أسفل الصفحة.')}))],['رسوم إحصائية',pics(stats)],['رسوم وأشكال',pics(FIG.filter(f=>!stats.includes(f)))]];
+const pics=list=>()=>list.forEach(([n,k])=>{const v=(FIELDS[k]||[]).filter(f=>!f[2]).map(f=>f[1]).join(' '),cv2=document.createElement('canvas'),f=figure({k,v,tx:[]});cv2.width=f.w;cv2.height=f.a+f.d;const c=cv2.getContext('2d');c.lineWidth=1.6;f.draw(c,0,f.a,false);add(n,()=>all('#figs button').find(b=>(b.dataset.ar||b.textContent)===n).click(),cv2.toDataURL())});
+const TABS=[['القوالب',()=>{mirror(all('#tpl button').filter(b=>!tools.includes(b.dataset.ar||b.textContent)));P0.append(tablebox)}],['الرموز',sym('رموز كاملة','علاقات')],['الحروف',sym('حروف','يوناني','لاتيني')],['الدوال',sym('دوال')],['صيغ رياضية',forms('صيغ')],['أدوات',()=>mirror(all('#tpl button').filter(b=>tools.includes(b.dataset.ar||b.textContent)))],['التفاضل والتكامل',()=>{sym('تفاضل وتكامل')();forms('مشتقات ونهايات','تفاضل')()}],['المثلثات',()=>{sym('المثلثات','زوايا')();forms('متطابقات')()}],['الأعداد المركبة',forms('مركبة')],['متتابعات ومجموعات',()=>{sym('مجموعات عربية','مجموعات')();forms('متتابعات','غير معينة')()}],['الوحدات',forms('وحدات')],['الهندسة',sym('هندسة')],['قوالب أسئلة',()=>all('#qs button').forEach(o=>add(o.textContent,()=>{o.click();say('أُضيف السؤال إلى ورقة العمل أسفل الصفحة.')}))],['رسوم إحصائية',pics(stats)],['رسوم وأشكال',pics(FIG.filter(f=>!stats.includes(f)))]];
 TABS.forEach(([n,f],i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('role','tab');b.onclick=()=>{[...$('rt').children].forEach(x=>x.setAttribute('aria-selected',x===b));P0.replaceChildren();f();P0.scrollTop=0};$('rt').append(b)});
 $('rt').children[0].click();
 $('nav').closest('details').hidden=true;$('figs').closest('details').hidden=true;}
@@ -615,6 +615,7 @@ P.splice(18,0,['المتجهات','أ⃗',[Q([vec('')],'متجه'),Q([vec('أ')]
  Q([norm([vec('أ')]),V('='),{t:'sqrt',s:[[V('س'),sup('٢'),V('+'),V('ص'),sup('٢')]]}],'قانون المعيار'),
  Q([V('جتا'),V('θ'),V('='),fr([vec('أ'),V('·'),vec('ب')],[norm([vec('أ')]),norm([vec('ب')])])],'الزاوية بين متجهين'),
  Q([vec('أب'),V('='),vec('ب'),V('−'),vec('أ')],'متجه من نقطتين')]]);
+window.kmPalettes=P;
 const clone=x=>JSON.parse(JSON.stringify(x));
 const fill=ns=>ns.forEach(n=>(n.s||[]).forEach(s=>{if(!s.length)s.push(T('▫'));else fill(s)}));
 function icon(it){const ns=clone(it.q||[it.n]).filter(n=>n.v!=='');fill(ns);if(ns[0]&&(ns[0].t==='sup'||ns[0].t==='sub'))ns.unshift(T('س'));const m=measure(ns,22),c=E('canvas'),W=Math.ceil(m.w)+4,H=Math.ceil(m.a+m.d)+6;c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';const x=c.getContext('2d');x.scale(2,2);x.fillStyle=x.strokeStyle='#10213f';x.lineWidth=1.4;m.draw(x,2,3+m.a,false);return c}
@@ -998,6 +999,8 @@ html:has(dialog[open]){overflow:hidden}
 #rt{padding-bottom:12px!important}#rp{gap:10px!important;padding-bottom:14px!important}
 </style>
 
+<script src="en.js"></script>
+<script src="pro.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
