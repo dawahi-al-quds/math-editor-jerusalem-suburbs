@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<!-- ملف تعريف إضافة Word لمحرّر معادلات «أ. عبد عمار» -->
+<!-- Production manifest candidate for Microsoft Marketplace / AppSource.
+     Before submission, ProviderName must match the Partner Center publisher name. -->
 <OfficeApp
   xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -8,16 +9,20 @@
   xsi:type="TaskPaneApp">
 
   <Id>41fc28aa-5858-4f2b-a974-eac695628e5d</Id>
-  <Version>1.0.0.1</Version>
+  <Version>1.0.0.2</Version>
   <ProviderName>أ. عبد عمار</ProviderName>
   <DefaultLocale>ar-SA</DefaultLocale>
 
-  <DisplayName DefaultValue="خطّاط الرياضيات — أ. عبد عمار"/>
-  <Description DefaultValue="محرّر معادلات رياضية عربي من اليمين لليسار: كسور وجذور وأسس ومصفوفات وتكاملات وقوانين جاهزة، مع إدراج المعادلة صورةً في مستند Word مكان المؤشر."/>
+  <DisplayName DefaultValue="خطّاط الرياضيات — أ. عبد عمار">
+    <Override Locale="en-US" Value="Math Writer"/>
+  </DisplayName>
+  <Description DefaultValue="محرّر معادلات رياضية عربي من اليمين لليسار: كسور وجذور وأسس ومصفوفات وتكاملات وقوانين جاهزة، مع إدراج المعادلة صورةً في مستند Word مكان المؤشر.">
+    <Override Locale="en-US" Value="An Arabic right-to-left equation editor for Word: fractions, roots, powers, matrices, integrals and ready formulas, inserted into the document at the cursor."/>
+  </Description>
 
   <IconUrl DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-80.png"/>
-  <SupportUrl DefaultValue="https://github.com/dawahi-al-quds/math-editor-jerusalem-suburbs"/>
+  <HighResolutionIconUrl DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-64.png"/>
+  <SupportUrl DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/support.html"/>
 
   <AppDomains>
     <AppDomain>https://dawahi-al-quds.github.io</AppDomain>
@@ -39,7 +44,7 @@
         <DesktopFormFactor>
           <FunctionFile resid="Commands.Url"/>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
-            <OfficeTab id="TabHome">
+            <OfficeTab id="TabInsert">
               <Group id="MathEditorGroup">
                 <Label resid="Group.Label"/>
                 <Icon>
@@ -77,15 +82,21 @@
         <bt:Image id="Icon.80" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Commands.Url" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/word-addin.html"/>
+        <bt:Url id="Commands.Url" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/commands.html"/>
         <bt:Url id="Taskpane.Url" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/word-addin.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="Group.Label" DefaultValue="الرياضيات"/>
-        <bt:String id="Button.Label" DefaultValue="خطّاط الرياضيات"/>
+        <bt:String id="Group.Label" DefaultValue="الرياضيات">
+          <bt:Override Locale="en-US" Value="Mathematics"/>
+        </bt:String>
+        <bt:String id="Button.Label" DefaultValue="خطّاط الرياضيات">
+          <bt:Override Locale="en-US" Value="Math Writer"/>
+        </bt:String>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Button.Tooltip" DefaultValue="افتح خطّاط الرياضيات العربي وأدرج المعادلة في المستند مكان المؤشر"/>
+        <bt:String id="Button.Tooltip" DefaultValue="افتح خطّاط الرياضيات العربي وأدرج المعادلة في المستند مكان المؤشر">
+          <bt:Override Locale="en-US" Value="Open the Arabic Math Writer editor and insert the equation into the document at the cursor"/>
+        </bt:String>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>
