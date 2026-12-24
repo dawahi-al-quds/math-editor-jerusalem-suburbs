@@ -824,6 +824,7 @@ html:has(dialog[open]){overflow:hidden}
 <script>
 (function(){
   if(!/[?&]word=1(&|$)/.test(location.search)) return;
+  var dialogMode=/[?&]dialog=1(&|$)/.test(location.search);
   var btn=document.getElementById('word-insert');
   var topBtn=window.wordEquationButton||null;
   var status=document.createElement('span');
@@ -849,7 +850,62 @@ html:has(dialog[open]){overflow:hidden}
         function(r){r.status===Office.AsyncResultStatus.Succeeded?res():rej(r.error||new Error('Office image insertion failed'))});
     });
   }
+  var dialogTimer=null;
+  function endBusy(){
+    busy=false;
+    if(btn)btn.disabled=false;
+    if(topBtn)topBtn.disabled=false;
+  }
+  function onParentMessage(arg){
+    var data=null;
+    try{data=JSON.parse(arg&&arg.message||'{}')}catch(e){}
+    if(!data||data.type!=='math-writer-insert-result')return;
+    if(dialogTimer){clearTimeout(dialogTimer);dialogTimer=null}
+    endBusy();
+    if(data.ok){
+      notify(data.message||'أُدرجت المعادلة في Word.','success');
+      /* النافذة تُغلق من الصفحة الأم بعد النجاح */
+    }else{
+      notify(data.message||'تعذّر الإدراج في Word. ضع المؤشر داخل المستند ثم حاول مرة أخرى.','error');
+    }
+  }
+  function sendToParent(){
+    if(busy)return;
+    if(typeof root==='undefined'||!root.length){notify('اكتب معادلة أولًا، ثم اضغط زر الإدراج في Word.','error');return}
+    if(typeof Office==='undefined'||!Office.context||!Office.context.ui||!Office.context.ui.messageParent){
+      notify('تعذّر الاتصال بـ Word. أغلق النافذة وافتحها مرة أخرى.','error');return;
+    }
+    busy=true;
+    if(btn)btn.disabled=true;
+    if(topBtn)topBtn.disabled=true;
+    notify('جارٍ إدراج المعادلة في Word…','info');
+    try{
+      var ooxml='';
+      if(window.proExport&&window.proExport.editable()){
+        try{ooxml=window.proExport.ooxml()||''}catch(e){ooxml=''}
+      }
+      var canvas=paint(document.createElement('canvas'),false,0);
+      var b64=canvas.toDataURL('image/png').split(',')[1]||'';
+      if(!ooxml&&!b64)throw new Error('empty export');
+      Office.context.ui.messageParent(JSON.stringify({
+        type:'math-writer-insert',
+        ooxml:ooxml,
+        pngBase64:b64,
+        width:canvas.width/3*0.75,
+        height:canvas.height/3*0.75
+      }));
+      if(dialogTimer)clearTimeout(dialogTimer);
+      dialogTimer=setTimeout(function(){
+        dialogTimer=null;endBusy();
+        notify('لم يصل رد من Word. ضع المؤشر داخل المستند ثم حاول مرة أخرى، أو أغلق النافذة وافتحها من جديد.','error');
+      },20000);
+    }catch(e){
+      endBusy();
+      notify('تعذّر تجهيز المعادلة للإدراج في Word. حاول مرة أخرى.','error');
+    }
+  }
   async function insertIntoWord(){
+    if(dialogMode){sendToParent();return}
     if(busy)return;
     if(typeof root==='undefined'||!root.length){notify('اكتب معادلة أولًا، ثم اضغط زر الإدراج في Word.','error');return}
     busy=true;
@@ -900,11 +956,14 @@ html:has(dialog[open]){overflow:hidden}
   sc.src='https://appsforoffice.microsoft.com/lib/1/hosted/office.js';
   sc.onload=function(){
     if(typeof Office==='undefined'||!Office.onReady){
-      notify('تعذّر الاتصال بـ Word. أغلق اللوحة وافتحها مرة أخرى.','error');return;
+      notify('تعذّر الاتصال بـ Word. أغلق النافذة وافتحها مرة أخرى.','error');return;
     }
     Office.onReady(function(info){
       if(!info||info.host!==Office.HostType.Word){
         notify('زر الإدراج المباشر متاح داخل Microsoft Word فقط.','error');return;
+      }
+      if(dialogMode&&Office.context&&Office.context.ui&&Office.context.ui.addHandlerAsync){
+        Office.context.ui.addHandlerAsync(Office.EventType.DialogParentMessageReceived,onParentMessage);
       }
       if(btn){
         btn.style.display='';
@@ -918,7 +977,7 @@ html:has(dialog[open]){overflow:hidden}
       }
     });
   };
-  sc.onerror=function(){notify('تعذّر تحميل خدمة Word. تحقق من الاتصال ثم أغلق اللوحة وافتحها مرة أخرى.','error')};
+  sc.onerror=function(){notify('تعذّر تحميل خدمة Word. تحقق من الاتصال ثم أغلق النافذة وافتحها مرة أخرى.','error')};
   document.head.appendChild(sc);
 })();
 </script>

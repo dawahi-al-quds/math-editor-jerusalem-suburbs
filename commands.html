@@ -5,7 +5,139 @@
 <title>خطّاط الرياضيات — أوامر Word</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <script>
+/* خطّاط الرياضيات: زر التبويب يفتح المحرّر في نافذة حوار مستقلة كبيرة،
+   لا لوحة جانبية. النافذة ترسل المعادلة هنا عبر messageParent،
+   وهذه الصفحة الأم تدرجها في المستند مكان المؤشر. */
+var mathWriterDialog = null;
+var mathWriterEvent = null;
+
 Office.onReady(function () {});
+
+function finishEvent() {
+  if (mathWriterEvent) {
+    var ev = mathWriterEvent;
+    mathWriterEvent = null;
+    try { ev.completed(); } catch (e) {}
+  }
+}
+
+function replyToDialog(ok, message) {
+  if (mathWriterDialog && mathWriterDialog.messageChild) {
+    try {
+      mathWriterDialog.messageChild(JSON.stringify({
+        type: 'math-writer-insert-result',
+        ok: !!ok,
+        message: message
+      }));
+      return true;
+    } catch (e) {}
+  }
+  return false;
+}
+
+function closeDialog() {
+  if (mathWriterDialog) {
+    var d = mathWriterDialog;
+    mathWriterDialog = null;
+    try { d.close(); } catch (e) {}
+  }
+  finishEvent();
+}
+
+function setSelectedImage(b64) {
+  return new Promise(function (res, rej) {
+    if (!Office.context || !Office.context.document || !Office.context.document.setSelectedDataAsync) {
+      rej(new Error('Office image insertion is unavailable'));
+      return;
+    }
+    Office.context.document.setSelectedDataAsync(b64, { coercionType: Office.CoercionType.Image },
+      function (r) {
+        if (r.status === Office.AsyncResultStatus.Succeeded) res();
+        else rej(r.error || new Error('Office image insertion failed'));
+      });
+  });
+}
+
+async function insertPayload(data) {
+  var editableFailed = false;
+  if (data.ooxml) {
+    if (typeof Word !== 'undefined' && Word.run) {
+      try {
+        await Word.run(async function (ctx) {
+          ctx.document.getSelection().insertOoxml(data.ooxml, Word.InsertLocation.replace);
+          await ctx.sync();
+        });
+        return 'أُدرجت معادلة قابلة للتعديل في Word.';
+      } catch (e) { editableFailed = true; }
+    } else editableFailed = true;
+  }
+  if (!data.pngBase64) throw new Error('empty payload');
+  var inserted = false;
+  if (typeof Word !== 'undefined' && Word.run) {
+    try {
+      await Word.run(async function (ctx) {
+        var pic = ctx.document.getSelection()
+          .insertInlinePictureFromBase64(data.pngBase64, Word.InsertLocation.replace);
+        if (data.width) pic.width = data.width;
+        if (data.height) pic.height = data.height;
+        await ctx.sync();
+      });
+      inserted = true;
+    } catch (e) { inserted = false; }
+  }
+  if (!inserted) await setSelectedImage(data.pngBase64);
+  return editableFailed
+    ? 'تعذّر إدراج المعادلة القابلة للتعديل، فأُدرجت صورة بدلًا منها في Word.'
+    : 'أُدرجت المعادلة صورةً في Word.';
+}
+
+async function onDialogMessage(arg) {
+  var data = null;
+  try { data = JSON.parse(arg && arg.message || '{}'); } catch (e) {}
+  if (!data || data.type !== 'math-writer-insert') return;
+  try {
+    var message = await insertPayload(data);
+    /* أخبر النافذة بالنجاح ثم أغلقها؛ إن تعذّر الرد أغلق مباشرة */
+    replyToDialog(true, message);
+    setTimeout(closeDialog, 350);
+  } catch (e) {
+    /* عند الفشل تبقى النافذة مفتوحة مع رسالة واضحة */
+    var sent = replyToDialog(false,
+      'تعذّر الإدراج في Word. ضع المؤشر داخل المستند ثم حاول مرة أخرى.');
+    if (!sent) {
+      /* لا قناة رد متاحة: أبقِ النافذة مفتوحة ليحاول المستخدم مجدداً */
+    }
+  }
+}
+
+function onDialogEvent() {
+  /* أغلق المستخدم النافذة بنفسه */
+  mathWriterDialog = null;
+  finishEvent();
+}
+
+function openMathWriter(event) {
+  mathWriterEvent = event;
+  var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1';
+  Office.context.ui.displayDialogAsync(url,
+    { height: 80, width: 80, displayInIframe: false },
+    function (result) {
+      if (result.status !== Office.AsyncResultStatus.Succeeded) {
+        finishEvent();
+        return;
+      }
+      mathWriterDialog = result.value;
+      mathWriterDialog.addEventHandler(Office.EventType.DialogMessageReceived, onDialogMessage);
+      mathWriterDialog.addEventHandler(Office.EventType.DialogEventReceived, onDialogEvent);
+      /* لا نستدعي event.completed() إلا بعد إغلاق النافذة،
+         حتى يبقى ملف الأوامر حياً لاستقبال رسالة الإدراج */
+    });
+}
+
+/* تسجيل الدالة لزر الشريط */
+if (typeof Office !== 'undefined' && Office.actions && Office.actions.associate) {
+  Office.actions.associate('openMathWriter', openMathWriter);
+}
 </script>
 </head>
 <body></body>

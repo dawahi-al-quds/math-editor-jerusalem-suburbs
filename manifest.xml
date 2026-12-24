@@ -9,7 +9,7 @@
   xsi:type="TaskPaneApp">
 
   <Id>41fc28aa-5858-4f2b-a974-eac695628e5d</Id>
-  <Version>1.0.0.2</Version>
+  <Version>1.0.0.4</Version>
   <ProviderName>أ. عبد عمار</ProviderName>
   <DefaultLocale>ar-SA</DefaultLocale>
 
@@ -44,7 +44,7 @@
         <DesktopFormFactor>
           <FunctionFile resid="Commands.Url"/>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
-            <OfficeTab id="TabInsert">
+            <CustomTab id="MathWriterTab">
               <Group id="MathEditorGroup">
                 <Label resid="Group.Label"/>
                 <Icon>
@@ -63,13 +63,13 @@
                     <bt:Image size="32" resid="Icon.32"/>
                     <bt:Image size="80" resid="Icon.80"/>
                   </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>MathEditorTaskpane</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url"/>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>openMathWriter</FunctionName>
                   </Action>
                 </Control>
               </Group>
-            </OfficeTab>
+              <Label resid="Tab.Label"/>
+            </CustomTab>
           </ExtensionPoint>
         </DesktopFormFactor>
       </Host>
@@ -83,9 +83,11 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Commands.Url" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/commands.html"/>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/word-addin.html"/>
       </bt:Urls>
       <bt:ShortStrings>
+        <bt:String id="Tab.Label" DefaultValue="خطّاط الرياضيات">
+          <bt:Override Locale="en-US" Value="Math Writer"/>
+        </bt:String>
         <bt:String id="Group.Label" DefaultValue="الرياضيات">
           <bt:Override Locale="en-US" Value="Mathematics"/>
         </bt:String>
@@ -94,8 +96,8 @@
         </bt:String>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="Button.Tooltip" DefaultValue="افتح خطّاط الرياضيات العربي وأدرج المعادلة في المستند مكان المؤشر">
-          <bt:Override Locale="en-US" Value="Open the Arabic Math Writer editor and insert the equation into the document at the cursor"/>
+        <bt:String id="Button.Tooltip" DefaultValue="افتح خطّاط الرياضيات العربي في نافذة مستقلة وأدرج المعادلة في المستند مكان المؤشر">
+          <bt:Override Locale="en-US" Value="Open the Arabic Math Writer editor in a separate window and insert the equation into the document at the cursor"/>
         </bt:String>
       </bt:LongStrings>
     </Resources>
