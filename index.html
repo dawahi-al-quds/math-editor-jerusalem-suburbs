@@ -687,7 +687,7 @@ function latex(a){return a.map(n=>{const s=(n.s||[]).map(latex);if(n.t==='x'){co
    const body=rows.length>1||n.c>1?'\\begin{matrix}'+rows.join(' \\\\ ')+'\\end{matrix}':s[0];return l||r?'\\left'+L(l)+' '+body+' \\right'+L(r):body}
   return''}).join(' ')}
 /* معادلة Word قابلة للتعديل (OMML) */
-const run=v=>'<m:r><m:rPr><m:sty m:val="p"/></m:rPr><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="'+2*$('wsize').value+'"/><w:szCs w:val="'+2*$('wsize').value+'"/>'+(/[\u0600-\u06FF]/.test(v)?'<w:rtl/>':'')+'</w:rPr><m:t xml:space="preserve">'+esc(v)+'</m:t></m:r>';
+const run=v=>'<m:r><m:rPr><m:sty m:val="p"/></m:rPr><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="'+2*$('wsize').value+'"/><w:szCs w:val="'+2*$('wsize').value+'"/></w:rPr><m:t xml:space="preserve">'+esc(v)+'</m:t></m:r>';
 const el=(n,x)=>'<m:'+n+'>'+x+'</m:'+n+'>',val=(n,v)=>'<m:'+n+' m:val="'+esc(v)+'"/>';
 function omml(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i],s=n.s;
   if(n.t==='x')out.push(run('∧∨'.includes(n.v)?' '+conv(n.v)+' ':conv(n.v)));
