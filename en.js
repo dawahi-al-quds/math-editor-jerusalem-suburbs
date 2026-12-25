@@ -28,7 +28,7 @@ window.kmLatin=latin;
 /* ───────── نصوص الواجهة ───────── */
 const D={};
 `
-خطّاط الرياضيات=Math Writer|أ. عبد عمار=Abd Ammar|خطّاط الرياضيات — أ. عبد عمار=Math Writer — Abd Ammar|خطّاط الرياضيات – أ. عبد عمار=Math Writer — Abd Ammar
+خطّاط الرياضيات=Math Writer|إعداد وتطوير: أ. عبد عمار=Prepared and developed by Abd Ammar|أ. عبد عمار=Abd Ammar|خطّاط الرياضيات — أ. عبد عمار=Math Writer — Abd Ammar|خطّاط الرياضيات – أ. عبد عمار=Math Writer — Abd Ammar
 معادلة جديدة=New equation|ورقة العمل=Worksheet|أدرج في ورقة العمل=Add to worksheet|حفظ في معادلاتي=Save to My Equations|مكتبتي=My library|نسخ كصورة=Copy as image|نسخ كجدول لـ Word=Copy as Word table|تنزيل PNG=Download PNG|مشاركة الصورة=Share image
 ملف=File|تحرير=Edit|تعديل الرسم عند المؤشر=Edit figure at cursor|تراجع=Undo|إعادة=Redo|قص=Cut|نسخ=Copy|لصق=Paste|تحديد الكل=Select all|حذف=Delete|مسح الكل=Clear all|مسح=Clear|حفظ=Save
 الرياضيات=Math|إدراج=Insert|تنسيق=Format|مساعدة=Help|طريقة الكتابة=How to type
