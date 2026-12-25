@@ -690,7 +690,7 @@ function latex(a){return a.map(n=>{const s=(n.s||[]).map(latex);if(n.t==='x'){co
 const run=v=>'<m:r><m:rPr><m:sty m:val="p"/></m:rPr><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="'+2*$('wsize').value+'"/><w:szCs w:val="'+2*$('wsize').value+'"/>'+(/[\u0600-\u06FF]/.test(v)?'<w:rtl/>':'')+'</w:rPr><m:t xml:space="preserve">'+esc(v)+'</m:t></m:r>';
 const el=(n,x)=>'<m:'+n+'>'+x+'</m:'+n+'>',val=(n,v)=>'<m:'+n+' m:val="'+esc(v)+'"/>';
 function omml(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i],s=n.s;
-  if(n.t==='x')out.push(run(conv(n.v)));
+  if(n.t==='x')out.push(run('∧∨'.includes(n.v)?' '+conv(n.v)+' ':conv(n.v)));
   else if(n.t==='sup'||n.t==='sub'){const base=out.pop()||run('\u200b'),m=a[i+1];if(n.t==='sub'&&m&&m.t==='sup'){out.push(el('sSubSup',el('e',base)+el('sub',ommlA(s[0]))+el('sup',ommlA(m.s[0]))));i++}else out.push(el(n.t==='sup'?'sSup':'sSub',el('e',base)+el(n.t,ommlA(s[0]))))}
   else if(n.t==='frac')out.push(el('f',el('num',ommlA(s[0]))+el('den',ommlA(s[1]))));
   else if(n.t==='sqrt')out.push(el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0]))));
