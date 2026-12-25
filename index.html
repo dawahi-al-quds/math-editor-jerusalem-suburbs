@@ -691,20 +691,22 @@ const run=v=>'<m:r><m:rPr><m:sty m:val="p"/></m:rPr><w:rPr><w:rFonts w:ascii="Ca
 const el=(n,x)=>'<m:'+n+'>'+x+'</m:'+n+'>',val=(n,v)=>'<m:'+n+' m:val="'+esc(v)+'"/>';
 function omml(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i],s=n.s;
   if(n.t==='x')out.push(run(conv(n.v)));
-  else if(n.t==='sup'||n.t==='sub'){const base=out.pop()||run('\u200b'),m=a[i+1];if(n.t==='sub'&&m&&m.t==='sup'){out.push(el('sSubSup',el('e',base)+el('sub',omml(s[0]))+el('sup',omml(m.s[0]))));i++}else out.push(el(n.t==='sup'?'sSup':'sSub',el('e',base)+el(n.t,omml(s[0]))))}
-  else if(n.t==='frac')out.push(el('f',el('num',omml(s[0]))+el('den',omml(s[1]))));
-  else if(n.t==='sqrt')out.push(el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?omml(s[1]):'')+el('e',omml(s[0]))));
-  else if(n.t==='big'){if(n.o==='نها'||n.o==='lim')out.push(el('limLow',el('e',run(n.o))+el('lim',omml(s[0]))));else{out.push(el('nary',el('naryPr',val('chr',n.o)+val('limLoc','undOvr')+(s[1]?'':val('supHide','1')))+el('sub',omml(s[0]))+el('sup',s[1]?omml(s[1]):'')+el('e',omml(a.slice(i+1)))));i=a.length}}
-  else if(n.t==='over'){const b=el('e',omml(s[0]));
+  else if(n.t==='sup'||n.t==='sub'){const base=out.pop()||run('\u200b'),m=a[i+1];if(n.t==='sub'&&m&&m.t==='sup'){out.push(el('sSubSup',el('e',base)+el('sub',ommlA(s[0]))+el('sup',ommlA(m.s[0]))));i++}else out.push(el(n.t==='sup'?'sSup':'sSub',el('e',base)+el(n.t,ommlA(s[0]))))}
+  else if(n.t==='frac')out.push(el('f',el('num',ommlA(s[0]))+el('den',ommlA(s[1]))));
+  else if(n.t==='sqrt')out.push(el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0]))));
+  else if(n.t==='big'){if(n.o==='نها'||n.o==='lim')out.push(el('limLow',el('e',run(n.o))+el('lim',ommlA(s[0]))));else{out.push(el('nary',el('naryPr',val('chr',n.o)+val('limLoc','undOvr')+(s[1]?'':val('supHide','1')))+el('sub',ommlA(s[0]))+el('sup',s[1]?ommlA(s[1]):'')+el('e',ommlA(a.slice(i+1)))));i=a.length}}
+  else if(n.t==='over'){const b=el('e',ommlA(s[0]));
    if(n.o===0||n.o==='u')out.push(el('bar',el('barPr',val('pos',n.o===0?'top':'bot'))+b));
    else if(n.o in ACC)out.push(el('acc',el('accPr',val('chr',{1:'\u20d7',2:'\u033f',3:'\u20e1',a:'\u0311','^':'\u0302','~':'\u0303','.':'\u0307','..':'\u0308'}[n.o]))+b));
    else out.push(el('borderBox',(n.o==='box'?'':el('borderBoxPr',['hideTop','hideBot','hideLeft','hideRight'].map(k=>val(k,'1')).join('')+(n.o==='-'?val('strikeH','1'):val('strikeBLTR','1')+(n.o==='x'?val('strikeTLBR','1'):''))))+b))}
   else if(n.t==='grid'){const[l,r]=ends(n.o),rows=[];for(let k=0;k<s.length;k+=n.c)rows.push(s.slice(k,k+n.c));
-   const body=rows.length===1&&n.c===1?omml(s[0]):el('m',rows.map(R=>el('mr',R.map(c=>el('e',omml(c))).join(''))).join(''));
+   const body=rows.length===1&&n.c===1?ommlA(s[0]):el('m',rows.map(R=>el('mr',R.map(c=>el('e',ommlA(c))).join(''))).join(''));
    out.push(l||r?el('d',el('dPr',val('begChr',l)+val('endChr',r))+el('e',body)):body)}}
  return out.join('')}
+const ommlA=a=>ltr?omml(a):ommlR(a);
+function ommlR(a){const units=[];for(let i=0;i<a.length;i++){const n=a[i];if((n.t==='sup'||n.t==='sub')&&units.length){units[units.length-1].push(n);if(n.t==='sub'&&a[i+1]&&a[i+1].t==='sup')units[units.length-1].push(a[++i])}else if(n.t==='big'){units.push(a.slice(i));break}else units.push([n])}return units.reverse().map(u=>omml(u.map(n=>n.s?{...n,s:n.s.map(x=>Array.isArray(x)?x:x)}:n))).join('')}
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',M='http://schemas.openxmlformats.org/officeDocument/2006/math';
-const paragraph=()=>'<w:p><w:pPr>'+(ltr?'':'<w:bidi/>')+'<w:jc w:val="center"/></w:pPr><m:oMath>'+omml(root)+'</m:oMath></w:p>';
+const paragraph=()=>'<w:p><w:pPr>'+(ltr?'':'<w:bidi/><w:jc w:val="right"/>')+'</w:pPr><m:oMath>'+(ltr?omml(root):ommlR(root))+'</m:oMath></w:p>';
 function ooxml(){const part=(n,t,x)=>'<pkg:part pkg:name="'+n+'" pkg:contentType="application/vnd.openxmlformats-'+t+'+xml"><pkg:xmlData>'+x+'</pkg:xmlData></pkg:part>';
  return'<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">'+part('/_rels/.rels','package.relationships','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')+part('/word/document.xml','officedocument.wordprocessingml.document.main','<w:document xmlns:w="'+W+'" xmlns:m="'+M+'"><w:body>'+paragraph()+'</w:body></w:document>')+'</pkg:package>'}
 window.proExport={mathml,latex:()=>latex(root),ooxml,paragraph,editable:()=>root.length>0&&!hasFig(root)};
