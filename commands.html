@@ -64,7 +64,7 @@ function setSelectedImage(b64) {
 
 async function insertPayload(data) {
   var editableFailed = false;
-  if (false && data.ooxml) {
+  if (data.ooxml) {
     if (typeof Word !== 'undefined' && Word.run) {
       try {
         await Word.run(async function (ctx) {
