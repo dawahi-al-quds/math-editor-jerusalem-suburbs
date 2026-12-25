@@ -701,7 +701,7 @@ function omml(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i],s=n.s;
    else out.push(el('borderBox',(n.o==='box'?'':el('borderBoxPr',['hideTop','hideBot','hideLeft','hideRight'].map(k=>val(k,'1')).join('')+(n.o==='-'?val('strikeH','1'):val('strikeBLTR','1')+(n.o==='x'?val('strikeTLBR','1'):''))))+b))}
   else if(n.t==='grid'){const[l,r]=ends(n.o),rows=[];for(let k=0;k<s.length;k+=n.c)rows.push(s.slice(k,k+n.c));
    const body=rows.length===1&&n.c===1?ommlA(s[0]):el('m',rows.map(R=>el('mr',R.map(c=>el('e',ommlA(c))).join(''))).join(''));
-   out.push(l||r?el('d',el('dPr',val('begChr',l)+val('endChr',r))+el('e',body)):body)}}
+   out.push(l||r?(rows.length===1&&n.c===1?run(ltr?l:r)+body+run(ltr?r:l):el('d',el('dPr',val('begChr',l)+val('endChr',r))+el('e',body))):body)}}
  return out.join('')}
 const ommlA=a=>ltr?omml(a):ommlR(a);
 function ommlR(a){const units=[];for(let i=0;i<a.length;i++){const n=a[i];if((n.t==='sup'||n.t==='sub')&&units.length){units[units.length-1].push(n);if(n.t==='sub'&&a[i+1]&&a[i+1].t==='sup')units[units.length-1].push(a[++i])}else if(n.t==='big'){units.push(a.slice(i));break}else units.push([n])}return units.reverse().map(u=>omml(u.map(n=>n.s?{...n,s:n.s.map(x=>Array.isArray(x)?x:x)}:n))).join('')}
