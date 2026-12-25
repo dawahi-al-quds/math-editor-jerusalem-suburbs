@@ -68,7 +68,8 @@ async function insertPayload(data) {
     if (typeof Word !== 'undefined' && Word.run) {
       try {
         await Word.run(async function (ctx) {
-          ctx.document.getSelection().insertOoxml(data.ooxml, Word.InsertLocation.replace);
+          var added = ctx.document.getSelection().insertOoxml(data.ooxml, Word.InsertLocation.replace);
+          added.select('End');
           await ctx.sync();
         });
         return 'أُدرجت معادلة قابلة للتعديل في Word.';

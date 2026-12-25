@@ -686,27 +686,53 @@ function latex(a){return a.map(n=>{const s=(n.s||[]).map(latex);if(n.t==='x'){co
   if(n.t==='grid'){const[l,r]=ends(n.o),rows=[];for(let i=0;i<s.length;i+=n.c)rows.push(s.slice(i,i+n.c).join(' & '));const L=x=>x==='{'||x==='}'?'\\'+x:x==='‖'?'\\|':x==='⟨'?'\\langle':x==='⟩'?'\\rangle':x==='⌊'?'\\lfloor':x==='⌋'?'\\rfloor':x==='⌈'?'\\lceil':x==='⌉'?'\\rceil':x||'.';
    const body=rows.length>1||n.c>1?'\\begin{matrix}'+rows.join(' \\\\ ')+'\\end{matrix}':s[0];return l||r?'\\left'+L(l)+' '+body+' \\right'+L(r):body}
   return''}).join(' ')}
-/* معادلة Word قابلة للتعديل (OMML) */
-const run=v=>'<m:r><m:rPr><m:sty m:val="p"/></m:rPr><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="'+2*$('wsize').value+'"/><w:szCs w:val="'+2*$('wsize').value+'"/></w:rPr><m:t xml:space="preserve">'+esc(v)+'</m:t></m:r>';
+/* معادلة Word قابلة للتعديل (OMML)
+   Word لا يرتّب منطقة المعادلة من اليمين إلى اليسار، لذلك نرتّب العناصر بصريًا في الاتجاه العربي:
+   - النص العربي والأرقام «نص عادي» (m:nor) محاطًا بعلامة LRM، فلا تتداخل الحروف ولا تنعكس المنازل.
+   - الأقواس والعلاقات تُعكس رموزها لتطابق ما يظهر في المحرّر.
+   - الأسّ والدليل على يسار الأساس (m:sPre). */
+const ARABIC=/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const MIRROR={};['()','[]','{}','<>','≤≥','⟨⟩','⌊⌋','⌈⌉','∈∋','∉∌','⊂⊃','⊆⊇'].forEach(([x,y])=>{MIRROR[x]=y;MIRROR[y]=x});
+const mirror=v=>ltr||ARABIC.test(v)?v:[...v].map(c=>MIRROR[c]||c).join('');
+const run=v=>{const ar=ARABIC.test(v),sz=2*$('wsize').value;return'<m:r><m:rPr>'+(ar?'<m:nor/>':'<m:sty m:val="p"/>')+'</m:rPr><w:rPr><w:rFonts w:ascii="'+(ar?'Arial':'Cambria Math')+'" w:hAnsi="'+(ar?'Arial':'Cambria Math')+'" w:cs="Arial"/><w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/></w:rPr><m:t xml:space="preserve">'+esc(ar&&!ltr?'\u200e'+v+'\u200e':v)+'</m:t></m:r>'};
 const el=(n,x)=>'<m:'+n+'>'+x+'</m:'+n+'>',val=(n,v)=>'<m:'+n+' m:val="'+esc(v)+'"/>';
-function omml(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i],s=n.s;
-  if(n.t==='x')out.push(run('∧∨'.includes(n.v)?' '+conv(n.v)+' ':conv(n.v)));
-  else if(n.t==='sup'||n.t==='sub'){const base=out.pop()||run('\u200b'),m=a[i+1];if(n.t==='sub'&&m&&m.t==='sup'){out.push(el('sSubSup',el('e',base)+el('sub',ommlA(s[0]))+el('sup',ommlA(m.s[0]))));i++}else out.push(el(n.t==='sup'?'sSup':'sSub',el('e',base)+el(n.t,ommlA(s[0]))))}
-  else if(n.t==='frac')out.push(el('f',el('num',ommlA(s[0]))+el('den',ommlA(s[1]))));
-  else if(n.t==='sqrt')out.push(el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0]))));
-  else if(n.t==='big'){if(n.o==='نها'||n.o==='lim')out.push(el('limLow',el('e',run(n.o))+el('lim',ommlA(s[0]))));else{out.push(el('nary',el('naryPr',val('chr',n.o)+val('limLoc','undOvr')+(s[1]?'':val('supHide','1')))+el('sub',ommlA(s[0]))+el('sup',s[1]?ommlA(s[1]):'')+el('e',ommlA(a.slice(i+1)))));i=a.length}}
-  else if(n.t==='over'){const b=el('e',ommlA(s[0]));
-   if(n.o===0||n.o==='u')out.push(el('bar',el('barPr',val('pos',n.o===0?'top':'bot'))+b));
-   else if(n.o in ACC)out.push(el('acc',el('accPr',val('chr',{1:'\u20d7',2:'\u033f',3:'\u20e1',a:'\u0311','^':'\u0302','~':'\u0303','.':'\u0307','..':'\u0308'}[n.o]))+b));
-   else out.push(el('borderBox',(n.o==='box'?'':el('borderBoxPr',['hideTop','hideBot','hideLeft','hideRight'].map(k=>val(k,'1')).join('')+(n.o==='-'?val('strikeH','1'):val('strikeBLTR','1')+(n.o==='x'?val('strikeTLBR','1'):''))))+b))}
-  else if(n.t==='grid'){const[l,r]=ends(n.o),rows=[];for(let k=0;k<s.length;k+=n.c)rows.push(s.slice(k,k+n.c));
-   const body=rows.length===1&&n.c===1?ommlA(s[0]):el('m',rows.map(R=>el('mr',R.map(c=>el('e',ommlA(c))).join(''))).join(''));
-   out.push(l||r?(rows.length===1&&n.c===1?run(l)+body+run(r):el('d',el('dPr',val('begChr',l)+val('endChr',r))+el('e',body))):body)}}
+const BLANK=()=>run('\u200b');
+/* قوسا الفترات في الاتجاه العربي كما يرسمهما المحرّر: o[0] على اليمين وo[1] على اليسار */
+const rtlEnds=o=>Array.isArray(o)?[{r:'(',i:']',s:'['}[o[1]],{r:')',i:'[',s:']'}[o[0]]]:o==='{'?['','}']:ends(o);
+const delim=(l,r,body)=>el('d',el('dPr',val('begChr',l)+val('endChr',r))+el('e',body));
+function ommlNode(n){const s=n.s;
+  if(n.t==='x'){const v=mirror(conv(n.v));return run('∧∨'.includes(v)?' '+v+' ':v)}
+  if(n.t==='frac')return el('f',el('num',ommlA(s[0]))+el('den',ommlA(s[1])));
+  if(n.t==='sqrt')return el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0])));
+  if(n.t==='over'){const b=el('e',ommlA(s[0]));
+   if(n.o===0||n.o==='u')return el('bar',el('barPr',val('pos',n.o===0?'top':'bot'))+b);
+   if(n.o in ACC)return el('acc',el('accPr',val('chr',{1:ltr?'\u20d7':'\u20d6',2:'\u033f',3:'\u20e1',a:'\u0311','^':'\u0302','~':'\u0303','.':'\u0307','..':'\u0308'}[n.o]))+b);
+   return el('borderBox',(n.o==='box'?'':el('borderBoxPr',['hideTop','hideBot','hideLeft','hideRight'].map(k=>val(k,'1')).join('')+(n.o==='-'?val('strikeH','1'):val('strikeBLTR','1')+(n.o==='x'?val('strikeTLBR','1'):''))))+b)}
+  if(n.t==='grid'){const[l,r]=ltr?ends(n.o):rtlEnds(n.o),rows=[];for(let k=0;k<s.length;k+=n.c)rows.push(s.slice(k,k+n.c));
+   const body=rows.length===1&&n.c===1?ommlA(s[0]):el('m',rows.map(R=>el('mr',(ltr?R:[...R].reverse()).map(c=>el('e',ommlA(c))).join(''))).join(''));
+   return l||r?delim(l,r,body):body}
+  return''}
+const isLim=o=>o==='نها'||o==='lim';
+const limit=n=>el('limLow',el('e',run(n.o))+el('lim',ommlA(n.s[0])));
+const nary=(n,body)=>el('nary',el('naryPr',val('chr',n.o)+val('limLoc','undOvr')+(n.s[1]?'':val('supHide','1')))+el('sub',ommlA(n.s[0]))+el('sup',n.s[1]?ommlA(n.s[1]):'')+el('e',body));
+/* الاتجاه اللاتيني */
+function omml(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i];
+  if(n.t==='sup'||n.t==='sub'){const base=out.pop()||BLANK(),m=a[i+1];if(n.t==='sub'&&m&&m.t==='sup'){out.push(el('sSubSup',el('e',base)+el('sub',ommlA(n.s[0]))+el('sup',ommlA(m.s[0]))));i++}else out.push(el(n.t==='sup'?'sSup':'sSub',el('e',base)+el(n.t,ommlA(n.s[0]))))}
+  else if(n.t==='big'){if(isLim(n.o))out.push(limit(n));else{out.push(nary(n,ommlA(a.slice(i+1))));break}}
+  else out.push(ommlNode(n))}
  return out.join('')}
+/* الاتجاه العربي: نبني الوحدات بالترتيب المنطقي ثم نعكسها */
+function ommlR(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i];
+  if(n.t==='sup'||n.t==='sub'){const base=out.pop()||BLANK(),m=a[i+1];let sub=n.t==='sub'?ommlA(n.s[0]):BLANK(),sup=n.t==='sup'?ommlA(n.s[0]):BLANK();
+   if(n.t==='sub'&&m&&m.t==='sup'){sup=ommlA(m.s[0]);i++}
+   out.push(el('sPre',el('sub',sub)+el('sup',sup)+el('e',base)))}
+  else if(n.t==='big')out.push(isLim(n.o)?limit(n):nary(n,BLANK()));
+  else if(n.t==='x'){let v=n.v;while(/^[0-9٠-٩۰-۹٫.]+$/.test(v)&&a[i+1]&&a[i+1].t==='x'&&/^[0-9٠-٩۰-۹٫.]+$/.test(a[i+1].v))v+=a[++i].v;out.push(ommlNode({t:'x',v}))}
+  else out.push(ommlNode(n))}
+ return out.reverse().join('')}
 const ommlA=a=>ltr?omml(a):ommlR(a);
-function ommlR(a){const units=[];for(let i=0;i<a.length;i++){const n=a[i];if((n.t==='sup'||n.t==='sub')&&units.length){units[units.length-1].push(n);if(n.t==='sub'&&a[i+1]&&a[i+1].t==='sup')units[units.length-1].push(a[++i])}else if(n.t==='big'){units.push(a.slice(i));break}else if(n.t==='x'&&/^[٠-٩]+$/.test(n.v)&&units.length&&units[units.length-1].every(u=>u.t==='x'&&/^[٠-٩]+$/.test(u.v)))units[units.length-1].push(n);else units.push([n])}return units.reverse().map(u=>omml(u.map(n=>n.s?{...n,s:n.s.map(x=>Array.isArray(x)?x:x)}:n))).join('')}
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',M='http://schemas.openxmlformats.org/officeDocument/2006/math';
-const paragraph=()=>'<w:p><w:pPr>'+'</w:pPr><m:oMath>'+(ltr?omml(root):ommlR(root))+'</m:oMath></w:p>';
+const paragraph=()=>'<w:p><m:oMath>'+ommlA(root)+'</m:oMath></w:p>';
 function ooxml(){const part=(n,t,x)=>'<pkg:part pkg:name="'+n+'" pkg:contentType="application/vnd.openxmlformats-'+t+'+xml"><pkg:xmlData>'+x+'</pkg:xmlData></pkg:part>';
  return'<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">'+part('/_rels/.rels','package.relationships','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')+part('/word/document.xml','officedocument.wordprocessingml.document.main','<w:document xmlns:w="'+W+'" xmlns:m="'+M+'"><w:body>'+paragraph()+'</w:body></w:document>')+'</pkg:package>'}
 window.proExport={mathml,latex:()=>latex(root),ooxml,paragraph,editable:()=>root.length>0&&!hasFig(root)};
@@ -923,7 +949,8 @@ html:has(dialog[open]){overflow:hidden}
             var xml=window.proExport.ooxml();
             if(!xml)throw new Error('OOXML export is empty');
             await Word.run(async function(ctx){
-              ctx.document.getSelection().insertOoxml(xml,Word.InsertLocation.replace);
+              var added=ctx.document.getSelection().insertOoxml(xml,Word.InsertLocation.replace);
+              added.select('End');
               await ctx.sync();
             });
             notify('أُدرجت معادلة قابلة للتعديل في Word.','success');
