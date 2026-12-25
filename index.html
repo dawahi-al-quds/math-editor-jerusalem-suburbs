@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>خطّاط الرياضيات — أ. عبد عمار</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f5c46">
+<meta name="theme-color" content="#eef1f6">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="محرر معادلات رياضية عربي من اليمين إلى اليسار. يكتب المستخدم الكسور والجذور والأسس والنهايات ويحفظ المعادلة صورة أو يجمعها في ورقة عمل. لوحة خضراء بأزرار لمس.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo&family=Tajawal&family=Scheherazade+New&family=Aref+Ruqaa&display=swap" rel="stylesheet">
@@ -99,7 +99,7 @@ button.main{background:var(--navy);color:#fff}
 <p id="msg" aria-live="polite"></p>
 <details><summary>⚙ الإعدادات</summary>
 <div class="keys" id="themes"></div><div class="keys" id="opts"></div>
-<p>الحاسبة: <input id="calc" dir="ltr" placeholder="١٢×(٣+٤)"> <output id="res"></output></p>
+<p>الحاسبة: <input id="calc" dir="ltr" placeholder="٩×(٥+٢)"> <output id="res"></output></p>
 </details>
 <details open><summary>رسومات</summary><div class="keys" id="figs"></div></details>
 <div class="keys" id="base"></div>
@@ -114,14 +114,14 @@ button.main{background:var(--navy);color:#fff}
 <div class="keys"><button class="wide main" id="png">صورة للنسخ</button><button class="wide main" id="add">أضف للورقة</button><button class="wide" id="clr">مسح الكل</button><button class="wide main" id="word-insert" style="display:none;background:#185abd;color:#fff">إدراج في Word</button></div>
 <div id="img" aria-live="polite"></div>
 </div>
-<h2 id="title" contenteditable="true">ورقة عمل في الرياضيات</h2>
-<p contenteditable="true">الاسم: ............   الصف: ........   التاريخ: ........</p>
+<h2 id="title" contenteditable="true">ورقة تدريب رياضيات</h2>
+<p contenteditable="true">اسم الطالب: ................   الشعبة: ........   اليوم: ........</p>
 <div class="keys no" id="qs"></div>
 <div class="keys no"><label class="wide">النموذج <select id="form"><option value="0">أ</option><option value="1">ب</option><option value="2">ج</option><option value="3">د</option></select></label><button class="wide" id="key">نموذج الإجابة</button></div>
 <p id="fname">النموذج (أ)</p>
 <div class="keys no" id="fmt"></div>
 <ol id="sheet"></ol>
-<p contenteditable="true">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق</p>
+<p contenteditable="true">بالتوفيق والنجاح يا أبطال الرياضيات</p>
 <div class="no"><h2>معادلاتي</h2><div class="keys"><button class="wide main" id="keep">احفظ المعادلة</button><label class="wide">لون الصورة <input type="color" id="color" value="#000000"></label></div><div id="mine"></div></div>
 <footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة</footer>
 </main>
@@ -224,7 +224,7 @@ const FM={'وحدات':[['مم','مم'],['سم','سم'],['دسم','دسم'],['م
 'غير معينة':[['صفر/صفر','F[ صفر ; صفر ]'],['∞/∞','F[ ∞ ; ∞ ]']],
 'متتابعات':[['حد ن','ح _[ ن ]'],['ع ن','ع _[ ن ]'],['ع ن+١','ع _[ ن + ١ ]'],['مجموعة بالصفة','{ س : س ∈ ط }'],['حدود المتتابعة','ع _[ ١ ] ، ع _[ ٢ ] ، ع _[ ٣ ] ، … ، ع _[ ن ]']],
 'مشتقات ونهايات':[['ءص/ءس','F[ ء ص ; ء س ]'],['مشتقة ثانية','F[ ء ^[ ٢ ] ص ; ء س ^[ ٢ ] ]'],['مشتقة ثالثة','F[ ء ^[ ٣ ] ص ; ء س ^[ ٣ ] ]'],['Δص/Δس','F[ Δ ص ; Δ س ]'],['قَ(س)','قَ ( س )'],['قً(س)','قً ( س )'],['قَ(أ)','قَ ( أ )'],['نها س←أ','L[ س ← أ ]'],['نها س←∞','L[ س ← ∞ ]'],['نها س←٠','L[ س ← ٠ ]']],
-'صيغ':[['المميز','Δ = ب ^[ ٢ ] − ٤ أ جـ'],['البعد','ف = R[ ( س _[ ٢ ] − س _[ ١ ] ) ^[ ٢ ] + ( ص _[ ٢ ] − ص _[ ١ ] ) ^[ ٢ ] ]'],['المنتصف','م = ( F[ س _[ ١ ] + س _[ ٢ ] ; ٢ ] ، F[ ص _[ ١ ] + ص _[ ٢ ] ; ٢ ] )'],['معادلة المستقيم','ص = م س + ب'],['معادلة الدائرة','( س − د ) ^[ ٢ ] + ( ص − هـ ) ^[ ٢ ] = نق ^[ ٢ ]'],['محيط الدائرة','مح = ٢ π نق'],['مساحة المثلث','م = F[ ١ ; ٢ ] × ق × ع'],['حجم الكرة','ح = F[ ٤ ; ٣ ] π نق ^[ ٣ ]'],['حجم الأسطوانة','ح = π نق ^[ ٢ ] ع'],['مربع مجموع','( س + ص ) ^[ ٢ ] = س ^[ ٢ ] + ٢ س ص + ص ^[ ٢ ]'],['ضرب القوى','أ ^[ م ] × أ ^[ ن ] = أ ^[ م + ن ]'],['لوغاريتم الضرب','لو _[ أ ] ( س ص ) = لو _[ أ ] س + لو _[ أ ] ص'],['قانون الجيب','F[ أ ; جا أ ] = F[ ب ; جا ب ] = F[ جـ ; جا جـ ]'],['جيب التمام','أ ^[ ٢ ] = ب ^[ ٢ ] + جـ ^[ ٢ ] − ٢ ب جـ جتا أ'],['حد حسابي','ح _[ ن ] = أ + ( ن − ١ ) د'],['مجموع حسابي','جـ _[ ن ] = F[ ن ; ٢ ] ( ٢ أ + ( ن − ١ ) د )'],['حد هندسي','ح _[ ن ] = أ ر ^[ ن − ١ ]'],['مجموع هندسي','جـ _[ ن ] = F[ أ ( ١ − ر ^[ ن ] ) ; ١ − ر ]'],['توافيق','ق ( ن ، ر ) = F[ ن ! ; ر ! ( ن − ر ) ! ]']],
+'صيغ':[['مساحة المثلث','م = F[ ١ ; ٢ ] × ق × ع'],['حجم الكرة','ح = F[ ٤ ; ٣ ] π نق ^[ ٣ ]'],['حجم الأسطوانة','ح = π نق ^[ ٢ ] ع'],['مربع مجموع','( س + ص ) ^[ ٢ ] = س ^[ ٢ ] + ٢ س ص + ص ^[ ٢ ]'],['ضرب القوى','أ ^[ م ] × أ ^[ ن ] = أ ^[ م + ن ]'],['لوغاريتم الضرب','لو _[ أ ] ( س ص ) = لو _[ أ ] س + لو _[ أ ] ص'],['قانون الجيب','F[ أ ; جا أ ] = F[ ب ; جا ب ] = F[ جـ ; جا جـ ]'],['جيب التمام','أ ^[ ٢ ] = ب ^[ ٢ ] + جـ ^[ ٢ ] − ٢ ب جـ جتا أ'],['حد حسابي','ح _[ ن ] = أ + ( ن − ١ ) د'],['مجموع حسابي','جـ _[ ن ] = F[ ن ; ٢ ] ( ٢ أ + ( ن − ١ ) د )'],['حد هندسي','ح _[ ن ] = أ ر ^[ ن − ١ ]'],['مجموع هندسي','جـ _[ ن ] = F[ أ ( ١ − ر ^[ ن ] ) ; ١ − ر ]'],['توافيق','ق ( ن ، ر ) = F[ ن ! ; ر ! ( ن − ر ) ! ]'],['المميز','Δ = ب ^[ ٢ ] − ٤ أ جـ'],['البعد','ف = R[ ( س _[ ٢ ] − س _[ ١ ] ) ^[ ٢ ] + ( ص _[ ٢ ] − ص _[ ١ ] ) ^[ ٢ ] ]'],['المنتصف','م = ( F[ س _[ ١ ] + س _[ ٢ ] ; ٢ ] ، F[ ص _[ ١ ] + ص _[ ٢ ] ; ٢ ] )'],['معادلة المستقيم','ص = م س + ب'],['معادلة الدائرة','( س − د ) ^[ ٢ ] + ( ص − هـ ) ^[ ٢ ] = نق ^[ ٢ ]'],['محيط الدائرة','مح = ٢ π نق']],
 'تفاضل':[['تعريف المشتقة','قَ ( س ) = L[ هـ ← ٠ ] F[ ق ( س + هـ ) − ق ( س ) ; هـ ]'],['متوسط التغير','F[ ق ( ب ) − ق ( أ ) ; ب − أ ]'],['مشتقة القوة','F[ ء ; ء س ] ( س ^[ ن ] ) = ن س ^[ ن − ١ ]'],['مشتقة الضرب','F[ ء ; ء س ] ( ع ل ) = ع F[ ء ل ; ء س ] + ل F[ ء ع ; ء س ]'],['مشتقة القسمة','F[ ء ; ء س ] ( F[ ع ; ل ] ) = F[ ل F[ ء ع ; ء س ] − ع F[ ء ل ; ء س ] ; ل ^[ ٢ ] ]'],['قاعدة السلسلة','F[ ء ص ; ء س ] = F[ ء ص ; ء ع ] F[ ء ع ; ء س ]'],['مشتقة جا','F[ ء ; ء س ] جا س = جتا س'],['نهاية عند نقطة','L[ س ← أ ] ق ( س ) = ل'],['تكامل القوة','I[ ; ] س ^[ ن ] ء س = F[ س ^[ ن + ١ ] ; ن + ١ ] + ث'],['تكامل جا','I[ ; ] جا س ء س = − جتا س + ث'],['تكامل محدود','I[ أ ; ب ] ق ( س ) ء س = ك ( ب ) − ك ( أ )'],['بالتجزئة','I[ ; ] ع ء ل = ع ل − I[ ; ] ل ء ع'],['المساحة','م = I[ أ ; ب ] ( ق ( س ) − ل ( س ) ) ء س'],['حجم دوراني','ح = π I[ أ ; ب ] ( ق ( س ) ) ^[ ٢ ] ء س']],
 'متطابقات':[['جاهـ','جا هـ = F[ المقابل ; الوتر ]'],['جتاهـ','جتا هـ = F[ المجاور ; الوتر ]'],['ظاهـ','ظا هـ = F[ المقابل ; المجاور ]'],['جا(أ+ب)','جا ( أ + ب ) = جا أ جتا ب + جتا أ جا ب'],['جا(أ−ب)','جا ( أ − ب ) = جا أ جتا ب − جتا أ جا ب'],['جتا(أ+ب)','جتا ( أ + ب ) = جتا أ جتا ب − جا أ جا ب'],['جتا(أ−ب)','جتا ( أ − ب ) = جتا أ جتا ب + جا أ جا ب'],['ظا(أ+ب)','ظا ( أ + ب ) = F[ ظا أ + ظا ب ; ١ − ظا أ ظا ب ]'],['جا ٢أ','جا ٢ أ = ٢ جا أ جتا أ'],['جتا ٢أ','جتا ٢ أ = ١ − ٢ جا ^[ ٢ ] أ'],['ظا ٢أ','ظا ٢ أ = F[ ٢ ظا أ ; ١ − ظا ^[ ٢ ] أ ]'],['نصف الزاوية جا','جا ^[ ٢ ] F[ أ ; ٢ ] = F[ ١ − جتا أ ; ٢ ]'],['نصف الزاوية جتا','جتا ^[ ٢ ] F[ أ ; ٢ ] = F[ ١ + جتا أ ; ٢ ]']],
 'مركبة':[['الصورة الجبرية','ز = س + ت ص'],['المرافق','O[ ز ] = س − ت ص'],['المقياس','| ز | = R[ س ^[ ٢ ] + ص ^[ ٢ ] ]'],['السعة','ظا θ = F[ ص ; س ]'],['ز×مرافقه','ز O[ ز ] = | ز | ^[ ٢ ]'],['مقلوب ز','F[ ١ ; ز ] = F[ O[ ز ] ; | ز | ^[ ٢ ] ]'],['القسمة بالمرافق','F[ أ + ت ب ; جـ + ت د ] = F[ ( أ + ت ب ) ( جـ − ت د ) ; جـ ^[ ٢ ] + د ^[ ٢ ] ]'],['القطبية','ز = ر ( جتا θ + ت جا θ )'],['الأسية','ز = ر هـ ^[ ت θ ]'],['ديموافر','( جتا θ + ت جا θ ) ^[ ن ] = جتا ن θ + ت جا ن θ'],['أويلر','هـ ^[ ت π ] + ١ = ٠'],['جذور مركبة','س = F[ − ب ± ت R[ ٤ أ جـ − ب ^[ ٢ ] ] ; ٢ أ ]'],['مميز سالب','ب ^[ ٢ ] − ٤ أ جـ < ٠'],['قوى ت','ت ^[ ٢ ] = − ١ ، ت ^[ ٣ ] = − ت ، ت ^[ ٤ ] = ١']]};
@@ -412,7 +412,7 @@ SHAPES.forEach(([name,k,pts,right,eq])=>{EXT[k]={w:()=>300,h:()=>248,d(c,m,{L}){
   if(m.marks==='1'&&eq&&eq.includes(i))L([mx-uy*6,my+ux*6],[mx+uy*6,my-ux*6])});
  if(m.ra!=='0')right.forEach(i=>{const p=pts[i],u=j=>{const q=pts[(i+j+n)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[0]-p[0])/l*13,(q[1]-p[1])/l*13]},a=u(1),b=u(-1);L([p[0]+a[0],p[1]+a[1]],[p[0]+a[0]+b[0],p[1]+a[1]+b[1]],[p[0]+b[0],p[1]+b[1]])});
  if(m.diag==='1'&&n>3){c.save();c.setLineDash([5,4]);for(let i=0;i<n;i++)for(let j=i+2;j<n;j++)if(i||j<n-1)L(pts[i],pts[j]);c.restore()}}}});
-EXT.vec={w:()=>300,h:()=>300,d(c,m,{L}){const a=[NUM(m.ax,3),NUM(m.ay,1)],b=[NUM(m.bx,1),NUM(m.by,3)],op=m.op??'sum',k=NUM(m.kk,2),nm=NM(m.names,'أ ب');
+EXT.vec={w:()=>300,h:()=>300,d(c,m,{L}){const a=[NUM(m.ax,4),NUM(m.ay,2)],b=[NUM(m.bx,2),NUM(m.by,4)],op=m.op??'sum',k=NUM(m.kk,3),nm=NM(m.names,'أ ب');
  const list=[['a',[0,0],a,nm[0],'#1b4fa0']];const hasB=op!=='one'&&op!=='k';if(hasB)list.push(['b',[0,0],b,nm[1]||'ب','#14603f']);
  if(op==='sum')list.push(['r',[0,0],[a[0]+b[0],a[1]+b[1]],nm[0]+' + '+nm[1],'#b3261e']);if(op==='diff')list.push(['r',[0,0],[a[0]-b[0],a[1]-b[1]],nm[0]+' − '+nm[1],'#b3261e']);if(op==='k')list.push(['r',[0,0],[a[0]*k,a[1]*k],AR(k)+' '+nm[0],'#b3261e']);
  const R=Math.min(30,Math.max(4,Math.ceil(Math.max(...list.flatMap(v=>v[2].map(Math.abs))))+1)),u=130/R,X=v=>150+v*u,Y=v=>150-v*u,st=R>10?5:1;
@@ -420,23 +420,23 @@ EXT.vec={w:()=>300,h:()=>300,d(c,m,{L}){const a=[NUM(m.ax,3),NUM(m.ay,1)],b=[NUM
  const arrow=(p,q)=>{const x1=X(p[0]),y1=Y(p[1]),x2=X(q[0]),y2=Y(q[1]),g=Math.atan2(y2-y1,x2-x1);L([x1,y1],[x2,y2]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-11*Math.cos(g-.4),y2-11*Math.sin(g-.4));c.lineTo(x2-11*Math.cos(g+.4),y2-11*Math.sin(g+.4));c.closePath();c.fill()};
  if(op==='sum'){c.save();c.setLineDash([5,4]);L([X(a[0]),Y(a[1])],[X(a[0]+b[0]),Y(a[1]+b[1])],[X(b[0]),Y(b[1])]);c.restore()}
  list.forEach(([,p,q,label,col])=>{c.save();if(!m.col||m.col==='#000000')c.fillStyle=c.strokeStyle=col;c.lineWidth=2.6;arrow(p,q);c.font=F(14);const lx=Math.min(272,Math.max(28,X(q[0])+(q[0]<0?-18:18))),ly=Math.min(292,Math.max(22,Y(q[1])+(q[1]<0?18:-10))),w=c.measureText(label).width;c.fillText(label,lx,ly);c.lineWidth=1.2;L([lx+w/2,ly-15],[lx-w/2,ly-15]);L([lx-w/2+5,ly-18],[lx-w/2,ly-15],[lx-w/2+5,ly-12]);c.restore()})}};
-EXT.clock={w:()=>300,h:()=>250,d(c,m,{L,O}){const hr=NUM(m.hr,3),mn=NUM(m.mn,30);O(150,125,110);O(150,125,4,4,1);for(let i=0;i<60;i++){const g=i*Math.PI/30,r=i%5?104:98;L([150+r*Math.sin(g),125-r*Math.cos(g)],[150+110*Math.sin(g),125-110*Math.cos(g)])}
+EXT.clock={w:()=>300,h:()=>250,d(c,m,{L,O}){const hr=NUM(m.hr,7),mn=NUM(m.mn,20);O(150,125,110);O(150,125,4,4,1);for(let i=0;i<60;i++){const g=i*Math.PI/30,r=i%5?104:98;L([150+r*Math.sin(g),125-r*Math.cos(g)],[150+110*Math.sin(g),125-110*Math.cos(g)])}
  for(let i=1;i<=12;i++){const g=i*Math.PI/6;c.fillText(AR(i),150+83*Math.sin(g),130-83*Math.cos(g))}
  if(m.blank!=='1'){const hand=(g,r,w)=>{c.save();c.lineWidth=w;L([150,125],[150+r*Math.sin(g),125-r*Math.cos(g)]);c.restore()};hand((hr%12+mn/60)*Math.PI/6,52,5);hand(mn*Math.PI/30,78,3)}}};
-EXT.fracm={w:()=>300,h:m=>m.sh==='bar'?Math.ceil(Math.max(1,INT(m.nu,3,0,48))/INT(m.de,4,1,24))*55+20:170,d(c,m,{L,O}){const de=INT(m.de,4,1,24),nu=INT(m.nu,3,0,48),wholes=Math.min(4,Math.max(1,Math.ceil(nu/de)));
+EXT.fracm={w:()=>300,h:m=>m.sh==='bar'?Math.ceil(Math.max(1,INT(m.nu,5,0,48))/INT(m.de,8,1,24))*55+20:170,d(c,m,{L,O}){const de=INT(m.de,8,1,24),nu=INT(m.nu,5,0,48),wholes=Math.min(4,Math.max(1,Math.ceil(nu/de)));
  const part=i=>m.blank!=='1'&&i<nu;
  if(m.sh==='bar'){const all=Math.ceil(Math.max(1,nu)/de);for(let w=0;w<all;w++){const y=10+w*55,u=260/de;for(let i=0;i<de;i++){const x=280-(i+1)*u;if(part(w*de+i)){c.save();c.globalAlpha=.35;c.fillRect(x,y,u,40);c.restore()}c.strokeRect(x,y,u,40)}}}
  else{const r=wholes>2?32:60,gap=300/wholes;for(let w=0;w<wholes;w++){const x=300-gap*(w+.5),y=85;for(let i=0;i<de;i++){const a=-Math.PI/2+i*2*Math.PI/de,b=a+2*Math.PI/de;c.beginPath();if(de>1)c.moveTo(x,y);c.arc(x,y,r,a,b);c.closePath();if(part(w*de+i)){c.save();c.globalAlpha=.35;c.fill();c.restore()}c.stroke()}}}}};
-EXT.unit={w:()=>300,h:()=>300,d(c,m,{L,O}){const deg=NUM(m.ang,30),g=deg*Math.PI/180,x=150+110*Math.cos(g),y=150-110*Math.sin(g);O(150,150,110);L([15,150],[285,150]);L([150,285],[150,15]);L([150,150],[x,y]);c.save();c.setLineDash([5,4]);L([x,y],[x,150]);L([x,y],[150,y]);c.restore();O(x,y,4,4,1);
+EXT.unit={w:()=>300,h:()=>300,d(c,m,{L,O}){const deg=NUM(m.ang,45),g=deg*Math.PI/180,x=150+110*Math.cos(g),y=150-110*Math.sin(g);O(150,150,110);L([15,150],[285,150]);L([150,285],[150,15]);L([150,150],[x,y]);c.save();c.setLineDash([5,4]);L([x,y],[x,150]);L([x,y],[150,y]);c.restore();O(x,y,4,4,1);
  c.beginPath();c.arc(150,150,28,0,-g,g>0);c.stroke();c.fillText('س',287,143);c.fillText('ص',163,22);c.fillText(AR(deg)+'°',190,135);c.fillText('١',268,166);c.fillText('−١',30,166);c.fillText('١',140,36);c.fillText('−١',132,275);
  const f=v=>AR(+v.toFixed(3));c.font=F(13);c.fillText(m.blank==='1'?'( جتا هـ ، جا هـ )':'( '+f(Math.cos(g))+' ، '+f(Math.sin(g))+' )',x+(x>=150?-5:5),y+(y<=150?-10:20))}};
-EXT.ptree={w:()=>320,h:()=>250,d(c,m,{L}){const o=NM(m.outs,'ص ك').slice(0,3),pr=String(m.probs||'١/٢ ١/٢').trim().split(/\s+/),n=o.length,two=m.st!=='1',ys=i=>30+(i+.5)*190/n,x0=295,x1=two?185:60,x2=50,blank=m.blank==='1',lab=i=>blank?'....':(pr[i]||'').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+EXT.ptree={w:()=>320,h:()=>250,d(c,m,{L}){const o=NM(m.outs,'ص ك').slice(0,3),pr=String(m.probs||'٢/٣ ١/٣').trim().split(/\s+/),n=o.length,two=m.st!=='1',ys=i=>30+(i+.5)*190/n,x0=295,x1=two?185:60,x2=50,blank=m.blank==='1',lab=i=>blank?'....':(pr[i]||'').replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
  c.fillText('التجربة ١',x1,16);if(two){c.fillText('التجربة ٢',x2,16)}
  o.forEach((a,i)=>{const y=ys(i);L([x0,125],[x1+18,y]);c.fillText(a,x1,y+5);c.fillText(lab(i),(x0+x1+18)/2+6,(125+y)/2-7);
   if(two)o.forEach((b,j)=>{const y2=y+(j-(n-1)/2)*(190/n/n);L([x1-16,y],[x2+34,y2]);c.font=F(11);c.fillText(lab(j),(x1+x2+18)/2,(y+y2)/2-3);c.font=F(13);c.fillText(a+' '+b,x2,y2+4);c.font=F(15)})})}};
 function figure(m){const num=s=>String(s??'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/٫/g,'.').replace(/[−–]/g,'-').replace(/(\d+(?:\.\d+)?)-(?=[\s,،]|$)/g,'-$1'),k=m.k==='arrow'&&m.view==='plane'?'pts':m.k,v=num(m.v),u=(v.match(/-?\d+(\.\d+)?/g)||[]).map(Number),words=x=>String(x||'').split(/[\s،,]+/).filter(Boolean),pairs=[...v.matchAll(/([^\s()،,]+)\s*[،,]\s*([^\s()،,]+)/g)].map(q=>[q[1],q[2]]),isLine=m.k==='line'||m.k==='int',W=EXT[m.k]?EXT[m.k].w(m):isLine?300*(+m.sp||1):300,R=+m.rng||5,view=m.k==='arrow'?m.view||'arrow':'',dv=(i,d)=>u[i]===undefined?d:u[i];
- const n=Math.min(100000,Math.max(2,Math.round(Math.abs(dv(0,36))))),pf=[];for(let r=n,p=2;r>1;)if(r%p)p++;else{pf.push(p);r/=p}
- const big=Math.min(999999,Math.round(Math.abs(dv(0,144)))),by=Math.max(1,Math.round(Math.abs(dv(1,12)))),steps=[];let r=0,q='';
+ const n=Math.min(100000,Math.max(2,Math.round(Math.abs(dv(0,60))))),pf=[];for(let r=n,p=2;r>1;)if(r%p)p++;else{pf.push(p);r/=p}
+ const big=Math.min(999999,Math.round(Math.abs(dv(0,192)))),by=Math.max(1,Math.round(Math.abs(dv(1,16)))),steps=[];let r=0,q='';
  [...String(big)].forEach((c,i)=>{r=r*10+ +c;const d=Math.floor(r/by);if(d||q){if(d)steps.push([i,r,d*by]);q+=d}r%=by});
  const split=a=>{let d=0;if(m.mode==='bal'){for(let i=Math.floor(Math.sqrt(a));i>1;i--)if(!(a%i)){d=i;break}return d?{a,k:[split(a/d),split(d)]}:{a}}for(let i=2;i*i<=a;i++)if(!(a%i)){d=i;break}return d?{a,k:[split(a/d),split(d)]}:{a}};
  const root=split(n);let leaves=0,depth=0;const lay=(o,l)=>{o.l=l;depth=Math.max(depth,l);if(o.k){o.k.forEach(q=>lay(q,l+1));o.x=(o.k[0].x+o.k[1].x)/2}else o.x=leaves++};lay(root,0);
@@ -493,8 +493,8 @@ function figure(m){const num=s=>String(s??'').replace(/[٠-٩]/g,d=>d.charCodeAt
   if(m.cap){c.font=F(16);c.fillText(m.cap,W/2,H-9)}if(m.frm)c.strokeRect(1,1,W-2,H-2);
   (m.tx||[]).forEach(([a,b,s])=>c.fillText(s,a,b));
   c.restore()}}}
-const FIG=[['خط أعداد','line'],['فترة على الخط','int'],['مستوى إحداثي','plane'],['رسم دالة','fn'],['تمثيل العلاقة','pts'],['مخطط سهمي','arrow'],['شجرة العوامل','tree'],['قسمة متكررة','rdiv'],['قسمة مطولة','long'],['أشكال فن','venn'],['مخطط شريطي','bar'],['مثلث','tri'],['مستطيل','rect'],['دائرة','circle'],['التوزيع الطبيعي','norm'],['العمود المنصف','bis'],['تنصيف زاوية','ang'],['عمود من نقطة','perp'],['مثلث بأضلاعه','sss'],['المنقلة','pro'],['مساحة تحت منحنى','area'],['مساحة بين منحنيين','area2'],['جدول تكراري','tally'],['المدرج التكراري','hist'],['المضلع التكراري','poly'],['المنحنى التكراري','curve'],['المتجمع الصاعد','up'],['المتجمع الهابط','down'],['الصاعد والهابط','both'],['الأعمدة المزدوجة','dbar'],['التمثيل بالخطوط','lines'],['الخطوط المزدوجة','dlines'],['القطاعات الدائرية','pie'],['الصندوق ذو العارضتين','box'],['الساق والأوراق','stem'],['الانحراف المعياري','std']];
-const FIELDS={tally:[['القيم','٣ ٥ ٨ ٦ ٢']],hist:[['القيم','٤ ٧ ١٢ ٨ ٣']],poly:[['القيم','٤ ٧ ١٢ ٨ ٣']],curve:[['القيم','٤ ٧ ١٢ ٨ ٣']],up:[['القيم','٣ ٦ ٩ ١٢ ٤']],down:[['القيم','٣ ٦ ٩ ١٢ ٤']],both:[['القيم','٣ ٦ ٩ ١٢ ٤']],dbar:[['القيم','٦ ٨ ٩ ٥ ٧ ١١ ١٠ ٧']],lines:[['القيم','٦ ٨ ٥ ١٠ ١٢']],dlines:[['القيم','٦ ٤ ٩ ٧ ٧ ٨ ١٢ ٦']],pie:[['القيم','٤٠ ٢٧ ٢٠ ١٣']],box:[['القيم','١٢ ١٥ ١٦ ٢١ ٢٢ ٢٧ ٢٩ ٣٥']],stem:[['القيم','٢٣ ٢٧ ٣١ ٣٤ ٣٤ ٤٢ ٤٥ ٥٦']],std:[['القيم','١٣ ١٥ ١٧ ١٨ ١٢ ١٥']],area:[['أ','١'],['ب','٠'],['جـ','٠'],['من','٠'],['إلى','٢']],area2:[['أ ١','١'],['ب ١','٠'],['جـ ١','٠'],['أ ٢','٠'],['ب ٢','١'],['جـ ٢','٢'],['من','-١'],['إلى','٢']],norm:[['الوسط','٠'],['الانحراف المعياري','١']],ang:[['قياس الزاوية','٦٠']],sss:[['القاعدة','٥'],['الضلع الأيمن','٤'],['الضلع الأيسر','٣']],pro:[['قياس الزاوية','٥٠']],line:[['من','-٥'],['إلى','٥'],['مقدار الخطوة','١','step'],['نقاط مظللة','','pts']],int:[['من','-٢'],['إلى','٣'],['طرف البداية','','e1',[['مغلق','1'],['مفتوح','']]],['طرف النهاية','','e2',[['مغلق','1'],['مفتوح','']]]],fn:[['أ','١'],['ب','٠'],['جـ','-٤']],pts:[['النقاط','١،٢ ٣،٤']],arrow:[['الأزواج','١،٤ ٢،٥ ٣،٦']],tree:[['العدد','٣٦'],['طريقة التفريع','','mode',[['أصغر عامل أولي أولًا','min'],['عاملان متقاربان','bal']]],['إحاطة العوامل الأولية بدائرة','','ring',[['نعم','1'],['لا','']]],['كتابة التحليل تحت الشجرة','','fact',[['بالأسس','pow'],['ضرب العوامل','mul'],['بدون','']]],['فروع فارغة ليكملها الطالب','','blank',[['لا',''],['نعم','1']]],['المسافة بين الفروع','','gap',[['متوسط','28'],['ضيق','20'],['واسع','42']]]],rdiv:[['العدد','٣٦']],long:[['المقسوم','١٤٤'],['المقسوم عليه','١٢']],venn:[['العناصر','أ، أ ∩ ب، ب']],bar:[['القيم','٤ ٧ ٣ ٥']]};
+const FIG=[['شجرة العوامل','tree'],['مخطط سهمي','arrow'],['رسم دالة','fn'],['خط أعداد','line'],['مثلث','tri'],['دائرة','circle'],['مخطط شريطي','bar'],['قسمة مطولة','long'],['مستوى إحداثي','plane'],['فترة على الخط','int'],['تمثيل العلاقة','pts'],['قسمة متكررة','rdiv'],['أشكال فن','venn'],['مستطيل','rect'],['المنقلة','pro'],['مثلث بأضلاعه','sss'],['عمود من نقطة','perp'],['تنصيف زاوية','ang'],['العمود المنصف','bis'],['التوزيع الطبيعي','norm'],['مساحة بين منحنيين','area2'],['مساحة تحت منحنى','area'],['الانحراف المعياري','std'],['الصندوق ذو العارضتين','box'],['القطاعات الدائرية','pie'],['المتجمع الهابط','down'],['المتجمع الصاعد','up'],['المنحنى التكراري','curve'],['المضلع التكراري','poly'],['المدرج التكراري','hist'],['جدول تكراري','tally'],['التمثيل بالخطوط','lines'],['الخطوط المزدوجة','dlines'],['الأعمدة المزدوجة','dbar'],['الساق والأوراق','stem'],['الصاعد والهابط','both']];
+const FIELDS={tally:[['القيم','٤ ٦ ٣ ٧ ٥']],hist:[['القيم','٥ ٩ ٦ ١١ ٤']],poly:[['القيم','٦ ١٠ ٧ ١٣ ٥']],curve:[['القيم','٣ ٨ ٥ ١٠ ٦']],up:[['القيم','٥ ٤ ٨ ٧ ٦']],down:[['القيم','٦ ٥ ٩ ٨ ٤']],both:[['القيم','٤ ٧ ٥ ١٠ ٦']],dbar:[['القيم','٧ ٥ ١٠ ٨ ٦ ١٢ ٩ ٧']],lines:[['القيم','٧ ٥ ٩ ٦ ١١']],dlines:[['القيم','٥ ٧ ٨ ٦ ٩ ٥ ١١ ٧']],pie:[['القيم','٣٥ ٢٥ ٢٢ ١٨']],box:[['القيم','١٤ ١٧ ١٩ ٢٣ ٢٥ ٢٨ ٣١ ٣٨']],stem:[['القيم','٢١ ٢٦ ٣٢ ٣٥ ٣٨ ٤١ ٤٧ ٥٣']],std:[['القيم','١٤ ١٦ ١٨ ٢٠ ١٥ ١٧']],area:[['أ','١'],['ب','١'],['جـ','٠'],['من','٠'],['إلى','٣']],area2:[['أ ١','١'],['ب ١','٢'],['جـ ١','٠'],['أ ٢','٠'],['ب ٢','٢'],['جـ ٢','٣'],['من','٠'],['إلى','٣']],norm:[['الوسط','٥٠'],['الانحراف المعياري','١٠']],ang:[['قياس الزاوية','٤٥']],sss:[['القاعدة','٧'],['الضلع الأيمن','٦'],['الضلع الأيسر','٥']],pro:[['قياس الزاوية','٧٠']],line:[['من','-٤'],['إلى','٦'],['مقدار الخطوة','١','step'],['نقاط مظللة','','pts']],int:[['من','-٣'],['إلى','٤'],['طرف البداية','','e1',[['مغلق','1'],['مفتوح','']]],['طرف النهاية','','e2',[['مغلق','1'],['مفتوح','']]]],fn:[['أ','١'],['ب','-٢'],['جـ','-٣']],pts:[['النقاط','٢،٣ ٤،١']],arrow:[['الأزواج','١،٣ ٢،٥ ٤،٧']],tree:[['العدد','٦٠'],['طريقة التفريع','','mode',[['أصغر عامل أولي أولًا','min'],['عاملان متقاربان','bal']]],['إحاطة العوامل الأولية بدائرة','','ring',[['نعم','1'],['لا','']]],['كتابة التحليل تحت الشجرة','','fact',[['بالأسس','pow'],['ضرب العوامل','mul'],['بدون','']]],['فروع فارغة ليكملها الطالب','','blank',[['لا',''],['نعم','1']]],['المسافة بين الفروع','','gap',[['متوسط','28'],['ضيق','20'],['واسع','42']]]],rdiv:[['العدد','٨٤']],long:[['المقسوم','١٩٢'],['المقسوم عليه','١٦']],venn:[['العناصر','س، س ∩ ص، ص']],bar:[['القيم','٦ ٩ ٤ ٨']]};
 const add2=(ks,f)=>ks.split(' ').forEach(k=>FIELDS[k]=[...(FIELDS[k]||[]),...f]),yes=(l,key,on='نعم',off='لا')=>[l,'',key,[[off,''],[on,'1']]];
 add2('line int',[['المسافة بين العلامات','','sp',[['متوسطة','1'],['ضيقة','0.75'],['واسعة','1.5']]]]);
 add2('plane fn pts',[['مدى المحورين','','rng',[['من -٥ إلى ٥','5'],['من -١٠ إلى ١٠','10']]]]);
@@ -510,20 +510,20 @@ add2('pie',[['أسماء القطاعات (اختياري)','','lbl']]);
 const COMMON=[['عنوان تحت الرسم','','cap'],['سُمك الخط','','lw',[['متوسط','1.6'],['رفيع','1'],['سميك','2.6']]],yes('إطار حول الرسم','frm','ظاهر','بدون')];
 const sel=(l,key,o)=>[l,'',key,o],ends=[['مغلق','1'],['مفتوح','0']];
 [['لوحة القيمة المكانية','pv',[['العدد (اتركه فارغًا ليكتبه الطالب)','','val'],sel('أكبر حلقة','per',[['الملايين','3'],['الوحدات','1'],['الآلاف','2'],['المليارات','4'],['التريليونات','5']]),sel('المنازل العشرية','dec',[['بدون','0'],['١','1'],['٢','2'],['٣','3']]),['عدد صفوف الأرقام','١','rows']]],
-['شبكة المربعات','grid',[['عدد الأعمدة','١٠','gc'],['عدد الصفوف','١٠','gr'],['أعمدة مظللة','٠','sc1'],['صفوف مظللة','٠','sr'],['مربعات مظللة بالتتابع','٠','sn']]],
-['المجموعات بأشكال فن','sets',[sel('عدد المجموعات','cnt',[['مجموعتان','2'],['ثلاث','3']]),['أسماء المجموعات','أ ب جـ','names'],['عناصر المجموعة الأولى','١ ٢ ٣','sa'],['عناصر المجموعة الثانية','٢ ٤ ٦','sb'],['عناصر المجموعة الثالثة','','sc3'],['عناصر المجموعة الشاملة','١ ٢ ٣ ٤ ٥ ٦','su'],sel('المجموعة الشاملة','uni',[['ظاهرة','1'],['مخفية','0']]),['اسم المجموعة الشاملة','ش','un'],sel('التظليل','shade',[['بدون',''],['التقاطع','and'],['الاتحاد','or'],['الأولى − الثانية','diff'],['متممة الأولى','comp']])]],
-['التقاطع والاتحاد للفترات','intv',[['أ: من (فارغ = −∞)','-٢','a1'],['أ: إلى (فارغ = ∞)','٣','a2'],sel('أ: طرف البداية','ea1',ends),sel('أ: طرف النهاية','ea2',ends),['ب: من','١','b1'],['ب: إلى','٥','b2'],sel('ب: طرف البداية','eb1',[ends[1],ends[0]]),sel('ب: طرف النهاية','eb2',ends),sel('المطلوب','op',[['التقاطع والاتحاد','both'],['التقاطع فقط','and'],['الاتحاد فقط','or'],['الفترتان فقط','none']]),sel('كتابة النتائج','lbl',[['نعم','1'],['لا (ليكتبها الطالب)','0']])]],
-['راسم الدوال','func',[['الدالة الأولى (مثل: س^٢ − ٤)','س^٢ − ٤','f1'],['الدالة الثانية (اختياري)','','f2'],['الدالة الثالثة (اختياري)','','f3'],['س من','-٥','x1'],['س إلى','٥','x2'],['ص من','-٥','y1'],['ص إلى','٥','y2'],['خطوة أرقام المحورين (فارغ = تلقائي)','','stp'],sel('جدول القيم للدالة الأولى','tbl',[['بدون',''],['مع الرسم','1']])]],
-['جدول تكراري ذو فئات','freq',[['عدد الفئات','٥','cn'],['بداية الفئة الأولى','١٠','st'],['طول الفئة','١٠','ln'],['التكرارات (بينها مسافات)','٤ ٧ ١٢ ٨ ٣','fr'],sel('الرسم مع الجدول','chart',[['بدون',''],['المدرج التكراري','hist'],['المضلع التكراري','poly']]),sel('إخفاء القيم ليكملها الطالب','blank',[['لا',''],['نعم','1']])]],
+['شبكة المربعات','grid',[['عدد الأعمدة','٨','gc'],['عدد الصفوف','٦','gr'],['أعمدة مظللة','٠','sc1'],['صفوف مظللة','٠','sr'],['مربعات مظللة بالتتابع','٠','sn']]],
+['المجموعات بأشكال فن','sets',[sel('عدد المجموعات','cnt',[['مجموعتان','2'],['ثلاث','3']]),['أسماء المجموعات','أ ب جـ','names'],['عناصر المجموعة الأولى','٢ ٣ ٥','sa'],['عناصر المجموعة الثانية','٣ ٦ ٧','sb'],['عناصر المجموعة الثالثة','','sc3'],['عناصر المجموعة الشاملة','٢ ٣ ٥ ٦ ٧ ٨','su'],sel('المجموعة الشاملة','uni',[['ظاهرة','1'],['مخفية','0']]),['اسم المجموعة الشاملة','ش','un'],sel('التظليل','shade',[['بدون',''],['التقاطع','and'],['الاتحاد','or'],['الأولى − الثانية','diff'],['متممة الأولى','comp']])]],
+['التقاطع والاتحاد للفترات','intv',[['أ: من (فارغ = −∞)','-٣','a1'],['أ: إلى (فارغ = ∞)','٤','a2'],sel('أ: طرف البداية','ea1',ends),sel('أ: طرف النهاية','ea2',ends),['ب: من','٢','b1'],['ب: إلى','٦','b2'],sel('ب: طرف البداية','eb1',[ends[1],ends[0]]),sel('ب: طرف النهاية','eb2',ends),sel('المطلوب','op',[['التقاطع والاتحاد','both'],['التقاطع فقط','and'],['الاتحاد فقط','or'],['الفترتان فقط','none']]),sel('كتابة النتائج','lbl',[['نعم','1'],['لا (ليكتبها الطالب)','0']])]],
+['راسم الدوال','func',[['الدالة الأولى (مثل: س^٢ − ٢س − ٣)','س^٢ − ٢س − ٣','f1'],['الدالة الثانية (اختياري)','','f2'],['الدالة الثالثة (اختياري)','','f3'],['س من','-٥','x1'],['س إلى','٥','x2'],['ص من','-٥','y1'],['ص إلى','٥','y2'],['خطوة أرقام المحورين (فارغ = تلقائي)','','stp'],sel('جدول القيم للدالة الأولى','tbl',[['بدون',''],['مع الرسم','1']])]],
+['جدول تكراري ذو فئات','freq',[['عدد الفئات','٦','cn'],['بداية الفئة الأولى','٢٠','st'],['طول الفئة','٥','ln'],['التكرارات (بينها مسافات)','٣ ٦ ٩ ٧ ٥ ٢','fr'],sel('الرسم مع الجدول','chart',[['بدون',''],['المدرج التكراري','hist'],['المضلع التكراري','poly']]),sel('إخفاء القيم ليكملها الطالب','blank',[['لا',''],['نعم','1']])]],
 ['المجسمات','solid',[sel('المجسم','sh',[['متوازي مستطيلات','box'],['مكعب','cube'],['أسطوانة','cyl'],['مخروط','cone'],['هرم رباعي','pyr'],['منشور ثلاثي','prism'],['كرة','sphere']]),['البعد الأول (الطول / نصف القطر / القاعدة)','','d1'],['البعد الثاني (العرض / الارتفاع)','','d2'],['البعد الثالث (الارتفاع / الراسم)','','d3']]]
 ].forEach(([n,k,f])=>{FIG.push([n,k]);FIELDS[k]=f});
 {const yn=(l,k,d)=>[l,'',k,d?[['نعم','1'],['لا','0']]:[['لا','0'],['نعم','1']]],blank=['إخفاء الحل ليكمله الطالب','','blank',[['لا','0'],['نعم','1']]];
 SHAPES.forEach(([n,k,pts,right,eq])=>{FIG.push([n,k]);FIELDS[k]=[['أسماء الرؤوس','أ ب جـ د هـ و'.split(' ').slice(0,pts.length).join(' '),'names'],['أطوال الأضلاع بالترتيب (بينها فاصلة)','','lens'],...(eq?[yn('علامات تساوي الأضلاع','marks',1)]:[]),...(right.length?[yn('علامة الزاوية القائمة','ra',1)]:[]),...(pts.length>3?[yn('رسم الأقطار','diag',0)]:[])]});
-[['رسم المتجهات','vec',[['المطلوب','','op',[['جمع متجهين','sum'],['طرح متجهين','diff'],['ضرب متجه بعدد','k'],['متجه واحد','one'],['متجهان فقط','two']]],['المتجه الأول: المركبة السينية','٣','ax'],['المتجه الأول: المركبة الصادية','١','ay'],['المتجه الثاني: السينية','١','bx'],['المتجه الثاني: الصادية','٣','by'],['العدد (للضرب)','٢','kk'],['اسما المتجهين','أ ب','names']]],
-['الساعة','clock',[['الساعة','٣','hr'],['الدقيقة','٣٠','mn'],['بدون عقارب ليرسمها الطالب','','blank',[['لا','0'],['نعم','1']]]]],
-['نموذج الكسر','fracm',[['البسط','٣','nu'],['المقام','٤','de'],['الشكل','','sh',[['دائرة','circle'],['شريط','bar']]],['بدون تظليل ليظلل الطالب','','blank',[['لا','0'],['نعم','1']]]]],
-['دائرة الوحدة','unit',[['قياس الزاوية بالدرجات','٣٠','ang'],blank]],
-['شجرة الاحتمال','ptree',[['النواتج (بينها مسافات، حتى ٣)','ص ك','outs'],['احتمال كل ناتج بالترتيب','١/٢ ١/٢','probs'],['عدد المراحل','','st',[['مرحلتان','2'],['مرحلة واحدة','1']]],blank]]
+[['رسم المتجهات','vec',[['المطلوب','','op',[['جمع متجهين','sum'],['طرح متجهين','diff'],['ضرب متجه بعدد','k'],['متجه واحد','one'],['متجهان فقط','two']]],['المتجه الأول: المركبة السينية','٤','ax'],['المتجه الأول: المركبة الصادية','٢','ay'],['المتجه الثاني: السينية','٢','bx'],['المتجه الثاني: الصادية','٤','by'],['العدد (للضرب)','٣','kk'],['اسما المتجهين','أ ب','names']]],
+['الساعة','clock',[['الساعة','٧','hr'],['الدقيقة','٢٠','mn'],['بدون عقارب ليرسمها الطالب','','blank',[['لا','0'],['نعم','1']]]]],
+['نموذج الكسر','fracm',[['البسط','٥','nu'],['المقام','٨','de'],['الشكل','','sh',[['دائرة','circle'],['شريط','bar']]],['بدون تظليل ليظلل الطالب','','blank',[['لا','0'],['نعم','1']]]]],
+['دائرة الوحدة','unit',[['قياس الزاوية بالدرجات','٤٥','ang'],blank]],
+['شجرة الاحتمال','ptree',[['النواتج (بينها مسافات، حتى ٣)','ص ك','outs'],['احتمال كل ناتج بالترتيب','٢/٣ ١/٣','probs'],['عدد المراحل','','st',[['مرحلتان','2'],['مرحلة واحدة','1']]],blank]]
 ].forEach(([n,k,f])=>{FIG.push([n,k]);FIELDS[k]=f})}
 const dlg=document.createElement('dialog');dlg.style.cssText='background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(92vw,520px);max-height:90vh;overflow:auto';document.body.append(dlg);
 function dialog(name,k,old){const F2=[...(FIELDS[k]||[]),...COMMON];const sel=(id,l,o)=>'<label>'+l+' <select id="'+id+'">'+o.map(([n,v])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select></label><br>';
@@ -653,7 +653,7 @@ P.forEach(([name,sym,items])=>{const b=E('button','cat');b.type='button';b.appen
 pop.onclick=e=>e.stopPropagation();addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 /* الأكثر استخدامًا والمفضلة */
 const quick=E('div','prow quick');pro.append(quick);quick.append(E('span','tag','★ الأكثر استخدامًا'));
-[P[10][2][0],P[10][2][1],P[11][2][0],P[11][2][1],P[12][2][0],...S('× ÷ ± = ≠ ≥ ≤ π')].forEach(it=>quick.append(key(it)));
+[P[10][2][0],P[10][2][1],P[11][2][0],P[11][2][1],P[12][2][0],...S('÷ × ≤ ≥ ≠ = √ π')].forEach(it=>quick.append(key(it)));
 const favs=E('div','prow quick');pro.append(favs);
 function drawFav(){favs.replaceChildren(E('span','tag','♥ رموزي المفضلة'));fav.forEach((it,i)=>{const b=key(it);b.oncontextmenu=e=>{e.preventDefault();fav.splice(i,1);keep();drawFav()};favs.append(b)});
  const add=E('button','pk','+');add.type='button';add.title='اضغط ثم اختر رمزًا من أي لوحة. للحذف: زر الفأرة الأيمن على الرمز.';add.setAttribute('aria-label','إضافة إلى المفضلة');add.onclick=e=>{e.stopPropagation();adding=!adding;add.classList.toggle('on',adding);say(adding?'اختر الآن رمزًا من إحدى اللوحات لإضافته.':'')};favs.append(add)}
@@ -1001,6 +1001,160 @@ html:has(dialog[open]){overflow:hidden}
 
 <script src="en.js"></script>
 <script src="pro.js"></script>
+<style id="khattat-redesign2-2026">
+/* خطّاط الرياضيات — هوية هادية: رمادي مزرق فاتح + أزرق مغبر + بيج ناعم، بطاقات مستديرة.
+   طبقة عرض فقط: لا تغيير في المنطق أو المعرّفات أو الاتجاه. */
+:root{color-scheme:light;--ink:#3d4457!important;--line:#d6dae3!important;--card:#fbfcfe!important;--bg:#eef1f6!important;--mark:#c9a273!important;
+--night:#eef1f6;--night2:#f2f4f8;--panel:#fbfcfe;--panel2:#f4f6fa;--edge:#d6dae3;--amber:#c9a273;--amber2:#a97c50;--violet:#93a8c4;--muted:#7c8499}
+body{background:radial-gradient(900px 500px at 85% -5%,#e3eaf3 0,transparent 60%),radial-gradient(700px 420px at 0% 30%,#e9edf3 0,transparent 55%),linear-gradient(180deg,#eef1f6,#eef1f6 40%,#eef1f6)!important;
+background-attachment:fixed!important;color:var(--ink)!important;font-family:Tajawal,Cairo,"Segoe UI",Tahoma,sans-serif!important}
+main{max-width:1180px!important;padding:18px 16px 34px!important}
+/* الترويسة: كبسولة زجاجية عائمة، العنوان أبيض وخط كهرماني */
+main>h1{position:relative;margin:6px 0 16px!important;padding:20px 30px!important;border-radius:28px!important;
+background:linear-gradient(120deg,#dfe7f2,#e6ecf4 60%,#dfe7f2)!important;border:1px solid #ccd3df!important;
+box-shadow:0 18px 44px #8a93a81f,inset 0 1px 0 #ffffff88!important;color:#fff!important;
+font-family:Tajawal,Cairo,sans-serif!important;font-weight:800!important;font-size:2.3rem!important;line-height:1.3!important}
+main>h1::before{content:"";position:absolute;inset-inline-start:30px;bottom:14px;width:120px;height:5px;border-radius:99px;background:linear-gradient(90deg,var(--amber),transparent)}
+main>h1::after{display:none;content:"✦";position:absolute;inset-inline-end:30px;top:50%;transform:translateY(-50%);color:var(--amber);font-size:1.6rem;text-shadow:0 0 18px #c9a27388;pointer-events:none}
+main>h1 small{display:block!important;margin-top:10px!important;padding-bottom:8px;color:var(--amber2)!important;
+font-family:Tajawal,Cairo,sans-serif!important;font-size:1.05rem!important;font-weight:700!important;letter-spacing:.02em}
+#lang-switch{position:relative;z-index:6;margin-top:14px!important;min-height:42px!important;padding:0 22px!important;border-radius:999px!important;
+background:transparent!important;color:var(--amber2)!important;border:1.5px solid var(--amber)!important;box-shadow:0 0 0 0 transparent!important;font-weight:800!important}
+#lang-switch:hover{background:#c9a2731f!important}
+/* برو: شريط كهرماني متوهج */
+#kp-open{background:linear-gradient(120deg,#c9a273,#d9b58c)!important;color:#5a4630!important;border:0!important;border-radius:20px!important;
+box-shadow:0 10px 30px #c9a27333!important;min-height:54px!important;font-weight:900!important;font-family:Tajawal,Cairo,sans-serif!important}
+#kp-open:hover{filter:brightness(1.07)!important}
+/* شريط القوائم: زجاجي داكن */
+#bar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;background:#ffffffd9!important;backdrop-filter:blur(8px);
+border:1px solid var(--edge)!important;border-radius:20px!important;padding:8px!important;box-shadow:0 12px 30px #8a93a818!important;gap:4px!important}
+#bar summary{background:transparent!important;color:var(--ink)!important;font-family:Tajawal,Cairo,sans-serif!important;font-weight:700!important;border-radius:14px!important;padding:9px 18px!important}
+#bar summary:hover{background:#e8edf5!important;color:var(--amber2)!important}
+#bar details[open]>summary{background:var(--amber)!important;color:#5a4630!important}
+#bar>details{flex:none!important}#bar>input{flex:1 1 170px!important;min-width:0!important}
+#bar input{background:#eef1f6!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:14px!important;padding:9px 14px!important;font-family:inherit!important;min-height:42px}
+#bar input::placeholder{color:var(--muted)}
+#bar details>div{background:var(--panel2)!important;border:1px solid var(--edge)!important;border-radius:18px!important;box-shadow:0 22px 44px #8a93a824!important;overflow:hidden}
+#bar details>div button{color:var(--ink)!important;background:transparent!important;font-family:Tajawal,Cairo,sans-serif!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#bar details>div button:hover{background:#c9a27322!important;color:var(--amber2)!important}
+/* البطاقات والأزرار: داكنة مستديرة جدًا */
+.prow,#rib{background:linear-gradient(180deg,var(--panel2),var(--panel))!important;border:1px solid var(--edge)!important;
+border-radius:24px!important;box-shadow:0 14px 34px #8a93a818!important;padding:14px!important}
+.prow button,#pop button,.prow select,#rt button,#rp button,button{background:#f4f6fa!important;color:var(--ink)!important;
+border:1px solid #ccd3df!important;border-radius:16px!important;box-shadow:0 4px 14px #8a93a814!important;
+font-family:Tajawal,Cairo,"Segoe UI",sans-serif!important;transition:background .12s,border-color .12s,transform .12s!important;margin-bottom:0!important}
+.prow button:hover,#pop button:hover,#rt button:hover,#rp button:hover,button:hover{background:#e8edf5!important;border-color:var(--amber)!important;filter:none!important}
+.prow button:active,#pop button:active,#rt button:active,#rp button:active,button:active{transform:translateY(1px)!important}
+button.main{background:linear-gradient(120deg,var(--violet),#7d93b8)!important;color:#fff!important;border-color:transparent!important;font-weight:800!important}
+button.main:hover{filter:brightness(1.1)!important}
+.prow .c-amber{background:linear-gradient(120deg,#c9a273,#d9ae7e)!important;border-color:transparent!important;color:#5a4630!important}
+.prow .c-blue{background:linear-gradient(120deg,#a8c0dc,#8fb0d4)!important;border-color:transparent!important;color:#fff!important}
+.prow .c-word{background:linear-gradient(120deg,#93b4d8,#7d9cc4)!important;border-color:transparent!important;color:#fff!important}
+.prow .c-violet{background:linear-gradient(120deg,#aebfd8,#93a8c4)!important;border-color:transparent!important;color:#fff!important}
+.prow .c-green{background:linear-gradient(120deg,#b5d3c6,#9fc4b5)!important;border-color:transparent!important;color:#3d554b!important}
+.prow .c-red{background:linear-gradient(120deg,#e3b3ad,#d99a94)!important;border-color:transparent!important;color:#fff!important}
+.prow .seg{background:#eef1f6!important;border-radius:16px!important;padding:4px!important}
+.prow .seg button[aria-pressed=true]{background:var(--amber)!important;color:#5a4630!important;border-color:transparent!important;transform:none!important;font-weight:800!important}
+.prow select{background:#eef1f6!important;color:var(--ink)!important}
+/* فئات الرموز: بلاطات ليلية بأيقونة كهرمانية */
+.cats .cat{background:linear-gradient(180deg,#f4f6fa,#fbfcfe)!important;border:1px solid #ccd3df!important;border-radius:20px!important;min-height:74px!important;color:#fff!important}
+.cats .cat:hover{border-color:var(--amber)!important;background:linear-gradient(180deg,#e8edf5,#f4f6fa)!important}
+.cat small{color:var(--muted)!important;font-family:Tajawal,Cairo,sans-serif!important}
+.cat[aria-expanded=true]{background:linear-gradient(120deg,#c9a273,#d9b58c)!important;color:#5a4630!important;border-color:transparent!important;transform:none!important}
+.cat[aria-expanded=true] small{color:#7a5f3d!important}
+.quick{background:var(--panel)!important;border:1px solid var(--edge)!important;border-radius:20px!important}
+.quick .tag{background:var(--violet)!important;color:#fff!important;border-radius:999px!important;font-family:Tajawal,Cairo,sans-serif!important;padding:4px 14px!important}
+.pk{font-family:Amiri,serif!important}
+.pk.on{background:#c9a2732b!important;border-color:var(--amber)!important;color:var(--amber2)!important}
+/* تبويبات القوالب */
+#rt{background:transparent!important;padding:8px!important;gap:8px!important}
+#rt button{background:transparent!important;border:1.5px solid #ccd3df!important;border-radius:999px!important;color:var(--muted)!important;font-weight:700!important;padding:8px 18px!important}
+#rt button[aria-selected=true]{background:var(--amber)!important;color:#5a4630!important;border-color:transparent!important;transform:none!important}
+#rp{background:transparent!important}
+#rp button{background:#f7f8fb!important;color:#fbfcfe!important;border-radius:18px!important}
+#rp button img{border-radius:10px!important}
+/* لوحة الكتابة: ورقة مضيئة وسط الليل بإطار كهرماني متوهج */
+#work{border:2px solid var(--amber)!important;border-radius:28px!important;overflow:hidden!important;
+box-shadow:0 0 0 6px #c9a2731f,0 24px 60px #8a93a824!important;background:#fff!important}
+#whead,#wfoot{background:#fbfcfe!important;border-color:#d6dae3!important;padding:10px!important}
+#work button{border-radius:14px!important;box-shadow:none!important;background:#f4f6fa!important;color:var(--ink)!important;border:1px solid #ccd3df!important;font-family:Tajawal,Cairo,sans-serif!important}
+#work button:hover{border-color:var(--amber)!important;background:#e8edf5!important}
+#work .w-clear{background:#f6ead9!important;color:var(--amber2)!important;border-color:#d9c3a5!important}
+#work .w-del{background:linear-gradient(120deg,#e3b3ad,#d99a94)!important;color:#fff!important;border-color:transparent!important}
+#work .w-more{background:linear-gradient(120deg,#c9a273,#d9b58c)!important;color:#5a4630!important;border-color:transparent!important;font-weight:800!important}
+#work #board{background-color:#fff!important;background-image:linear-gradient(#e6eaf1 1px,transparent 1px),linear-gradient(90deg,#e6eaf1 1px,transparent 1px)!important;background-size:28px 28px!important;border:0!important;box-shadow:none!important}
+#whint{color:#8a93a8!important;font-family:Tajawal,Cairo,sans-serif!important}
+#whint b{color:#6d7f9e!important}
+#whint kbd{border-color:#d6dae3!important;background:#f7f8fb!important;color:#e6ecf4!important;border-radius:8px!important}
+.wzoom{color:var(--muted)!important;font-family:Tajawal,Cairo,sans-serif!important}
+/* الأقسام والعناوين وورقة العمل */
+details>summary{font-family:Tajawal,Cairo,sans-serif!important;font-weight:800;color:var(--amber2)!important;cursor:pointer;padding:12px 6px;font-size:1.1rem}
+main h2{font-family:Tajawal,Cairo,sans-serif!important;font-weight:900!important;color:#fff!important;border-bottom:3px solid var(--amber)!important;padding-bottom:8px}
+main>p,main label{color:var(--ink)}
+#sheet li{background:var(--panel)!important;border:1px solid var(--edge)!important;border-radius:20px!important;color:var(--ink)!important}
+#msg{color:var(--amber2)!important;font-weight:700;font-family:Tajawal,Cairo,sans-serif!important}
+input,select,textarea{font-family:Tajawal,Cairo,sans-serif!important;background:#eef1f6!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:14px!important}
+input[type=range]{accent-color:var(--amber);background:transparent!important;border:0!important}
+input[type=color]{background:transparent!important;border:0!important}
+footer{border-top:1px solid var(--edge)!important;color:var(--muted)!important;font-family:Tajawal,Cairo,sans-serif!important}
+#img img,#mine img{background:#fff;border-radius:16px}
+/* النوافذ المنبثقة وبرو */
+#pop{border:1.5px solid var(--amber)!important;border-radius:24px!important;box-shadow:0 26px 60px #8a93a82b!important;background:var(--panel2)!important;color:var(--ink)!important}
+#pop h3{color:var(--amber2)!important;border-bottom:3px solid var(--amber)!important;font-family:Tajawal,Cairo,sans-serif!important}
+dialog{border-radius:28px!important;border:1.5px solid var(--amber)!important;box-shadow:0 30px 70px #8a93a833!important;background:var(--panel)!important;color:var(--ink)!important}
+dialog::backdrop{background:#3d445766!important}
+dialog h2{color:#fff!important;border-bottom:4px solid var(--amber)!important;background:var(--panel)!important;font-family:Tajawal,Cairo,sans-serif!important}
+dialog p{color:var(--muted)!important}
+dialog label{color:var(--amber2)!important;font-family:Tajawal,Cairo,sans-serif!important}
+dialog input,dialog select{border:1.5px solid var(--edge)!important;border-radius:14px!important;background:#eef1f6!important;color:var(--ink)!important}
+dialog input:focus,dialog select:focus{border-color:var(--amber)!important;box-shadow:0 0 0 4px #c9a2732b!important}
+dialog #ok{background:linear-gradient(120deg,#c9a273,#d9b58c)!important;border-color:transparent!important;color:#5a4630!important;font-weight:900!important}
+dialog #no{background:transparent!important;border:1.5px solid var(--edge)!important;color:var(--ink)!important}
+dialog .keys{background:var(--panel)!important}
+dialog .yn button{background:#eef1f6!important;border:1.5px solid var(--edge)!important;color:var(--ink)!important;border-radius:14px!important}
+dialog .yn button[aria-pressed=true]{background:#c9a27322!important;border-color:var(--amber)!important;color:var(--amber2)!important}
+#kp-root{background:#eef1f6d9!important;font-family:Tajawal,Cairo,sans-serif!important}
+#kp-root .kp-card{border-radius:28px!important;background:var(--panel)!important;color:var(--ink)!important;box-shadow:0 30px 70px #8a93a833!important;border:1px solid var(--edge)!important}
+#kp-root header{background:linear-gradient(120deg,#dfe7f2,#dfe7f2)!important;border-bottom:4px solid var(--amber)!important;color:#fff!important}
+#kp-root nav{background:#f4f6fa!important}
+#kp-root nav button{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;border-radius:14px!important}
+#kp-root nav button[aria-selected=true]{background:var(--amber)!important;color:#5a4630!important;font-weight:800!important}
+#kp-root .kp-gold{background:linear-gradient(120deg,#c9a273,#d9b58c)!important;color:#5a4630!important}
+#kp-root .kp-go{background:linear-gradient(120deg,var(--violet),#7d93b8)!important;color:#fff!important}
+#kp-root label{color:var(--amber2)!important}
+#kp-root input,#kp-root select,#kp-root textarea{border:1.5px solid var(--edge)!important;border-radius:14px!important;background:#eef1f6!important;color:var(--ink)!important}
+#kp-root .kp-price{border:2px solid var(--amber)!important;border-radius:20px!important;background:#f4f6fa!important;color:var(--ink)!important}
+#kp-root .kp-price b{color:var(--amber2)!important}
+#kp-root .kp-item{border:1px solid var(--edge)!important;border-radius:18px!important;background:#f4f6fa!important;color:var(--ink)!important}
+#kp-root li{background:none!important;color:var(--ink)!important}
+/* سطح المكتب: عمود واحد واسع، اللوحة في المنتصف بعرض كامل */
+@media(min-width:1024px){
+ .cats{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important}
+ #work{margin:18px 0!important}
+}
+@media(max-width:700px){
+ main{padding:10px 10px 26px!important}
+ main>h1{padding:18px 20px!important;font-size:1.75rem!important;border-radius:22px!important}
+ main>h1::after{display:none}
+ main>h1::before{inset-inline-start:20px}
+ main>div.no:not(#bar){display:flex;flex-direction:column}
+ main>div.no:not(#bar)>#work{order:-1;margin-top:4px!important}
+ .keys{grid-template-columns:repeat(4,1fr)!important}
+}
+
+/* تخفيف الحدة: نصوص داكنة هادية على الخلفيات الفاتحة */
+main>h1{color:#3d4457!important}main h2{color:#3d4457!important}.cats .cat{color:#3d4457!important}
+dialog h2{color:#3d4457!important}#kp-root header{color:#3d4457!important}
+.prow .c-blue,.prow .c-word,.prow .c-violet,.prow .c-red,#work .w-del{color:#3d4457!important}
+#rt button[aria-selected=true]{background:#d7e2ef!important;color:#3d4457!important}
+#kp-root nav button[aria-selected=true]{background:#d7e2ef!important;color:#3d4457!important}
+#bar details[open]>summary{background:#d7e2ef!important;color:#3d4457!important}
+.cat[aria-expanded=true]{background:#e8dcc8!important;color:#5a4630!important}
+.prow .seg button[aria-pressed=true]{background:#d7e2ef!important;color:#3d4457!important}
+input,select,textarea,#bar input,dialog input,dialog select,#kp-root input,#kp-root select,#kp-root textarea{background:#fff!important}
+@media print{body{background:#fff!important;color:#000!important}main>h1{background:#fff!important;color:#000!important;border:0!important;box-shadow:none!important}main>h1 small{color:#000!important}main h2{color:#000!important}#sheet li{background:#fff!important;color:#000!important}}
+</style>
+
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));

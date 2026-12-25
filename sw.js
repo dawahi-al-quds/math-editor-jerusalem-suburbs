@@ -1,4 +1,4 @@
-const C = 'math-writer-v3';
+const C = 'math-writer-v6';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'en.js', 'pro.js'];
 
 self.addEventListener('install', e => {

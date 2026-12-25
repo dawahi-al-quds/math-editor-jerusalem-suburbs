@@ -52,7 +52,7 @@ const D={};
 فترة [ )=Interval [ )|فترة ( ]=Interval ( ]|فترة ] [=Interval ] [|فترة [ [=Interval [ [|فترة ] ]=Interval ] ]
 أرقام=Numbers|تفاضل وتكامل=Calculus|رموز كاملة=All symbols|يوناني=Greek|لاتيني=Latin|مجموعات عربية=Number sets|زوايا=Angles|غير معينة=Indeterminate|متتابعات=Sequences|مشتقات ونهايات=Derivatives, limits|تفاضل=Differentiation|متطابقات=Identities|مركبة=Complex|صيغ=Formulas
 حجم الخط=Font size|صورة للنسخ=Image to copy|أضف للورقة=Add to worksheet|إدراج في Word=Insert in Word
-ورقة عمل في الرياضيات=Mathematics Worksheet|الاسم: ............   الصف: ........   التاريخ: ........=Name: ............   Grade: ........   Date: ........|انتهت الأسئلة، مع تمنياتي لكم بالتوفيق=End of questions. Good luck!
+ورقة تدريب رياضيات=Mathematics Practice Sheet|اسم الطالب: ................   الشعبة: ........   اليوم: ........=Student name: ................   Class: ........   Day: ........|بالتوفيق والنجاح يا أبطال الرياضيات=Good luck, math champions!
 صح أو خطأ=True or false|أكمل الفراغ=Fill in the blank|توصيل=Matching|اختيار من متعدد=Multiple choice|سؤال=Question|فرع=Part
 ضع إشارة صح أو خطأ: ................ (      )=Mark true or false: ................ (      )|أكمل الفراغ: ................=Fill in the blank: ................|اكتب نص السؤال هنا=Write the question here|أ) ................=a) ................
 صِل بين العمودين:=Match the two columns:|ضع دائرة حول الإجابة الصحيحة:=Circle the correct answer:
