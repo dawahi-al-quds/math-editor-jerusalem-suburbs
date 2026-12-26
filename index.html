@@ -1029,7 +1029,7 @@ html:has(dialog[open]){overflow:hidden}
 </style>
 
 <style>
-#work{position:sticky;top:6px;z-index:35}
+#work{position:sticky;bottom:6px;top:auto;z-index:35}
 #work #board{min-height:190px!important;max-height:36vh!important}
 #work.big #board{min-height:65vh!important;max-height:75vh!important}
 #rib{margin-top:10px}
@@ -1042,8 +1042,8 @@ html:has(dialog[open]){overflow:hidden}
 <script>
 (function(){
 var work=document.getElementById('work'),rib=document.getElementById('rib'),pro=document.getElementById('pro');
-if(work&&pro)pro.before(work);
-if(work&&rib)work.after(rib);
+if(work&&pro)work.before(pro);
+if(work&&rib)work.before(rib);
 var bar=document.createElement('div');bar.id='letterStyles';bar.className='no';
 bar.innerHTML='<b>شكل الكتابة:</b>';
 [['نسخ','Amiri',''],['رقعة','Aref Ruqaa',''],['شهرزاد','Scheherazade New',''],['حديث','Cairo',''],['عريض','Amiri','700'],['مائل','Amiri','italic']].forEach(function(x,i){
@@ -1051,7 +1051,7 @@ bar.innerHTML='<b>شكل الكتابة:</b>';
  b.onclick=function(){font=x[1];window.kmStyle=x[2];bar.querySelectorAll('button').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});document.fonts.load(F(30),'س').then(draw,draw);b.blur()};
  bar.appendChild(b);
 });
-if(work)work.after(bar);
+if(work)work.before(bar);
 })();
 </script>
 <script src="en.js"></script>
