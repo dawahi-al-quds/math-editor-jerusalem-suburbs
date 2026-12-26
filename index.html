@@ -1051,6 +1051,7 @@ bar.innerHTML='<b>شكل الكتابة:</b>';
  b.onclick=function(){font=x[1];window.kmStyle=x[2];bar.querySelectorAll('button').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});document.fonts.load(F(30),'س').then(draw,draw);b.blur()};
  bar.appendChild(b);
 });
+var wi=document.createElement('button');wi.type='button';wi.textContent='إدراج في Word';wi.style.cssText='background:#185abd;color:#fff;border-color:#11417f';wi.onclick=function(){var b=document.getElementById('word-insert');if(b&&b.style.display!=='none')b.click();else if(window.wordEquationButton)window.wordEquationButton.click()};var wh=document.getElementById('whead');if(wh)wh.appendChild(wi);
 if(work)work.before(bar);
 })();
 </script>
