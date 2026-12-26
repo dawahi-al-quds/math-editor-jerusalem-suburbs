@@ -1055,6 +1055,83 @@ var wi=document.createElement('button');wi.type='button';wi.textContent='إدر�
 if(work)work.before(bar);
 })();
 </script>
+
+<style>
+[hidden]{display:none!important}
+#khattatLibrary{background:#fff;border:2px solid #0d3b66;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0d3b6626;font-family:Tajawal,"Segoe UI",Tahoma,sans-serif}
+#khattatLibrary h2{color:#0d3b66;margin:0 0 6px}#khattatLibrary p{color:#56657a;margin:0 0 12px}
+.libFilters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.libFilters button,.libCard{min-height:44px;border-radius:12px;padding:8px 14px}
+.libFilters button[aria-pressed=true]{background:#0d3b66;color:#fff}
+#libSearch{width:100%;box-sizing:border-box;min-height:48px;border:2px solid #c5d2e3;border-radius:12px;padding:8px 14px;font:inherit;margin-bottom:12px}
+.libGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.libCard{text-align:right;background:#eaf1fb;color:#10213f}.libCard b{display:block;color:#0d3b66}.libCard small{color:#56657a}
+.libHead{grid-column:1/-1;color:#0d3b66;margin:10px 0 0}
+@media(max-width:600px){.libGrid{grid-template-columns:1fr 1fr}.libCard{padding:8px}}
+</style>
+<script>
+(function(){
+/* إخفاء ورقة العمل القديمة مع إبقاء كودها دون ضرر */
+['title','qs','fname','fmt','sheet'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=true});
+var title=document.getElementById('title');
+if(title){var n=title.nextElementSibling;if(n)n.hidden=true}
+var form=document.getElementById('form');if(form&&form.closest('.keys'))form.closest('.keys').hidden=true;
+var sheet=document.getElementById('sheet');if(sheet&&sheet.nextElementSibling)sheet.nextElementSibling.hidden=true;
+var add=document.getElementById('add');if(add)add.hidden=true;
+
+var DATA=[
+[5,'مساحة المستطيل','م = ل × ع'],[5,'محيط المستطيل','مح = ٢ ( ل + ع )'],[5,'مساحة المربع','م = ل ^[ ٢ ]'],[5,'محيط المربع','مح = ٤ ل'],[5,'مساحة المثلث','م = F[ ١ ; ٢ ] × ق × ع'],[5,'حجم متوازي المستطيلات','ح = ل × ع × ر'],
+[6,'محيط الدائرة','مح = ٢ π نق'],[6,'مساحة الدائرة','م = π نق ^[ ٢ ]'],[6,'حجم المكعب','ح = ل ^[ ٣ ]'],[6,'النسبة المئوية','F[ الجزء ; الكل ] × ١٠٠ ٪'],[6,'الوسط الحسابي','F[ مجموع القيم ; عددها ]'],[6,'مساحة متوازي الأضلاع','م = ق × ع'],
+[7,'فيثاغورس','أ ^[ ٢ ] + ب ^[ ٢ ] = جـ ^[ ٢ ]'],[7,'مربع مجموع','( س + ص ) ^[ ٢ ] = س ^[ ٢ ] + ٢ س ص + ص ^[ ٢ ]'],[7,'مربع فرق','( س − ص ) ^[ ٢ ] = س ^[ ٢ ] − ٢ س ص + ص ^[ ٢ ]'],[7,'فرق مربعين','س ^[ ٢ ] − ص ^[ ٢ ] = ( س − ص ) ( س + ص )'],[7,'ضرب القوى','أ ^[ م ] × أ ^[ ن ] = أ ^[ م + ن ]'],[7,'قسمة القوى','F[ أ ^[ م ] ; أ ^[ ن ] ] = أ ^[ م − ن ]'],
+[8,'معادلة المستقيم','ص = م س + ب'],[8,'ميل المستقيم','م = F[ ص _[ ٢ ] − ص _[ ١ ] ; س _[ ٢ ] − س _[ ١ ] ]'],[8,'حجم الأسطوانة','ح = π نق ^[ ٢ ] ع'],[8,'حجم المخروط','ح = F[ ١ ; ٣ ] π نق ^[ ٢ ] ع'],[8,'حجم الكرة','ح = F[ ٤ ; ٣ ] π نق ^[ ٣ ]'],[8,'الاحتمال','ل ( ح ) = F[ عدد النواتج المواتية ; عدد النواتج الكلية ]'],
+[9,'المميز','Δ = ب ^[ ٢ ] − ٤ أ جـ'],[9,'القانون العام','س = F[ − ب ± R[ ب ^[ ٢ ] − ٤ أ جـ ] ; ٢ أ ]'],[9,'البعد بين نقطتين','ف = R[ ( س _[ ٢ ] − س _[ ١ ] ) ^[ ٢ ] + ( ص _[ ٢ ] − ص _[ ١ ] ) ^[ ٢ ] ]'],[9,'نقطة المنتصف','م = ( F[ س _[ ١ ] + س _[ ٢ ] ; ٢ ] ، F[ ص _[ ١ ] + ص _[ ٢ ] ; ٢ ] )'],[9,'جا الزاوية','جا هـ = F[ المقابل ; الوتر ]'],[9,'جتا الزاوية','جتا هـ = F[ المجاور ; الوتر ]'],
+[10,'معادلة الدائرة','( س − د ) ^[ ٢ ] + ( ص − هـ ) ^[ ٢ ] = نق ^[ ٢ ]'],[10,'قانون الجيب','F[ أ ; جا أ ] = F[ ب ; جا ب ] = F[ جـ ; جا جـ ]'],[10,'قانون جيب التمام','أ ^[ ٢ ] = ب ^[ ٢ ] + جـ ^[ ٢ ] − ٢ ب جـ جتا أ'],[10,'الحد الحسابي','ح _[ ن ] = أ + ( ن − ١ ) د'],[10,'مجموع حسابي','جـ _[ ن ] = F[ ن ; ٢ ] ( ٢ أ + ( ن − ١ ) د )'],[10,'الحد الهندسي','ح _[ ن ] = أ ر ^[ ن − ١ ]'],
+[11,'مجموع هندسي','جـ _[ ن ] = F[ أ ( ١ − ر ^[ ن ] ) ; ١ − ر ]'],[11,'التوافيق','ق ( ن ، ر ) = F[ ن ! ; ر ! ( ن − ر ) ! ]'],[11,'التباديل','ل ( ن ، ر ) = F[ ن ! ; ( ن − ر ) ! ]'],[11,'لوغاريتم الضرب','لو _[ أ ] ( س ص ) = لو _[ أ ] س + لو _[ أ ] ص'],[11,'متطابقة فيثاغورس المثلثية','جا ^[ ٢ ] هـ + جتا ^[ ٢ ] هـ = ١'],[11,'الانحراف المعياري','σ = R[ F[ مجموع ( س − سَ ) ^[ ٢ ] ; ن ] ]'],
+[12,'النهاية','L[ س ← أ ] ق ( س ) = ل'],[12,'تعريف المشتقة','قَ ( س ) = L[ هـ ← ٠ ] F[ ق ( س + هـ ) − ق ( س ) ; هـ ]'],[12,'مشتقة القوة','F[ ء ; ء س ] ( س ^[ ن ] ) = ن س ^[ ن − ١ ]'],[12,'تكامل القوة','I[ ; ] س ^[ ن ] ء س = F[ س ^[ ن + ١ ] ; ن + ١ ] + ث'],[12,'التكامل المحدود','I[ أ ; ب ] ق ( س ) ء س = ك ( ب ) − ك ( أ )'],[12,'مقياس المتجه','| ع | = R[ س ^[ ٢ ] + ص ^[ ٢ ] ]'],[12,'محدد مصفوفة','| أ ب ; جـ د | = أ د − ب جـ']
+];
+var QUESTIONS=[
+['صح أو خطأ','ضع إشارة ( ✓ ) أو ( × ) : □'],
+['اختيار من متعدد','اختر الإجابة الصحيحة : □ أ ) □ ب ) □ جـ ) □ د ) □'],
+['أكمل الفراغ','أكمل الفراغ : □ = □'],
+['سؤال مقالي','جد قيمة □ مبينًا خطوات الحل :'],
+['ترويسة امتحان','وزارة التربية والتعليم — مديرية ضواحي القدس — امتحان الرياضيات — الصف : □ — الاسم : □ — العلامة : □']
+];
+var sec=document.createElement('section');sec.id='khattatLibrary';sec.className='no';
+sec.innerHTML='<h2>مكتبة خطّاط</h2><p>قوالب من المنهاج الفلسطيني، اضغط أي قالب لينزل على السبورة قابلًا للتعديل.</p>';
+var filters=document.createElement('div');filters.className='libFilters';
+var search=document.createElement('input');search.id='libSearch';search.placeholder='ابحث عن قانون أو قالب';search.setAttribute('aria-label','ابحث في المكتبة');
+var grid=document.createElement('div');grid.className='libGrid';
+sec.append(filters,search,grid);
+var mine=document.getElementById('mine');
+if(mine&&mine.parentNode)mine.parentNode.before(sec);else document.querySelector('main').append(sec);
+var grade=0;
+function insertFormula(f){put.apply(null,parse(f));var w=document.getElementById('work');if(w)w.scrollIntoView({behavior:'smooth',block:'end'})}
+function render(){
+ grid.replaceChildren();
+ var q=search.value.trim();
+ var h=document.createElement('h3');h.className='libHead';h.textContent='قوالب المعادلات والقوانين';grid.append(h);
+ DATA.filter(function(x){return(!grade||x[0]===grade)&&(!q||x[1].indexOf(q)>-1)}).forEach(function(x){
+  var b=document.createElement('button');b.type='button';b.className='libCard';
+  b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=x[1];
+  b.querySelector('small').textContent='الصف '+'٥٦٧٨٩'.charAt(x[0]-5)+(x[0]>=10?'١'+'٠١٢'.charAt(x[0]-10):'');
+  if(x[0]>=10)b.querySelector('small').textContent='الصف '+(x[0]===10?'١٠':x[0]===11?'١١':'١٢');
+  b.onclick=function(){insertFormula(x[2])};grid.append(b);
+ });
+ var h2=document.createElement('h3');h2.className='libHead';h2.textContent='قوالب الأسئلة والامتحان';grid.append(h2);
+ QUESTIONS.filter(function(x){return !q||x[0].indexOf(q)>-1}).forEach(function(x){
+  var b=document.createElement('button');b.type='button';b.className='libCard';
+  b.innerHTML='<b></b><small>ينزل على السبورة للتعديل</small>';b.querySelector('b').textContent=x[0];
+  b.onclick=function(){insertFormula(x[1])};grid.append(b);
+ });
+}
+[['الكل',0],['الصف ٥',5],['الصف ٦',6],['الصف ٧',7],['الصف ٨',8],['الصف ٩',9],['الصف ١٠',10],['الصف ١١',11],['الصف ١٢',12]].forEach(function(x,i){
+ var b=document.createElement('button');b.type='button';b.textContent=x[0];b.setAttribute('aria-pressed',i===0?'true':'false');
+ b.onclick=function(){grade=x[1];filters.querySelectorAll('button').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});render()};
+ filters.append(b);
+});
+search.oninput=render;render();
+window.khattatLibraryCounts=DATA.reduce(function(a,x){a[x[0]]=(a[x[0]]||0)+1;return a},{});
+})();
+</script>
 <script src="en.js"></script>
 <script src="pro.js"></script>
 <script>
