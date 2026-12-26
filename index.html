@@ -694,7 +694,7 @@ function latex(a){return a.map(n=>{const s=(n.s||[]).map(latex);if(n.t==='x'){co
 const ARABIC=/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 const MIRROR={};['()','[]','{}','<>','≤≥','⟨⟩','⌊⌋','⌈⌉','∈∋','∉∌','⊂⊃','⊆⊇'].forEach(([x,y])=>{MIRROR[x]=y;MIRROR[y]=x});
 const mirror=v=>ltr||ARABIC.test(v)?v:[...v].map(c=>MIRROR[c]||c).join('');
-const run=v=>{const ar=ARABIC.test(v),sz=2*$('wsize').value;return'<m:r><m:rPr>'+(ar?'<m:nor/>':'<m:sty m:val="p"/>')+'</m:rPr><w:rPr><w:rFonts w:ascii="'+(ar?'Arial':'Cambria Math')+'" w:hAnsi="'+(ar?'Arial':'Cambria Math')+'" w:cs="Arial"/><w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/></w:rPr><m:t xml:space="preserve">'+esc(ar&&!ltr?'\u200e'+v+'\u200e':v)+'</m:t></m:r>'};
+const run=v=>{const ar=ARABIC.test(v),sz=2*$('wsize').value,st=window.kmStyle==='700'?'<w:b/><w:bCs/>':window.kmStyle==='italic'?'<w:i/><w:iCs/>':'';return'<m:r><m:rPr>'+(ar?'<m:nor/>':'<m:sty m:val="p"/>')+'</m:rPr><w:rPr><w:rFonts w:ascii="'+(ar?'Arial':'Cambria Math')+'" w:hAnsi="'+(ar?'Arial':'Cambria Math')+'" w:cs="Arial"/><w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>'+st+'</w:rPr><m:t xml:space="preserve">'+esc(ar&&!ltr?'\u200e'+v+'\u200e':v)+'</m:t></m:r>'};
 const el=(n,x)=>'<m:'+n+'>'+x+'</m:'+n+'>',val=(n,v)=>'<m:'+n+' m:val="'+esc(v)+'"/>';
 const BLANK=()=>run('\u200b');
 /* قوسا الفترات في الاتجاه العربي كما يرسمهما المحرّر: o[0] على اليمين وo[1] على اليسار */
