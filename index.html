@@ -132,7 +132,7 @@ const go=r=>{path=r;pos=r.length;draw()};
 const snap=()=>{undo.push(JSON.stringify(root));redo=[]};
 function swap(a,b){if(!a.length)return;b.push(JSON.stringify(root));root=JSON.parse(a.pop());go(root)}
 var font='Amiri',digits,ltr;
-const F=s=>s+'px "'+font+'", serif';
+const F=s=>(window.kmStyle||'')+' '+s+'px "'+font+'", serif';
 function conv(v){return digits?v.replace(/[٠-٩]/g,d=>digits[d.charCodeAt(0)-1632]):v}
 const T=v=>({t:'x',v}),N=(t,...s)=>({t,s});
 const isNum=v=>/^[٠-٩٫]+$/.test(v);
@@ -596,7 +596,7 @@ const P=[
 ['متفرقات','∞',S('∞ ∂ ∇ ° ′ ″ … ⋯ ⋮ ℓ Δ ، ؛ %')],
 ['يوناني صغير','π',S('α β γ δ ε ζ η θ ι κ λ μ ν ξ π ρ σ τ υ φ χ ψ ω')],
 ['يوناني كبير','Σ',S('Γ Δ Θ Λ Ξ Π Σ Υ Φ Ψ Ω')],
-['حروف','س',S('أ ب جـ د هـ و ز ح ط ك ل م ن س ص ع ف ق ر ش ت ث خ ذ ض ظ غ نق')],
+['حروف','س',S('ا أ إ آ ب ت ث جـ ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن هـ و ي ى ة ؤ ئ ء نق')],['حروف مزخرفة','ﺱ',S('ﺍ ﺏ ﺕ ﺙ ﺝ ﺡ ﺥ ﺩ ﺫ ﺭ ﺯ ﺱ ﺵ ﺹ ﺽ ﻁ ﻅ ﻉ ﻍ ﻑ ﻕ ﻙ ﻝ ﻡ ﻥ ﻩ ﻭ ﻱ')],
 ['كسور وجذور','½',[Nn('frac',2,'كسر'),Nn('sqrt',1,'جذر تربيعي'),Nn('sqrt',2,'جذر نوني'),Q([{t:'x',v:''},{t:'frac',s:slot(2)}],'عدد كسري'),Q([{t:'frac',s:[[{t:'frac',s:slot(2)}],[]]}],'كسر مركب')]],
 ['أسس وأدلة','س²',[Nn('sup',1,'أس'),Nn('sub',1,'دليل'),Q([{t:'sub',s:slot(1)},{t:'sup',s:slot(1)}],'أس ودليل')]],
 ['أقواس','( )',[G('()',1,1,'قوسان'),G('[]',1,1,'معقوفان'),G('{}',1,1,'حاصرتان'),G('||',1,1,'القيمة المطلقة'),G('‖',1,1,'المعيار'),G('⟨',1,1,'زاويتان'),G('⌊',1,1,'أكبر صحيح'),G('⌈',1,1,'سقف'),G('{',1,2,'نظام من سطرين'),G('{',1,3,'نظام من ٣ أسطر'),G('{',2,4,'اقتران متشعب')]],
@@ -609,7 +609,7 @@ const P=[
 ['هندسة','△',S('∠ ∡ ⊾ △ □ ▭ ▱ ○ ⊙ ∥ ∦ ⊥ ≅ ∼ ° π // ///')]];
 /* لوحة المتجهات وحجم المعادلة في Word */
 const V=v=>({t:'x',v}),over=(o,row)=>({t:'over',o,s:[row]}),vec=v=>over(1,v?[V(v)]:[]),sub=v=>({t:'sub',s:[[V(v)]]}),sup=v=>({t:'sup',s:[[V(v)]]}),norm=row=>({t:'grid',o:'‖',c:1,s:[row]}),fr=(a,b)=>({t:'frac',s:[a,b]});
-P.splice(18,0,['المتجهات','أ⃗',[Q([vec('')],'متجه'),Q([vec('أ')],'المتجه أ'),Q([vec('ب')],'المتجه ب'),Q([vec('أب')],'المتجه أ ب'),Q([norm([])],'معيار'),Q([norm([vec('أ')])],'معيار المتجه أ'),
+P.splice(19,0,['المتجهات','أ⃗',[Q([vec('')],'متجه'),Q([vec('أ')],'المتجه أ'),Q([vec('ب')],'المتجه ب'),Q([vec('أب')],'المتجه أ ب'),Q([norm([])],'معيار'),Q([norm([vec('أ')])],'معيار المتجه أ'),
  Q([vec('و'),sub('س')],'متجه الوحدة السيني'),Q([vec('و'),sub('ص')],'متجه الوحدة الصادي'),Q([vec('و'),sub('ع')],'متجه الوحدة العيني'),Q([{t:'grid',o:'()',c:2,s:[[],[]]}],'المركبتان'),Q([{t:'grid',o:'⟨',c:3,s:[[],[],[]]}],'ثلاث مركبات'),Q([{t:'grid',o:'[]',c:1,s:[[],[]]}],'متجه عمودي'),
  Q([vec('أ'),V('·'),vec('ب')],'الضرب القياسي'),Q([vec('أ'),V('×'),vec('ب')],'الضرب المتجهي'),Q([vec('أ'),V('∥'),vec('ب')],'توازي'),Q([vec('أ'),V('⊥'),vec('ب')],'تعامد'),
  Q([norm([vec('أ')]),V('='),{t:'sqrt',s:[[V('س'),sup('٢'),V('+'),V('ص'),sup('٢')]]}],'قانون المعيار'),
@@ -653,7 +653,7 @@ P.forEach(([name,sym,items])=>{const b=E('button','cat');b.type='button';b.appen
 pop.onclick=e=>e.stopPropagation();addEventListener('click',close);addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 /* الأكثر استخدامًا والمفضلة */
 const quick=E('div','prow quick');pro.append(quick);quick.append(E('span','tag','★ الأكثر استخدامًا'));
-[P[10][2][0],P[10][2][1],P[11][2][0],P[11][2][1],P[12][2][0],...S('× ÷ ± = ≠ ≥ ≤ π')].forEach(it=>quick.append(key(it)));
+[P[11][2][0],P[11][2][1],P[12][2][0],P[12][2][1],P[13][2][0],...S('× ÷ ± = ≠ ≥ ≤ π')].forEach(it=>quick.append(key(it)));
 const favs=E('div','prow quick');pro.append(favs);
 function drawFav(){favs.replaceChildren(E('span','tag','♥ رموزي المفضلة'));fav.forEach((it,i)=>{const b=key(it);b.oncontextmenu=e=>{e.preventDefault();fav.splice(i,1);keep();drawFav()};favs.append(b)});
  const add=E('button','pk','+');add.type='button';add.title='اضغط ثم اختر رمزًا من أي لوحة. للحذف: زر الفأرة الأيمن على الرمز.';add.setAttribute('aria-label','إضافة إلى المفضلة');add.onclick=e=>{e.stopPropagation();adding=!adding;add.classList.toggle('on',adding);say(adding?'اختر الآن رمزًا من إحدى اللوحات لإضافته.':'')};favs.append(add)}
@@ -1028,6 +1028,32 @@ html:has(dialog[open]){overflow:hidden}
 #rt{padding-bottom:12px!important}#rp{gap:10px!important;padding-bottom:14px!important}
 </style>
 
+<style>
+#work{position:sticky;top:6px;z-index:35}
+#work #board{min-height:190px!important;max-height:36vh!important}
+#work.big #board{min-height:65vh!important;max-height:75vh!important}
+#rib{margin-top:10px}
+#letterStyles{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid #c5d2e3;border-radius:14px;padding:8px;margin-top:10px;font-family:Tajawal,sans-serif}
+#letterStyles b{color:#0d3b66}
+#letterStyles button{min-height:42px;padding:2px 14px;border-radius:10px}
+#letterStyles button[aria-pressed=true]{background:#0d3b66;color:#fff}
+@media(max-width:600px){#work #board{min-height:165px!important;max-height:32vh!important}#whead,#wfoot{padding:6px;gap:6px}#work button{min-height:38px;padding:2px 10px}}
+</style>
+<script>
+(function(){
+var work=document.getElementById('work'),rib=document.getElementById('rib'),pro=document.getElementById('pro');
+if(work&&pro)pro.before(work);
+if(work&&rib)work.after(rib);
+var bar=document.createElement('div');bar.id='letterStyles';bar.className='no';
+bar.innerHTML='<b>شكل الكتابة:</b>';
+[['نسخ','Amiri',''],['رقعة','Aref Ruqaa',''],['شهرزاد','Scheherazade New',''],['حديث','Cairo',''],['عريض','Amiri','700'],['مائل','Amiri','italic']].forEach(function(x,i){
+ var b=document.createElement('button');b.type='button';b.textContent=x[0];b.setAttribute('aria-pressed',i===0?'true':'false');
+ b.onclick=function(){font=x[1];window.kmStyle=x[2];bar.querySelectorAll('button').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});document.fonts.load(F(30),'س').then(draw,draw);b.blur()};
+ bar.appendChild(b);
+});
+if(work)work.after(bar);
+})();
+</script>
 <script src="en.js"></script>
 <script src="pro.js"></script>
 <script>
