@@ -9,15 +9,13 @@
   xsi:type="TaskPaneApp">
 
   <Id>41fc28aa-5858-4f2b-a974-eac695628e5d</Id>
-  <Version>1.0.0.5</Version>
+  <Version>1.0.0.6</Version>
   <ProviderName>أ. عبد عمار</ProviderName>
   <DefaultLocale>ar-SA</DefaultLocale>
 
   <DisplayName DefaultValue="خطّاط الرياضيات — أ. عبد عمار">
-    <Override Locale="en-US" Value="Math Writer"/>
   </DisplayName>
   <Description DefaultValue="محرّر معادلات رياضية عربي من اليمين لليسار: كسور وجذور وأسس ومصفوفات وتكاملات وقوانين جاهزة، مع إدراج المعادلة صورةً في مستند Word مكان المؤشر.">
-    <Override Locale="en-US" Value="An Arabic right-to-left equation editor for Word: fractions, roots, powers, matrices, integrals and ready formulas, inserted into the document at the cursor."/>
   </Description>
 
   <IconUrl DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-32.png"/>
@@ -86,18 +84,14 @@
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="Tab.Label" DefaultValue="خطّاط الرياضيات">
-          <bt:Override Locale="en-US" Value="Math Writer"/>
         </bt:String>
         <bt:String id="Group.Label" DefaultValue="الرياضيات">
-          <bt:Override Locale="en-US" Value="Mathematics"/>
         </bt:String>
         <bt:String id="Button.Label" DefaultValue="خطّاط الرياضيات">
-          <bt:Override Locale="en-US" Value="Math Writer"/>
         </bt:String>
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="Button.Tooltip" DefaultValue="افتح خطّاط الرياضيات العربي في نافذة مستقلة وأدرج المعادلة في المستند مكان المؤشر">
-          <bt:Override Locale="en-US" Value="Open the Arabic Math Writer editor in a separate window and insert the equation into the document at the cursor"/>
         </bt:String>
       </bt:LongStrings>
     </Resources>
