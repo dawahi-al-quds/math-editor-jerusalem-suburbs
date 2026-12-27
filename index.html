@@ -140,7 +140,14 @@ const isNum=v=>/^[٠-٩٫]+$/.test(v);
    على يساره في الاتجاه العربي: ق ثم ′ ثم (أ)، وص ثم ⁺ — لا ملتصقة بالحرف
    داخل رمز واحد فتظهر بمستواه على السبورة وتنقلب يمينه في Word */
 const primeSup=v=>({t:'sup',s:[[T(v==='″'?'′′':v)]]});
-const SETSIGN=/^([طصنحك])([+\u2212\-*])$/;
+const SETSIGN=/^([طصنحك\u{1EE4E}\u{1EE51}\u{1EE54}])([+\u2212\-*])$/u;
+/* حروف المجموعات المذيّلة (رموز يونيكود الرياضية): تُرسم هنا، وتُصدَّر إلى Word حرفًا عاديًا */
+const TAILED={'\u{1EE4E}':['\uFEB3','س'],'\u{1EE51}':['\uFEBB','ص'],'\u{1EE54}':['\uFEB7','ش']};
+const plainSet=v=>TAILED[v]?TAILED[v][1]:v;
+function tailedText(v,z){const ch=TAILED[v][0],f='700 '+z+'px "Amiri", serif',k=z/110,TL=1/* طول ذيل حروف المجموعات */,tail=82*TL*k;g.font=f;const gw=g.measureText(ch).width;
+ return{w:gw+tail,a:z*.8,d:z*.3,draw(c,x,y){const j=x+tail,P=(u,v)=>[j+(u<0?u*TL:u)*k,y+v*k];c.save();c.font=f;c.textAlign='left';c.direction='rtl';c.fillText(ch,j,y);
+  c.beginPath();c.moveTo(...P(4,-9));c.bezierCurveTo(...P(-14,8),...P(-24,14),...P(-38,8));c.bezierCurveTo(...P(-52,1),...P(-62,-4),...P(-82,12));
+  c.bezierCurveTo(...P(-66,9),...P(-54,13),...P(-40,19));c.bezierCurveTo(...P(-20,27),...P(-4,16),...P(5,1));c.closePath();c.fill();c.restore()}}}
 const setLabel=v=>{if(v==='أ\u20d7')return'<span style="display:inline-block;line-height:.7"><span style="display:block;font-size:.6em">←</span>أ</span>';
  const u=typeof v==='string'&&v.match(/^([\u0621-\u064a]+)\^([٠-٩])$/);if(u)return u[1]+'<sup>'+u[2]+'</sup>';
  const m=typeof v==='string'&&v.match(SETSIGN);return m?m[1]+'<sup>'+(m[2]==='-'?'\u2212':m[2])+'</sup>':null};
@@ -214,7 +221,7 @@ function measure(row,z){
    المتصفح مرة ثانية بحسب الخط البديل؛ والمجموع والتكامل والجذر تُقلب يدويًا */
 const SWAP={'<':'>','>':'<','≤':'≥','≥':'≤','≪':'≫','≫':'≪','⊂':'⊃','⊃':'⊂','⊆':'⊇','⊇':'⊆','⊄':'⊅','⊅':'⊄','∈':'∋','∋':'∈','∉':'∌','∌':'∉','(' :')',')':'(','[':']',']':'[','{':'}','}':'{','⟨':'⟩','⟩':'⟨','⌊':'⌋','⌋':'⌊','⌈':'⌉','⌉':'⌈'};
 const FLIP=new Set(['∑','∫','∮','∬','√']);
-function text(v,z){v=conv(v);const flip=!ltr&&FLIP.has(v);if(!ltr)v=SWAP[v]||v;g.font=F(z);const sym=!/[\u0600-\u06FF]/.test(v);return{w:g.measureText(v).width+(/^(جا|جتا|ظا|قا|قتا|ظتا|لو)$/.test(v)?z*.25:0),a:z*.8,d:z*.3,draw(c,x,y){c.font=F(z);c.direction=ltr||sym?'ltr':'rtl';c.textAlign='right';if(flip){c.save();c.translate(x+this.w/2,y);c.scale(-1,1);c.fillText(v,this.w/2,0);c.restore()}else c.fillText(v,x+this.w,y)}}}
+function text(v,z){if(TAILED[v])return tailedText(v,z);v=conv(v);const flip=!ltr&&FLIP.has(v);if(!ltr)v=SWAP[v]||v;g.font=F(z);const sym=!/[\u0600-\u06FF]/.test(v);return{w:g.measureText(v).width+(/^(جا|جتا|ظا|قا|قتا|ظتا|لو)$/.test(v)?z*.25:0),a:z*.8,d:z*.3,draw(c,x,y){c.font=F(z);c.direction=ltr||sym?'ltr':'rtl';c.textAlign='right';if(flip){c.save();c.translate(x+this.w/2,y);c.scale(-1,1);c.fillText(v,this.w/2,0);c.restore()}else c.fillText(v,x+this.w,y)}}}
 function line(c,p){c.beginPath();p.forEach((q,i)=>c[i?'lineTo':'moveTo'](...q));c.stroke()}
 function node(n,z){
  if(n.t==='fig')return figure(n);
@@ -654,7 +661,7 @@ const P=[
 ['أسهم','←',S('← → ↔ ⇐ ⇒ ⇔ ↑ ↓ ↕ ↖ ↗ ↘ ↙ ⇄ ⇌ ↤')],
 ['منطق','∴',S('∴ ∵ ∀ ∃ ∄ ¬ ∧ ∨ ⊢ ⊨')],
 ['مجموعات','⊆',S('∈ ∉ ∋ ⊂ ⊃ ⊆ ⊇ ⊄ ∪ ∩ ∅ { } − ′')],
-['الأعداد','ص+',S('ط ط+ ص ص+ ص− ص* ن ن+ ن− ح ح+ ح− ك ∞')],
+['الأعداد','ص+',S('ط ط+ 𞹑 𞹑+ 𞹑− 𞹑* 𞹎 𞹔 ن ن+ ن− ح ح+ ح− ك ∞')],
 ['متفرقات','∞',S('∞ ∂ ∇ ° ′ ″ … ⋯ ⋮ ℓ Δ ، ؛ %')],
 ['يوناني صغير','π',S('α β γ δ ε ζ η θ ι κ λ μ ν ξ π ρ σ τ υ φ χ ψ ω')],
 ['يوناني كبير','Σ',S('Γ Δ Θ Λ Ξ Π Σ Υ Φ Ψ Ω')],
@@ -685,7 +692,7 @@ let fav=[],adding=false;try{fav=JSON.parse(localStorage.getItem('fav'));if(!Arra
 const keep=()=>{try{localStorage.setItem('fav',JSON.stringify(fav))}catch(e){}};
 function use(it){if(adding){fav.push(it);keep();adding=false;drawFav();return say('أُضيف إلى رموزي المفضلة.')}
  if(it.s!==undefined)ins(T(it.s));else if(it.n)ins(clone(it.n));else put(...clone(it.q).filter(n=>n.v!==''));}
-function key(it){const b=E('button','pk');b.type='button';if(it.s!==undefined){const h=setLabel(it.s);if(h)b.innerHTML=h;else b.textContent=it.s}else{b.append(icon(it));b.title=it.title;b.setAttribute('aria-label',it.title)}b.onclick=e=>{e.stopPropagation();b.blur();use(it);close()};return b}
+function key(it){const b=E('button','pk');b.type='button';if(it.s!==undefined&&/[\u{1EE4E}\u{1EE51}\u{1EE54}]/u.test(it.s)){b.append(icon({q:normalizePrimes([T(it.s)])}));b.title='مجموعة '+[...it.s].map(plainSet).join('');b.setAttribute('aria-label',b.title)}else if(it.s!==undefined){const h=setLabel(it.s);if(h)b.innerHTML=h;else b.textContent=it.s}else{b.append(icon(it));b.title=it.title;b.setAttribute('aria-label',it.title)}b.onclick=e=>{e.stopPropagation();b.blur();use(it);close()};return b}
 const pro=E('div','no');pro.id='pro';$('icons').before(pro);
 /* شريط التنسيق */
 const fmt=E('div','prow');pro.append(fmt);
@@ -741,7 +748,7 @@ function mnode(n){const s=n.s;
  return''}
 const hasFig=a=>a.some(n=>n.t==='fig'||(n.s||[]).some(hasFig));
 function mathml(){if(!root.length)return'';if(hasFig(root)){say('الرسوم تُنسخ صورةً لا معادلةً.');return''}return'<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"'+(ltr?'':' dir="rtl"')+'>'+mrow(root)+'</math>'}
-function latex(a){a=normalizePrimes(JSON.parse(JSON.stringify(a)));return a.map(n=>{const s=(n.s||[]).map(latex);if(n.t==='x'){const v=conv(n.v);return/[\u0600-\u06FF]/.test(v)&&!/^[٠-٩۰-۹٫]+$/.test(v)?'\\text{'+v+'}':v.replace(/[%{}#&_]/g,'\\$&')}
+function latex(a){a=normalizePrimes(JSON.parse(JSON.stringify(a)));return a.map(n=>{const s=(n.s||[]).map(latex);if(n.t==='x'){const v=conv(plainSet(n.v));return/[\u0600-\u06FF]/.test(v)&&!/^[٠-٩۰-۹٫]+$/.test(v)?'\\text{'+v+'}':v.replace(/[%{}#&_]/g,'\\$&')}
   if(n.t==='frac')return'\\frac{'+s[0]+'}{'+s[1]+'}';if(n.t==='sqrt')return'\\sqrt'+(s[1]?'['+s[1]+']':'')+'{'+s[0]+'}';if(n.t==='sup')return'^{'+s[0]+'}';if(n.t==='sub')return'_{'+s[0]+'}';
   if(n.t==='big')return({'∑':'\\sum','∏':'\\prod','∫':'\\int','∮':'\\oint','∬':'\\iint','⋃':'\\bigcup','⋂':'\\bigcap'}[n.o]||'\\lim')+'_{'+s[0]+'}'+(s[1]!==undefined?'^{'+s[1]+'}':'')+' ';
   if(n.t==='over')return'\\'+({0:'overline',1:'overrightarrow',2:'overline',3:'overleftrightarrow',a:'overparen','^':'widehat','~':'widetilde','.':'dot','..':'ddot',u:'underline',box:'boxed','/':'cancel',x:'xcancel','-':'sout'}[n.o])+'{'+s[0]+'}';
@@ -784,7 +791,7 @@ const BLANK=()=>run('\u200b');
 const rtlEnds=o=>Array.isArray(o)?[{r:'(',i:']',s:'['}[o[1]],{r:')',i:'[',s:']'}[o[0]]]:o==='{'?['','}']:ends(o);
 const delim=(l,r,body)=>el('d',el('dPr',val('begChr',l)+val('endChr',r))+el('e',body));
 function ommlNode(n){const s=n.s;
-  if(n.t==='x'){const v=mirror(conv(n.v));if(!ltr&&FLIP.has(v))return glyphRun(v);return run('∧∨'.includes(v)?' '+v+' ':v)}
+  if(n.t==='x'){const v=mirror(conv(plainSet(n.v)));if(!ltr&&FLIP.has(v))return glyphRun(v);return run('∧∨'.includes(v)?' '+v+' ':v)}
   if(n.t==='frac')return el('f',el('num',ommlA(s[0]))+el('den',ommlA(s[1])));
   if(n.t==='sqrt'){if(ltr)return el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0])));
    const body=el('bar',el('barPr',val('pos','top'))+el('e',ommlA(s[0])));
@@ -829,7 +836,7 @@ const ommlA=a=>{const b=normalizePrimes(JSON.parse(JSON.stringify(a)));return lt
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',M='http://schemas.openxmlformats.org/officeDocument/2006/math';
 const wordRun=(v,sz=28,bold=false)=>'<w:r><w:rPr><w:rFonts w:cs="Arial"/><w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>'+(bold?'<w:b/><w:bCs/>':'')+'<w:rtl/><w:noProof/></w:rPr><w:t xml:space="preserve">'+esc(v)+'</w:t></w:r>';
 const splitLines=a=>{const lines=[[]];a.forEach(n=>{if(n.t==='x'&&n.v.includes('\n')){n.v.split('\n').forEach((part,i)=>{if(i)lines.push([]);if(part)lines[lines.length-1].push({t:'x',v:part})})}else lines[lines.length-1].push(n)});return lines};
-const lineText=nodes=>nodes.map(n=>n.v||'').join(' ').replace(/\s+/g,' ').trim();
+const lineText=nodes=>nodes.map(n=>plainSet(n.v||'')).join(' ').replace(/\s+/g,' ').trim();
 function mixedRuns(nodes){
  let out='',text=[];
  const flush=()=>{if(text.length){out+=wordRun(text.join(' ')+' ');text=[]}};
@@ -842,7 +849,7 @@ function mixedRuns(nodes){
    flush();group.push(n);
    while(i+1<nodes.length&&(nodes[i+1].s||mathToken(nodes[i+1])))group.push(nodes[++i]);
    out+='<m:oMath>'+ommlA(group)+'</m:oMath>'+wordRun(' ');
-  }else text.push(n.v);
+  }else text.push(plainSet(n.v));
  }
  flush();return out;
 }
