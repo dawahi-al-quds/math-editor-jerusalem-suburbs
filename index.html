@@ -141,7 +141,9 @@ const isNum=v=>/^[٠-٩٫]+$/.test(v);
    داخل رمز واحد فتظهر بمستواه على السبورة وتنقلب يمينه في Word */
 const primeSup=v=>({t:'sup',s:[[T(v==='″'?'′′':v)]]});
 const SETSIGN=/^([طصنحك])([+\u2212\-*])$/;
-const setLabel=v=>{const m=typeof v==='string'&&v.match(SETSIGN);return m?m[1]+'<sup>'+(m[2]==='-'?'\u2212':m[2])+'</sup>':null};
+const setLabel=v=>{if(v==='أ\u20d7')return'<span style="display:inline-block;line-height:.7"><span style="display:block;font-size:.6em">←</span>أ</span>';
+ const u=typeof v==='string'&&v.match(/^([\u0621-\u064a]+)\^([٠-٩])$/);if(u)return u[1]+'<sup>'+u[2]+'</sup>';
+ const m=typeof v==='string'&&v.match(SETSIGN);return m?m[1]+'<sup>'+(m[2]==='-'?'\u2212':m[2])+'</sup>':null};
 function normalizePrimes(row){for(let i=0;i<row.length;i++){const n=row[i];
   if(n.s)n.s.forEach(normalizePrimes);
   if(n.t!=='x')continue;
@@ -936,7 +938,7 @@ add(foot,'الخانة السابقة',()=>step(-1));add(foot,'الخانة ال
 const zoom=el('label','wzoom','الحجم');const r=el('input');r.type='range';r.min=20;r.max=64;zoom.append(r);foot.append(zoom);
 $('size').max=64;$('size').value=38;$('size').parentNode.hidden=true;
 r.value=38;r.oninput=()=>{$('size').value=r.value;draw()};r.onchange=()=>r.blur();
-const plain=draw;draw=function(){plain();hint.hidden=root.length>0;r.value=$('size').value};
+const plain=draw;draw=function(){plain();hint.hidden=root.length>0;cv.style.opacity=root.length?1:0;r.value=$('size').value};
 /* بعد الضغط على أي زر تبقى لوحة المفاتيح تكتب في اللوح */
 addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.closest('dialog,#bar'))b.blur()});
 board.addEventListener('pointerdown',()=>{if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()});
