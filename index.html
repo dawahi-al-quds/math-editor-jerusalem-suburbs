@@ -201,12 +201,12 @@ function measure(row,z){
   const n=row[k],m=row[k+1];
   if((n.t==='sub'&&m&&m.t==='sup')||(n.t==='sup'&&m&&m.t==='sub')){
    const A=node(n,z),B=node(m,z),w=Math.max(A.w,B.w);
-   it.push({w,a:Math.max(A.a,B.a),d:Math.max(A.d,B.d),idx:k,span:2,gap:-z*.14,
+   it.push({w,a:Math.max(A.a,B.a),d:Math.max(A.d,B.d),idx:k,span:2,gap:-z*.3,
     draw(c,x,y,e){A.draw(c,x+w-A.w,y,e);B.draw(c,x+w-B.w,y,e)}});
    k++;continue}
   const i=node(n,z);i.idx=k;i.span=1;
   /* المرفقات (أسّ/دليل/شرطة مشتقة) تلتصق بأساسها: فجوة سالبة بدل العادية */
-  i.gap=isPrimeSup(n)?-z*.24:(n.t==='sup'||n.t==='sub')?-z*.14:z*.1;
+  i.gap=isPrimeSup(n)?-z*.4:(n.t==='sup'||n.t==='sub')?-z*.3:z*.1;
   it.push(i)}
  if(!it.length)it.push({w:z*.7,a:z*.6,d:z*.2,empty:1,idx:0,span:0,gap:z*.1,draw(){}});
  const w=it.reduce((s,i)=>s+i.w+i.gap,0),a=Math.max(...it.map(i=>i.a)),d=Math.max(...it.map(i=>i.d));
@@ -244,7 +244,7 @@ function node(n,z){
  const prime=isPrimeSup(n),s=prime?Math.max(z*.6,13):Math.max(z*.72,15),k=n.s.map((r,i)=>measure(r,n.t==='frac'||n.t==='sqrt'&&!i?z*.9:s));
  const [p,q]=k;
  if(n.t==='frac'){const w=Math.max(p.w,q.w)+10,m=z*.3;return{w,a:m+p.a+p.d+4,d:q.a+q.d+4-m,draw(c,x,y,e){line(c,[[x,y-m],[x+w,y-m]]);p.draw(c,x+(w-p.w)/2,y-m-p.d-4,e);q.draw(c,x+(w-q.w)/2,y-m+q.a+4,e)}}}
- if(n.t==='sup'||n.t==='sub'){const u=n.t==='sup'?(prime?-z*.5:-z*.45):z*.3;return{w:p.w,a:Math.max(0,p.a-u),d:Math.max(0,p.d+u),draw(c,x,y,e){p.draw(c,x,y+u,e)}}}
+ if(n.t==='sup'||n.t==='sub'){const u=n.t==='sup'?(prime?-z*.38:-z*.3):z*.18;return{w:p.w,a:Math.max(0,p.a-u),d:Math.max(0,p.d+u),draw(c,x,y,e){p.draw(c,x,y+u,e)}}}
  if(n.t==='sqrt'){const h=z*.55,a=p.a+6,d=p.d;return{w:p.w+h+4,a,d,draw(c,x,y,e){const r=x+p.w+4,W=p.w+h+4,M=v=>ltr?2*x+W-v:v;line(c,[[x,y-a+2],[r,y-a+2],[r+h*.45,y+d],[r+h*.75,y-z*.2],[r+h,y-z*.25]].map(([u,v])=>[M(u),v]));p.draw(c,ltr?x+h+2:x+2,y,e);if(q)q.draw(c,ltr?x:x+p.w+4+h*.5,y-z*.45-q.d,e)}}}
  /* big operators: ∑ ∫ mirrored, نها */
  const o=n.o,lim=o==='نها'||o==='lim';g.font=F(lim?z:z*1.5);const ow=g.measureText(o).width,w=Math.max(ow,p.w,q?q.w:0)+4;
@@ -763,9 +763,14 @@ function latex(a){a=normalizePrimes(JSON.parse(JSON.stringify(a)));return a.map(
 const ARABIC=/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 const MIRROR={};['()','[]','{}','<>','≤≥','≪≫','⟨⟩','⌊⌋','⌈⌉','∈∋','∉∌','⊂⊃','⊆⊇','⊄⊅'].forEach(([x,y])=>{MIRROR[x]=y;MIRROR[y]=x});
 const mirror=v=>ltr||ARABIC.test(v)?v:[...v].map(c=>MIRROR[c]||c).join('');
-let scriptTight=0;
-const tight=x=>{const keep=scriptTight;scriptTight=-Math.round($('wsize').value*1.6);try{return x()}finally{scriptTight=keep}};
-const run=(v,scale=1,mirrorGlyph=false,spacing=null)=>{if(spacing===null)spacing=scriptTight;const ar=ARABIC.test(v),sz=Math.round(2*$('wsize').value*scale),st=window.kmStyle==='700'?'<w:b/><w:bCs/>':window.kmStyle==='italic'?'<w:i/><w:iCs/>':'';return'<m:r><m:rPr>'+(ar||mirrorGlyph?'<m:nor/>':'<m:sty m:val="p"/>')+'</m:rPr><w:rPr>'+(mirrorGlyph?'<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/>':ar?'<w:rFonts w:cs="Arial"/>':'')+st+(spacing?'<w:spacing w:val="'+spacing+'"/>':'')+'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>'+(mirrorGlyph?'<w:rtl/><w:cs/><w:lang w:bidi="ar-SA"/>':'')+'</w:rPr><m:t xml:space="preserve">'+esc(mirrorGlyph?'\u200f'+v+'\u200f':ar&&!ltr?'\u200e'+v+'\u200e':v)+'</m:t></m:r>'};
+let scriptTight=0,scriptPos=0;
+/* تقريب قوي: w:spacing بوحدة ١/٢٠ نقطة وw:position بنصف نقطة؛
+   القيم القديمة (−٢٦) كانت ١٫٣ نقطة فقط فبقي الأسّ بعيدًا وعاليًا في Word.
+   spacing سالب يضيّق عمود الأسّ فيقرّب الأساس منه، وposition سالب ينزّل الأسّ */
+const tight=(x,kind='sup')=>{const k1=scriptTight,k2=scriptPos,w=+$('wsize').value;
+ scriptTight=-Math.round(w*6);scriptPos=kind==='sub'?Math.round(w*.35):-Math.round(w*.6);
+ try{return x()}finally{scriptTight=k1;scriptPos=k2}};
+const run=(v,scale=1,mirrorGlyph=false,spacing=null,pos=null)=>{if(spacing===null)spacing=Math.round(scriptTight/Math.max(1,[...v].length));if(pos===null)pos=scriptPos;const ar=ARABIC.test(v),sz=Math.round(2*$('wsize').value*scale),st=window.kmStyle==='700'?'<w:b/><w:bCs/>':window.kmStyle==='italic'?'<w:i/><w:iCs/>':'';return'<m:r><m:rPr>'+(ar||mirrorGlyph?'<m:nor/>':'<m:sty m:val="p"/>')+'</m:rPr><w:rPr>'+(mirrorGlyph?'<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/>':ar?'<w:rFonts w:cs="Arial"/>':'')+st+(spacing?'<w:spacing w:val="'+spacing+'"/>':'')+(pos?'<w:position w:val="'+pos+'"/>':'')+'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>'+(mirrorGlyph?'<w:rtl/><w:cs/><w:lang w:bidi="ar-SA"/>':'')+'</w:rPr><m:t xml:space="preserve">'+esc(mirrorGlyph?'\u200f'+v+'\u200f':ar&&!ltr?'\u200e'+v+'\u200e':v)+'</m:t></m:r>'};
 /* ∑ ∫ √ في Word: نص عادي بخط Cambria Math واتجاه عربي ولغة عربية وعلامتا RLM،
    حتى يفعّل Word خاصية rtlm فيرسم الرمز معكوسًا كما على السبورة */
 const mirroredRun=v=>run(v,1.35,true);
@@ -817,16 +822,16 @@ const nary=(n,body)=>{
 };
 /* الاتجاه اللاتيني */
 function omml(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i];
-  if(n.t==='sup'||n.t==='sub'){const base=out.pop()||BLANK(),m=a[i+1];if(n.t==='sub'&&m&&m.t==='sup'){out.push(el('sSubSup',el('e',base)+el('sub',tight(()=>ommlA(n.s[0])))+el('sup',tight(()=>ommlA(m.s[0])))));i++}else out.push(el(n.t==='sup'?'sSup':'sSub',el('e',base)+el(n.t,tight(()=>ommlA(n.s[0])))))}
+  if(n.t==='sup'||n.t==='sub'){const base=out.pop()||BLANK(),m=a[i+1];if(n.t==='sub'&&m&&m.t==='sup'){out.push(el('sSubSup',el('e',base)+el('sub',tight(()=>ommlA(n.s[0]),n.t))+el('sup',tight(()=>ommlA(m.s[0]),m.t))));i++}else out.push(el(n.t==='sup'?'sSup':'sSub',el('e',base)+el(n.t,tight(()=>ommlA(n.s[0]),n.t))))}
   else if(n.t==='big'){if(isLim(n.o))out.push(limit(n));else{out.push(nary(n,ommlA(a.slice(i+1))));break}}
   else out.push(ommlNode(n))}
  return out.join('')}
 /* شرطة المشتقة في Word: تباعد سالب يقرّبها من الحرف وهي فوقه بينه وبين القوس */
-const primeOmml=n=>run(n.s[0][0].v,1,false,-Math.round($('wsize').value*3.5));
+const primeOmml=n=>run(n.s[0][0].v,1,false,-Math.round($('wsize').value*8/Math.max(1,[...n.s[0][0].v].length)),-Math.round($('wsize').value*.35));
 /* الاتجاه العربي: نبني الوحدات بالترتيب المنطقي ثم نعكسها */
 function ommlR(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i];
-  if(n.t==='sup'||n.t==='sub'){const base=out.pop()||BLANK(),m=a[i+1];let sub=n.t==='sub'?tight(()=>ommlA(n.s[0])):BLANK(),sup=n.t==='sup'?(isPrimeSup(n)?primeOmml(n):tight(()=>ommlA(n.s[0]))):BLANK();
-   if(n.t==='sub'&&m&&m.t==='sup'){sup=isPrimeSup(m)?primeOmml(m):tight(()=>ommlA(m.s[0]));i++}
+  if(n.t==='sup'||n.t==='sub'){const base=out.pop()||BLANK(),m=a[i+1];let sub=n.t==='sub'?tight(()=>ommlA(n.s[0]),n.t):BLANK(),sup=n.t==='sup'?(isPrimeSup(n)?primeOmml(n):tight(()=>ommlA(n.s[0]),n.t)):BLANK();
+   if(n.t==='sub'&&m&&m.t==='sup'){sup=isPrimeSup(m)?primeOmml(m):tight(()=>ommlA(m.s[0]),m.t);i++}
    out.push(el('sPre',el('sub',sub)+el('sup',sup)+el('e',base)))}
   else if(n.t==='big')out.push(isLim(n.o)?limit(n):nary(n,''));
   else if(n.t==='x'){let v=n.v;while(/^[0-9٠-٩۰-۹٫.]+$/.test(v)&&a[i+1]&&a[i+1].t==='x'&&/^[0-9٠-٩۰-۹٫.]+$/.test(a[i+1].v))v+=a[++i].v;out.push(ommlNode({t:'x',v}))}
