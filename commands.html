@@ -67,11 +67,22 @@ async function insertPayload(data) {
   if (data.ooxml) {
     if (typeof Word !== 'undefined' && Word.run) {
       try {
-        await Word.run(async function (ctx) {
-          var added = ctx.document.getSelection().insertOoxml(data.ooxml, Word.InsertLocation.replace);
-          added.select('End');
-          await ctx.sync();
-        });
+        try {
+          await Word.run(async function (ctx) {
+            var added = ctx.document.getSelection().insertOoxml(data.ooxml, Word.InsertLocation.replace);
+            added.select('End');
+            await ctx.sync();
+          });
+        } catch (inlineError) {
+          if (data.ooxml.indexOf('<w:body><m:oMath>') < 0) throw inlineError;
+          var wrapped = data.ooxml.replace('<w:body>', '<w:body><w:p>')
+            .replace('</w:body>', '</w:p></w:body>');
+          await Word.run(async function (ctx) {
+            var added = ctx.document.getSelection().insertOoxml(wrapped, Word.InsertLocation.replace);
+            added.select('End');
+            await ctx.sync();
+          });
+        }
         return 'أُدرجت معادلة قابلة للتعديل في Word.';
       } catch (e) { editableFailed = true; }
     } else editableFailed = true;
@@ -123,7 +134,7 @@ function onDialogEvent() {
 
 function openMathWriter(event) {
   mathWriterEvent = event;
-  var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&v=24';
+  var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&v=25';
   Office.context.ui.displayDialogAsync(url,
     { height: 80, width: 80, displayInIframe: false },
     function (result) {
