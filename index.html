@@ -136,17 +136,24 @@ const F=s=>(window.kmStyle||'')+' '+s+'px "'+font+'", serif';
 function conv(v){return digits?v.replace(/[٠-٩]/g,d=>digits[d.charCodeAt(0)-1632]):v}
 const T=v=>({t:'x',v}),N=(t,...s)=>({t,s});
 const isNum=v=>/^[٠-٩٫]+$/.test(v);
-/* شرطة المشتقة أسٌّ مرتفع بعد الحرف منطقيًا، فتظهر فوقه على يساره في الاتجاه العربي:
-   ق ثم ′ ثم (أ) — لا ملتصقة بالحرف داخل رمز واحد فتنقلب يمينه في Word */
+/* شرطة المشتقة وإشارة مجموعة الأعداد أسٌّ مرتفع بعد الحرف منطقيًا، فتظهر فوقه
+   على يساره في الاتجاه العربي: ق ثم ′ ثم (أ)، وص ثم ⁺ — لا ملتصقة بالحرف
+   داخل رمز واحد فتظهر بمستواه على السبورة وتنقلب يمينه في Word */
 const primeSup=v=>({t:'sup',s:[[T(v==='″'?'′′':v)]]});
+const SETSIGN=/^([طصنحك])([+\u2212\-*])$/;
+const setLabel=v=>{const m=typeof v==='string'&&v.match(SETSIGN);return m?m[1]+'<sup>'+(m[2]==='-'?'\u2212':m[2])+'</sup>':null};
 function normalizePrimes(row){for(let i=0;i<row.length;i++){const n=row[i];
   if(n.s)n.s.forEach(normalizePrimes);
   if(n.t!=='x')continue;
   if(/^(′+|″)$/.test(n.v)&&i>0){row[i]=primeSup(n.v);continue}
   const m=n.v.match(/^(.+?)(′+|″)$/);
-  if(m){row.splice(i,1,T(m[1]),primeSup(m[2]));i++}}
+  if(m){row.splice(i,1,T(m[1]),primeSup(m[2]));i++;continue}
+  const g=n.v.match(SETSIGN);
+  if(g){row.splice(i,1,T(g[1]),primeSup(g[2]==='-'?'−':g[2]));i++}}
  return row}
 function ins(n){snap();const l=path[pos-1];
+ const g=n.t==='x'&&n.v.match(SETSIGN);
+ if(g){path.splice(pos,0,T(g[1]),primeSup(g[2]==='-'?'−':g[2]));pos+=2;draw();return}
  if(n.t==='x'&&/^(′+|″)$/.test(n.v)&&l){
   if(l.t==='sup'&&l.s[0].length===1&&/^′+$/.test(l.s[0][0].v))l.s[0][0].v+=n.v==='″'?'′′':n.v;
   else path.splice(pos++,0,primeSup(n.v));
@@ -229,7 +236,7 @@ function paint(target,edit,minW){
 function draw(){boxes=[];paint(cv,true,$('board').clientWidth-16)}
 cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
  const hit=boxes.filter(o=>x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h).sort((a,b)=>a.w*a.h-b.w*b.h)[0];go(hit?hit.row:root)};
-function btn(box,label,fn,cls){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(cls)b.className=cls;$(box).append(b)}
+function btn(box,label,fn,cls){const b=document.createElement('button');const h=setLabel(label);if(h)b.innerHTML=h;else b.textContent=label;b.onclick=fn;if(cls)b.className=cls;$(box).append(b)}
 function step(d){const a=slots(root);go(a[(a.indexOf(path)+d+a.length)%a.length])}
 btn('nav','الخانة السابقة',()=>step(-1),'wide');btn('nav','الخانة التالية',()=>step(1),'wide');
 btn('nav','حذف',deleteBackward);
@@ -254,7 +261,7 @@ btn('tpl','القانون العام',()=>load([T('س'),T('='),N('frac',[T('−'
 btn('tpl','فيثاغورس',()=>load([...sq('أ'),T('+'),...sq('ب'),T('='),...sq('جـ')]),'wide');
 const groups={'أرقام':'١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ٠ ٫ ، + − × ÷ = ( ) س ص ع ! ٪','حروف':'أ ب جـ د هـ و ز ح ط ي ك ل م ن س ع ف ص ق ر ش ت ث خ ذ ض ظ غ','علاقات':'< > ≤ ≥ ≠ ≈ ≡ ± ∓ ∝ ← → ↔ ⇐ ⇔ ∴ ∵ ° ∠ ⊥ ∥ △','مجموعات':'∈ ∉ ⊂ ⊃ ⊆ ∪ ∩ ∅ ∀ ∃ ¬ ∧ ∨ ح ط ص ن ∞ { } | ′','دوال':'جا جتا ظا قا قتا ظتا لو لط ق ل هـ د π θ α β Δ Σ μ σ'};
 Object.assign(groups,{'المثلثات':'جا جتا ظا قا قتا ظتا هـ θ π ° ∠ △ ⊥ ∥','تفاضل وتكامل':'د ∫ ∂ Δ ∞ ← ′ ″ ق ل س ص'});
-Object.assign(groups,{'رموز كاملة':'+ − × ÷ ± ∓ = ≠ ≈ ≡ > < ≥ ≤ ∝ ← ⇐ ⇔ ∴ ∵ ∞ ٪ ! , : ∋ ∌ ⊃ ⊂ ⊇ ⊆ ∪ ∩ ∅ ∀ ∃ ∄ ↔ ↕ ↑ ↓ ⇒ ⇕ ⇄ ⇌ ↖ ↙ ↘ ↗ ↤ ≫ ≪ ≃ ≐ ≢ ≇ ∽ ∦ ∂ ∇ ℓ ، ؛ … · \\ ¬ ∧ ∨ ⊄','يوناني':'α β γ δ ε ζ η θ ι κ λ μ ν ξ π ρ σ τ υ φ χ ψ ω Γ Δ Θ Λ Ξ Π Σ Υ Φ Ψ Ω','مجموعات عربية':'س ص ع ش ط ص+ ص− ص* ن! ∈ ∉ { } نق ت','زوايا':'٣٠° ٤٥° ٦٠° ٩٠° ١٢٠° ١٨٠° ٣٦٠° ′ ″ ‴'});
+Object.assign(groups,{'رموز كاملة':'+ − × ÷ ± ∓ = ≠ ≈ ≡ > < ≥ ≤ ∝ ← ⇐ ⇔ ∴ ∵ ∞ ٪ ! , : ∋ ∌ ⊃ ⊂ ⊇ ⊆ ∪ ∩ ∅ ∀ ∃ ∄ ↔ ↕ ↑ ↓ ⇒ ⇕ ⇄ ⇌ ↖ ↙ ↘ ↗ ↤ ≫ ≪ ≃ ≐ ≢ ≇ ∽ ∦ ∂ ∇ ℓ ، ؛ … · \\ ¬ ∧ ∨ ⊄','يوناني':'α β γ δ ε ζ η θ ι κ λ μ ν ξ π ρ σ τ υ φ χ ψ ω Γ Δ Θ Λ Ξ Π Σ Υ Φ Ψ Ω','مجموعات عربية':'س ص ع ش ط ط+ ص ص+ ص− ص* ن ن+ ن− ح ح+ ح− ك ن! ∈ ∉ { } نق ت','زوايا':'٣٠° ٤٥° ٦٠° ٩٠° ١٢٠° ١٨٠° ٣٦٠° ′ ″ ‴'});
 Object.assign(groups,{'هندسة':'نق ∠ ∡ ⊾ △ ∥ ∦ ⊥ ≅ ≇ ∼ ° π □ ▭ ▱ ○ ⊙ / // /// — = ≡'});
 const FM={'وحدات':[['مم','مم'],['سم','سم'],['دسم','دسم'],['م','م'],['كم','كم'],['مم^٢','مم ^[ ٢ ]'],['سم^٢','سم ^[ ٢ ]'],['م^٢','م ^[ ٢ ]'],['كم^٢','كم ^[ ٢ ]'],['مم^٣','مم ^[ ٣ ]'],['سم^٣','سم ^[ ٣ ]'],['م^٣','م ^[ ٣ ]'],['لتر','لتر'],['مل','مل']],
 'غير معينة':[['صفر/صفر','F[ صفر ; صفر ]'],['∞/∞','F[ ∞ ; ∞ ]']],
@@ -271,7 +278,7 @@ Object.keys(groups).forEach(k=>btn('tabs',k,()=>show(k),'main'));show('أرقا�
 $('size').oninput=()=>draw();
 ['rows','cols'].forEach(id=>{for(let i=1;i<=8;i++)$(id).add(new Option('١٢٣٤٥٦٧٨'[i-1],i));$(id).value=2});
 $('table').onclick=()=>{const r=+$('rows').value,c=+$('cols').value;ins({t:'grid',o:'#',c,s:Array.from({length:r*c},()=>[])})};
-function put(...ns){snap();path.splice(pos,0,...ns);pos+=ns.length;const e=slots(ns).find((a,i)=>i&&!a.length);if(e)go(e);else draw()}
+function put(...ns){snap();normalizePrimes(ns);path.splice(pos,0,...ns);pos+=ns.length;const e=slots(ns).find((a,i)=>i&&!a.length);if(e)go(e);else draw()}
 btn('tpl','لو للأساس',()=>put(T('لو'),N('sub',[])),'wide');
 btn('tpl','أس ودليل',()=>put(N('sub',[]),N('sup',[])),'wide');
 btn('tpl','مشتقة',()=>put(N('frac',[T('د'),T('ص')],[T('د'),T('س')])));
@@ -614,7 +621,7 @@ shelf();sheet();draw();document.fonts.load(F(30),'س').then(draw,draw);addEventL
 </script>
 <script>
 (function(){
-const E=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const E=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined){const h=setLabel(text);if(h)e.innerHTML=h;else e.textContent=text}return e};
 const slot=n=>Array.from({length:n},()=>[]);
 const S=str=>str.split(' ').map(v=>({s:v}));
 const G=(o,c,k,n)=>({n:{t:'grid',o,c,s:slot(k)},title:n});
@@ -628,7 +635,7 @@ const P=[
 ['أسهم','←',S('← → ↔ ⇐ ⇒ ⇔ ↑ ↓ ↕ ↖ ↗ ↘ ↙ ⇄ ⇌ ↤')],
 ['منطق','∴',S('∴ ∵ ∀ ∃ ∄ ¬ ∧ ∨ ⊢ ⊨')],
 ['مجموعات','⊆',S('∈ ∉ ∋ ⊂ ⊃ ⊆ ⊇ ⊄ ∪ ∩ ∅ { } − ′')],
-['الأعداد','ص+',S('ط ص ص+ ص− ن ح ك ∞')],
+['الأعداد','ص+',S('ط ط+ ص ص+ ص− ص* ن ن+ ن− ح ح+ ح− ك ∞')],
 ['متفرقات','∞',S('∞ ∂ ∇ ° ′ ″ … ⋯ ⋮ ℓ Δ ، ؛ %')],
 ['يوناني صغير','π',S('α β γ δ ε ζ η θ ι κ λ μ ν ξ π ρ σ τ υ φ χ ψ ω')],
 ['يوناني كبير','Σ',S('Γ Δ Θ Λ Ξ Π Σ Υ Φ Ψ Ω')],
@@ -659,7 +666,7 @@ let fav=[],adding=false;try{fav=JSON.parse(localStorage.getItem('fav'));if(!Arra
 const keep=()=>{try{localStorage.setItem('fav',JSON.stringify(fav))}catch(e){}};
 function use(it){if(adding){fav.push(it);keep();adding=false;drawFav();return say('أُضيف إلى رموزي المفضلة.')}
  if(it.s!==undefined)ins(T(it.s));else if(it.n)ins(clone(it.n));else put(...clone(it.q).filter(n=>n.v!==''));}
-function key(it){const b=E('button','pk');b.type='button';if(it.s!==undefined)b.textContent=it.s;else{b.append(icon(it));b.title=it.title;b.setAttribute('aria-label',it.title)}b.onclick=e=>{e.stopPropagation();b.blur();use(it);close()};return b}
+function key(it){const b=E('button','pk');b.type='button';if(it.s!==undefined){const h=setLabel(it.s);if(h)b.innerHTML=h;else b.textContent=it.s}else{b.append(icon(it));b.title=it.title;b.setAttribute('aria-label',it.title)}b.onclick=e=>{e.stopPropagation();b.blur();use(it);close()};return b}
 const pro=E('div','no');pro.id='pro';$('icons').before(pro);
 /* شريط التنسيق */
 const fmt=E('div','prow');pro.append(fmt);
