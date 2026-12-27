@@ -136,8 +136,23 @@ const F=s=>(window.kmStyle||'')+' '+s+'px "'+font+'", serif';
 function conv(v){return digits?v.replace(/[٠-٩]/g,d=>digits[d.charCodeAt(0)-1632]):v}
 const T=v=>({t:'x',v}),N=(t,...s)=>({t,s});
 const isNum=v=>/^[٠-٩٫]+$/.test(v);
+/* شرطة المشتقة أسٌّ مرتفع بعد الحرف منطقيًا، فتظهر فوقه على يساره في الاتجاه العربي:
+   ق ثم ′ ثم (أ) — لا ملتصقة بالحرف داخل رمز واحد فتنقلب يمينه في Word */
+const primeSup=v=>({t:'sup',s:[[T(v==='″'?'′′':v)]]});
+function normalizePrimes(row){for(let i=0;i<row.length;i++){const n=row[i];
+  if(n.s)n.s.forEach(normalizePrimes);
+  if(n.t!=='x')continue;
+  if(/^(′+|″)$/.test(n.v)&&i>0){row[i]=primeSup(n.v);continue}
+  const m=n.v.match(/^(.+?)(′+|″)$/);
+  if(m){row.splice(i,1,T(m[1]),primeSup(m[2]));i++}}
+ return row}
 function ins(n){snap();const l=path[pos-1];
+ if(n.t==='x'&&/^(′+|″)$/.test(n.v)&&l){
+  if(l.t==='sup'&&l.s[0].length===1&&/^′+$/.test(l.s[0][0].v))l.s[0][0].v+=n.v==='″'?'′′':n.v;
+  else path.splice(pos++,0,primeSup(n.v));
+  draw();return}
  if(n.t==='x'&&isNum(n.v)&&l&&l.t==='x'&&isNum(l.v))l.v+=n.v;else path.splice(pos++,0,n);
+ normalizePrimes(path);
  if(n.s)go(n.s[0]);else draw()}
 function slots(r,a=[]){a.push(r);r.forEach(n=>(n.s||[]).forEach(s=>slots(s,a)));return a}
 function moveCursor(dir){
@@ -234,7 +249,7 @@ const grid=(label,o,c,k)=>btn('tpl',label,()=>ins({t:'grid',o,c,s:Array.from({le
 grid('( )','()',1,1);grid('[ ]','[]',1,1);grid('مطلق','||',1,1);grid('نظام','{',1,2);grid('مصفوفة ٢','[]',2,4);grid('مصفوفة ٣','[]',3,9);grid('محدد','||',2,4);
 btn('tpl','قطعة',()=>ins({t:'over',o:0,s:[[]]}));btn('tpl','متجه',()=>ins({t:'over',o:1,s:[[]]}));
 const sq=v=>[T(v),N('sup',[T('٢')])];
-function load(a){snap();root=a;go(root)}
+function load(a){snap();root=normalizePrimes(a);go(root)}
 btn('tpl','القانون العام',()=>load([T('س'),T('='),N('frac',[T('−'),T('ب'),T('±'),N('sqrt',[...sq('ب'),T('−'),T('٤'),T('أ'),T('جـ')])],[T('٢'),T('أ')])]),'wide');
 btn('tpl','فيثاغورس',()=>load([...sq('أ'),T('+'),...sq('ب'),T('='),...sq('جـ')]),'wide');
 const groups={'أرقام':'١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ٠ ٫ ، + − × ÷ = ( ) س ص ع ! ٪','حروف':'أ ب جـ د هـ و ز ح ط ي ك ل م ن س ع ف ص ق ر ش ت ث خ ذ ض ظ غ','علاقات':'< > ≤ ≥ ≠ ≈ ≡ ± ∓ ∝ ← → ↔ ⇐ ⇔ ∴ ∵ ° ∠ ⊥ ∥ △','مجموعات':'∈ ∉ ⊂ ⊃ ⊆ ∪ ∩ ∅ ∀ ∃ ¬ ∧ ∨ ح ط ص ن ∞ { } | ′','دوال':'جا جتا ظا قا قتا ظتا لو لط ق ل هـ د π θ α β Δ Σ μ σ'};
@@ -249,7 +264,7 @@ const FM={'وحدات':[['مم','مم'],['سم','سم'],['دسم','دسم'],['م
 'تفاضل':[['تعريف المشتقة','ق′ ( س ) = L[ هـ ← ٠ ] F[ ق ( س + هـ ) − ق ( س ) ; هـ ]'],['متوسط التغير','F[ ق ( ب ) − ق ( أ ) ; ب − أ ]'],['مشتقة القوة','F[ د ; د س ] ( س ^[ ن ] ) = ن س ^[ ن − ١ ]'],['مشتقة الضرب','F[ د ; د س ] ( ع ل ) = ع F[ د ل ; د س ] + ل F[ د ع ; د س ]'],['مشتقة القسمة','F[ د ; د س ] ( F[ ع ; ل ] ) = F[ ل F[ د ع ; د س ] − ع F[ د ل ; د س ] ; ل ^[ ٢ ] ]'],['قاعدة السلسلة','F[ د ص ; د س ] = F[ د ص ; د ع ] F[ د ع ; د س ]'],['مشتقة جا','F[ د ; د س ] جا س = جتا س'],['نهاية عند نقطة','L[ س ← أ ] ق ( س ) = ل'],['تكامل القوة','I[ ; ] س ^[ ن ] د س = F[ س ^[ ن + ١ ] ; ن + ١ ] + ث'],['تكامل جا','I[ ; ] جا س د س = − جتا س + ث'],['تكامل محدود','I[ أ ; ب ] ق ( س ) د س = ك ( ب ) − ك ( أ )'],['بالتجزئة','I[ ; ] ع د ل = ع ل − I[ ; ] ل د ع'],['المساحة','م = I[ أ ; ب ] ( ق ( س ) − ل ( س ) ) د س'],['حجم دوراني','ح = π I[ أ ; ب ] ( ق ( س ) ) ^[ ٢ ] د س']],
 'متطابقات':[['جاهـ','جا هـ = F[ المقابل ; الوتر ]'],['جتاهـ','جتا هـ = F[ المجاور ; الوتر ]'],['ظاهـ','ظا هـ = F[ المقابل ; المجاور ]'],['جا(أ+ب)','جا ( أ + ب ) = جا أ جتا ب + جتا أ جا ب'],['جا(أ−ب)','جا ( أ − ب ) = جا أ جتا ب − جتا أ جا ب'],['جتا(أ+ب)','جتا ( أ + ب ) = جتا أ جتا ب − جا أ جا ب'],['جتا(أ−ب)','جتا ( أ − ب ) = جتا أ جتا ب + جا أ جا ب'],['ظا(أ+ب)','ظا ( أ + ب ) = F[ ظا أ + ظا ب ; ١ − ظا أ ظا ب ]'],['جا ٢أ','جا ٢ أ = ٢ جا أ جتا أ'],['جتا ٢أ','جتا ٢ أ = ١ − ٢ جا ^[ ٢ ] أ'],['ظا ٢أ','ظا ٢ أ = F[ ٢ ظا أ ; ١ − ظا ^[ ٢ ] أ ]'],['نصف الزاوية جا','جا ^[ ٢ ] ( F[ أ ; ٢ ] ) = F[ ١ − جتا أ ; ٢ ]'],['نصف الزاوية جتا','جتا ^[ ٢ ] ( F[ أ ; ٢ ] ) = F[ ١ + جتا أ ; ٢ ]']],
 'مركبة':[['الصورة الجبرية','ز = س + ت ص'],['المرافق','O[ ز ] = س − ت ص'],['المقياس','| ز | = R[ س ^[ ٢ ] + ص ^[ ٢ ] ]'],['السعة','ظا θ = F[ ص ; س ]'],['ز×مرافقه','ز O[ ز ] = | ز | ^[ ٢ ]'],['مقلوب ز','F[ ١ ; ز ] = F[ O[ ز ] ; | ز | ^[ ٢ ] ]'],['القسمة بالمرافق','F[ أ + ت ب ; جـ + ت د ] = F[ ( أ + ت ب ) ( جـ − ت د ) ; جـ ^[ ٢ ] + د ^[ ٢ ] ]'],['القطبية','ز = ر ( جتا θ + ت جا θ )'],['الأسية','ز = ر هـ ^[ ت θ ]'],['ديموافر','( جتا θ + ت جا θ ) ^[ ن ] = جتا ن θ + ت جا ن θ'],['أويلر','هـ ^[ ت π ] + ١ = ٠'],['جذور مركبة','س = F[ − ب ± ت R[ ٤ أ جـ − ب ^[ ٢ ] ] ; ٢ أ ]'],['مميز سالب','ب ^[ ٢ ] − ٤ أ جـ < ٠'],['قوى ت','ت ^[ ٢ ] = − ١ ، ت ^[ ٣ ] = − ت ، ت ^[ ٤ ] = ١']]};
-function parse(str){const a=str.split(' ').filter(Boolean);let i=0;const row=()=>{const out=[];while(i<a.length){const w=a[i++];if(w===']'||w===';'){i--;break}const k={'F[':'frac','^[':'sup','_[':'sub','R[':'sqrt','I[':'∫','L[':'نها','O[':'over'}[w];if(!k){out.push({t:'x',v:w});continue}const s=[row()];while(a[i++]===';')s.push(row());out.push(k==='∫'||k==='نها'?{t:'big',o:k,s}:k==='over'?{t:'over',o:0,s}:{t:k,s})}return out};return row()}
+function parse(str){const a=str.split(' ').filter(Boolean);let i=0;const row=()=>{const out=[];while(i<a.length){const w=a[i++];if(w===']'||w===';'){i--;break}const k={'F[':'frac','^[':'sup','_[':'sub','R[':'sqrt','I[':'∫','L[':'نها','O[':'over'}[w];if(!k){out.push({t:'x',v:w});continue}const s=[row()];while(a[i++]===';')s.push(row());out.push(k==='∫'||k==='نها'?{t:'big',o:k,s}:k==='over'?{t:'over',o:0,s}:{t:k,s})}return normalizePrimes(out)};return row()}
 function show(k){$('pad').replaceChildren();if(FM[k]){FM[k].forEach(([n,f])=>btn('pad',n,()=>put(...parse(f)),'wide'));return}groups[k].split(' ').forEach(v=>btn('pad',v,()=>ins(T(v))))}
 Object.keys(FM).forEach(k=>btn('tabs',k,()=>show(k),'main'));
 Object.keys(groups).forEach(k=>btn('tabs',k,()=>show(k),'main'));show('أرقام');
@@ -686,7 +701,7 @@ const ACC={0:'¯',1:'→',2:'═',3:'↔',a:'⌒','^':'^','~':'~','.':'˙','..':
 const BR={'()':['(',')'],'[]':['[',']'],'{}':['{','}'],'||':['|','|'],'‖':['‖','‖'],'⟨':['⟨','⟩'],'⌊':['⌊','⌋'],'⌈':['⌈','⌉'],'{':['{','']};
 const ends=o=>Array.isArray(o)?[o[0]==='r'?'(':o[0]==='i'?'[':']',o[1]==='r'?')':o[1]==='i'?']':'[']:BR[o]||['',''];
 const mo=v=>'<mo>'+esc(v)+'</mo>';
-function mrow(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i];
+function mrow(a){a=normalizePrimes(JSON.parse(JSON.stringify(a)));const out=[];for(let i=0;i<a.length;i++){const n=a[i];
   if(n.t==='sup'||n.t==='sub'){const base=out.pop()||'<mrow/>';const m=a[i+1];if(n.t==='sub'&&m&&m.t==='sup'){out.push('<msubsup>'+base+mrow(n.s[0])+mrow(m.s[0])+'</msubsup>');i++}else out.push('<m'+n.t+'>'+base+mrow(n.s[0])+'</m'+n.t+'>')}else out.push(mnode(n))}
  return'<mrow>'+out.join('')+'</mrow>'}
 function mnode(n){const s=n.s;
@@ -700,7 +715,7 @@ function mnode(n){const s=n.s;
  return''}
 const hasFig=a=>a.some(n=>n.t==='fig'||(n.s||[]).some(hasFig));
 function mathml(){if(!root.length)return'';if(hasFig(root)){say('الرسوم تُنسخ صورةً لا معادلةً.');return''}return'<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"'+(ltr?'':' dir="rtl"')+'>'+mrow(root)+'</math>'}
-function latex(a){return a.map(n=>{const s=(n.s||[]).map(latex);if(n.t==='x'){const v=conv(n.v);return/[\u0600-\u06FF]/.test(v)&&!/^[٠-٩۰-۹٫]+$/.test(v)?'\\text{'+v+'}':v.replace(/[%{}#&_]/g,'\\$&')}
+function latex(a){a=normalizePrimes(JSON.parse(JSON.stringify(a)));return a.map(n=>{const s=(n.s||[]).map(latex);if(n.t==='x'){const v=conv(n.v);return/[\u0600-\u06FF]/.test(v)&&!/^[٠-٩۰-۹٫]+$/.test(v)?'\\text{'+v+'}':v.replace(/[%{}#&_]/g,'\\$&')}
   if(n.t==='frac')return'\\frac{'+s[0]+'}{'+s[1]+'}';if(n.t==='sqrt')return'\\sqrt'+(s[1]?'['+s[1]+']':'')+'{'+s[0]+'}';if(n.t==='sup')return'^{'+s[0]+'}';if(n.t==='sub')return'_{'+s[0]+'}';
   if(n.t==='big')return({'∑':'\\sum','∏':'\\prod','∫':'\\int','∮':'\\oint','∬':'\\iint','⋃':'\\bigcup','⋂':'\\bigcap'}[n.o]||'\\lim')+'_{'+s[0]+'}'+(s[1]!==undefined?'^{'+s[1]+'}':'')+' ';
   if(n.t==='over')return'\\'+({0:'overline',1:'overrightarrow',2:'overline',3:'overleftrightarrow',a:'overparen','^':'widehat','~':'widetilde','.':'dot','..':'ddot',u:'underline',box:'boxed','/':'cancel',x:'xcancel','-':'sout'}[n.o])+'{'+s[0]+'}';
@@ -762,7 +777,7 @@ function ommlR(a){const out=[];for(let i=0;i<a.length;i++){const n=a[i];
   else if(n.t==='x'){let v=n.v;while(/^[0-9٠-٩۰-۹٫.]+$/.test(v)&&a[i+1]&&a[i+1].t==='x'&&/^[0-9٠-٩۰-۹٫.]+$/.test(a[i+1].v))v+=a[++i].v;out.push(ommlNode({t:'x',v}))}
   else out.push(ommlNode(n))}
  return out.reverse().join('')}
-const ommlA=a=>ltr?omml(a):ommlR(a);
+const ommlA=a=>{const b=normalizePrimes(JSON.parse(JSON.stringify(a)));return ltr?omml(b):ommlR(b)};
 const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',M='http://schemas.openxmlformats.org/officeDocument/2006/math';
 const wordRun=(v,sz=28,bold=false)=>'<w:r><w:rPr><w:rFonts w:cs="Arial"/><w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>'+(bold?'<w:b/><w:bCs/>':'')+'<w:rtl/><w:noProof/></w:rPr><w:t xml:space="preserve">'+esc(v)+'</w:t></w:r>';
 const splitLines=a=>{const lines=[[]];a.forEach(n=>{if(n.t==='x'&&n.v.includes('\n')){n.v.split('\n').forEach((part,i)=>{if(i)lines.push([]);if(part)lines[lines.length-1].push({t:'x',v:part})})}else lines[lines.length-1].push(n)});return lines};
