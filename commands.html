@@ -58,15 +58,6 @@ function replyToDialog(ok, message) {
   return false;
 }
 
-function closeDialog() {
-  if (mathWriterDialog) {
-    var d = mathWriterDialog;
-    mathWriterDialog = null;
-    try { d.close(); } catch (e) {}
-  }
-  finishEvent();
-}
-
 function isPowerPoint() {
   return !!(typeof Office !== "undefined" && Office.context && Office.HostType &&
     Office.context.host === Office.HostType.PowerPoint);
@@ -188,9 +179,13 @@ function onDialogMessage(arg) {
   if (!data || data.type !== 'math-writer-insert') return;
   insertPayload(data, function (err, message) {
     if (!err) {
-      /* أخبر النافذة بالنجاح ثم أغلقها؛ إن تعذّر الرد أغلق مباشرة */
+      /* أخبر النافذة بالنجاح وأبقها مفتوحة: المعلم يدرج معادلات كثيرة
+         في الامتحان الواحد، وإغلاقها بعد كل إدراج كان يُخرجه من البرنامج
+         ويضطره لفتحه من جديد كل مرة (كما في اللوحة الجانبية التي تبقى).
+         يغلقها بنفسه من زر الإغلاق متى انتهى، وعندها يصل حدث الإغلاق
+         فيُنهى حدث الزر. المؤشر في المستند صار بعد المعادلة المدرجة،
+         فالإدراج التالي ينزل بعده مباشرة. */
       replyToDialog(true, message);
-      setTimeout(closeDialog, 350);
     } else {
       /* عند الفشل تبقى النافذة مفتوحة مع رسالة واضحة */
       replyToDialog(false,
@@ -207,7 +202,7 @@ function onDialogEvent() {
 
 function openMathWriter(event) {
   mathWriterEvent = event;
-  var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&v=36';
+  var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&v=37';
   if (typeof Office === "undefined" || !Office.context || !Office.context.ui ||
       !Office.context.ui.displayDialogAsync) {
     finishEvent();

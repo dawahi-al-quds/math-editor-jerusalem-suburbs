@@ -1408,8 +1408,8 @@ html:has(dialog[open]){overflow:hidden}
     endBusy();
     if(data.ok){
       imageFallbackTried=false;
-      notify(data.message||('أُدرجت المعادلة في '+hostName()+'.'),'success');
-      /* النافذة تُغلق من الصفحة الأم بعد النجاح */
+      notify((data.message||('أُدرجت المعادلة في '+hostName()+'.'))+' يمكنك تعديل المعادلة وإدراج أخرى، أو إغلاق النافذة متى انتهيت.','success');
+      /* النافذة تبقى مفتوحة بعد الإدراج حتى يغلقها المعلم بنفسه */
     }else if(!imageFallbackTried){
       imageFallbackTried=true;
       notify('تعذّر الإدراج القابل للتعديل، جارٍ إرسال صورة بدلًا منه…','info');
