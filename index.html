@@ -7,6 +7,33 @@
 <title>خطّاط الرياضيات — أ. عبد عمار</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5c46">
+<meta name="km-version" content="41">
+<script>
+/* تحديث ذاتي: إذا وصل المعلم نسخة قديمة من الكاش (Wef/المتجر) وكانت
+   النسخة على الرابط أحدث، تُعاد الصفحة مرة واحدة برقم النسخة الجديد.
+   هكذا لا يبقى المشترك عالقًا على نسخة قديمة كما حدث، بينما صاحب
+   التطبيق يمسح Wef فيرى الجديد. صيغة قديمة ليعمل على كل محرك. */
+(function(){
+  try{
+    if(location.protocol!=="http:"&&location.protocol!=="https:")return;
+    var cur=41;
+    var x=new XMLHttpRequest();
+    x.open("GET",location.pathname+"?kmcheck="+new Date().getTime(),true);
+    x.onreadystatechange=function(){
+      if(x.readyState!==4||x.status!==200)return;
+      var m=/name="km-version" content="(\d+)"/.exec(x.responseText||"");
+      if(!m)return;
+      var v=parseInt(m[1],10);
+      if(!(v>cur))return;
+      try{if(sessionStorage.getItem("kmReloaded")==String(v))return;
+          sessionStorage.setItem("kmReloaded",String(v));}catch(e){}
+      var q=location.search?location.search.replace(/[?&]v=\d+/g,""):"";
+      location.replace(location.pathname+q+(q?"&":"?")+"v="+v);
+    };
+    x.send();
+  }catch(e){}
+})();
+</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="محرر معادلات رياضية عربي من اليمين إلى اليسار. يكتب المستخدم الكسور والجذور والأسس والنهايات ويحفظ المعادلة صورة أو يجمعها في ورقة عمل. لوحة خضراء بأزرار لمس.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo&family=Tajawal&family=Scheherazade+New&family=Aref+Ruqaa&display=swap" rel="stylesheet">
@@ -460,7 +487,7 @@ if(oldEngine){
 <ol id="sheet"></ol>
 <p contenteditable="true">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق</p>
 <div class="no"><h2>معادلاتي</h2><div class="keys"><button class="wide main" id="keep">احفظ المعادلة</button><label class="wide">لون الصورة <input type="color" id="color" value="#000000"></label></div><div id="mine"></div></div>
-<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة</footer>
+<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٤١</footer>
 </main>
 <script>
 var $=function(id){return (document.getElementById(id));},cv=$('c');
@@ -604,8 +631,13 @@ function paint(target,edit,minW){
  m.draw(c,edit?(W-m.w)/2:ltr?P:W-P-m.w,(H-m.a-m.d)/2+m.a,edit);return target}
 function draw(){boxes=[];paint(cv,true,$('board').clientWidth-16)}
 cv.onclick=function(e){var b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
- var hit=boxes.filter(function(o){return (x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h);}).sort(function(a,b){return (a.w*a.h-b.w*b.h);})[0];go(hit?hit.row:root)};
-function btn(box,label,fn,cls){var b=document.createElement('button');var h=setLabel(label);if(h)b.innerHTML=h;else b.textContent=label;if(label==='أ'){b.title='أ الرياضية';b.setAttribute('aria-label','أ الرياضية')}b.onclick=fn;if(cls)b.className=cls;$(box).append(b)}
+ /* خانة الجذر الفارغة صغيرة: النقر قربها (حتى ٣٢ بكسل) يدخل المؤشر فيها،
+    وإلا كان النقر يرجع لنهاية المعادلة فيكتب المعلم خارج الجذر كما في الصور */
+ var near=boxes.filter(function(o){return (x>=o.x-32&&x<=o.x+o.w+32&&y>=o.y-24&&y<=o.y+o.h+24);})
+  .sort(function(a,b){var ea=a.row.length?1:0,eb=b.row.length?1:0;
+   return ea!==eb?ea-eb:(a.w*a.h-b.w*b.h);})[0];
+ go(near?near.row:root)};
+function btn(box,label,fn,cls){var b=document.createElement('button');var h=setLabel(label);if(h)b.innerHTML=h;else b.textContent=label;if(label==='أ'){b.title='أ الرياضية';b.setAttribute('aria-label','أ الرياضية')}b.onclick=function(){b.blur();fn()};if(cls)b.className=cls;$(box).append(b)}
 function step(d){var a=slots(root);go(a[(a.indexOf(path)+d+a.length)%a.length])}
 btn('nav','الخانة السابقة',function(){return (step(-1));},'wide');btn('nav','الخانة التالية',function(){return (step(1));},'wide');
 btn('nav','حذف',deleteBackward);
@@ -736,7 +768,7 @@ var bar=document.createElement('div');bar.id='bar';bar.className='no';document.q
 var press=function(t){var b=__spread(document.querySelectorAll('button')).find(function(b){return ((b.dataset.ar===t||b.textContent===t)&&!bar.contains(b));});if(b)b.click()};
 Object.entries({'ملف':'معادلة جديدة|ورقة العمل|أدرج في ورقة العمل|حفظ في معادلاتي|مكتبتي|نسخ كصورة|نسخ كجدول لـ Word|تنزيل PNG|مشاركة الصورة','تحرير':'تعديل الرسم عند المؤشر|تراجع|إعادة|قص|نسخ|لصق|تحديد الكل|حذف|مسح الكل','الرياضيات':'المجسمات|جدول تكراري ذو فئات|راسم الدوال|شجرة العوامل|قسمة متكررة|التوزيع الطبيعي|العمود المنصف|تنصيف زاوية|عمود من نقطة|مثلث بأضلاعه|المنقلة|كسر|جذر|جذر نوني|أس|دليل|نها|مجموع|تكامل|مشتقة','إدراج':'رسم المتجهات|دائرة الوحدة|شجرة الاحتمال|نموذج الكسر|الساعة|مثلث مختلف الأضلاع|مثلث قائم الزاوية|مثلث متساوي الساقين|مثلث متساوي الأضلاع|مربع|متوازي أضلاع|شبه منحرف|معين|خماسي منتظم|سداسي منتظم|لوحة القيمة المكانية|شبكة المربعات|المجموعات بأشكال فن|التقاطع والاتحاد للفترات|راسم الدوال|المجسمات|خط أعداد|فترة على الخط|مستوى إحداثي|رسم دالة|تمثيل العلاقة|مخطط سهمي|شجرة العوامل|قسمة متكررة|قسمة مطولة|أشكال فن|مخطط شريطي|مثلث|مستطيل|دائرة|( )|[ ]|مطلق|نظام|مصفوفة ٢|مصفوفة ٣|محدد|اقتران متشعب|سطر جديد','تنسيق':'اتجاه عربي|اتجاه لاتيني|١٢٣|123|Amiri|Cairo|Tajawal|Scheherazade New|Aref Ruqaa|ترقيم ١ ٢|ترقيم أ ب|بدون ترقيم|وضع النص|مساحة أكبر|عريض|مائل|تسطير|تظليل|يمين|وسط|يسار|تكبير|تصغير','مساعدة':'طريقة الكتابة'}).forEach(function(__p59){var __a60=__spread(__p59),n=__a60[0],list=__a60[1];var d=document.createElement('details'),s=document.createElement('summary'),box=document.createElement('div');s.textContent=n;d.name='menu';d.append(s,box);bar.append(d);
  list.split('|').forEach(function(t){var b=document.createElement('button');b.textContent=t;b.onclick=function(){d.open=false;if(n==='مساعدة')say('اكتب من لوحة المفاتيح. / كسر، ^ أس، _ دليل، الأسهم للتنقل، Ctrl+Z تراجع.');else press(t)};box.append(b)})});
-addEventListener('keydown',function(e){if(e.target.closest('input,select,button,summary,[contenteditable]'))return;var k=e.key;var f;
+addEventListener('keydown',function(e){var tg=e.target&&e.target.closest?e.target:null;if(tg&&tg.closest('input,select,summary,[contenteditable]'))return;var k=e.key;if(tg&&tg.closest('button')&&(k===' '||k==='Enter'))return;var f;
  if(e.ctrlKey||e.metaKey)f={z:function(){return (swap(undo,redo));},y:function(){return (swap(redo,undo));},c:copy,x:cut,v:paste,a:all}[k.toLowerCase()];
  else f={Backspace:deleteBackward,Delete:deleteForward,ArrowLeft:function(){return (moveCursor(1));},ArrowRight:function(){return (moveCursor(-1));},ArrowUp:function(){return (step(-1));},ArrowDown:function(){return (step(1));},'/':function(){return (press('كسر'));},'^':function(){return (press('أس'));},'_':function(){return (press('دليل'));},Tab:function(){return (step(1));},Enter:function(){return (press('سطر جديد'));},'(':function(){return (press('( )'));},'[':function(){return (press('[ ]'));},'{':function(){return (press('{ }'));},'|':function(){return (press('مطلق'));}}[k]
   ||(k.length===1&&(function(){return (ins(T(/\d/.test(k)?'٠١٢٣٤٥٦٧٨٩'[k]:k==='-'?'−':k==='*'?'×':k)));}));
@@ -1298,7 +1330,7 @@ var plain=draw;draw=function(){plain();hint.hidden=root.length>0;cv.style.opacit
 /* بعد الضغط على أي زر تبقى لوحة المفاتيح تكتب في اللوح */
 addEventListener('click',function(e){var b=e.target.closest('button');if(b&&!b.closest('dialog,#bar'))b.blur()});
 board.addEventListener('pointerdown',function(){if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()});
-addEventListener('keydown',function(e){if(e.key==='Delete'&&!e.target.closest('input,select,textarea,[contenteditable]')){e.preventDefault();deleteForward()}});
+addEventListener('keydown',function(e){if(e.key==='Delete'&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea,[contenteditable]'))){e.preventDefault();deleteForward()}});
 draw();
 })();
 </script>
@@ -1477,7 +1509,25 @@ html:has(dialog[open]){overflow:hidden}
       notify('تعذّر تجهيز المعادلة للإدراج في '+hostName()+'. حاول مرة أخرى.','error');
     }
   }
+  /* خانة أساسية فارغة (داخل جذر/كسر/أس) لا تُرسل إلى Word: إدراجها
+     كان يُخرج المعلم من الوورد، بينما صاحب التطبيق يدرج معادلة مكتملة
+     فلا يصادفه. نرجع بالمؤشر إلى الخانة الفارغة ليكتب فيها أولًا.
+     حدود التكامل/المجموع ودرجة الجذر النوني وخلايا المصفوفة الفارغة
+     مسموحة كما هي. */
+  function emptyCoreSlot(row){
+    for(var i=0;i<row.length;i++){var n=row[i];if(!n.s)continue;
+      if(n.t==='sqrt'&&!n.s[0].length)return n.s[0];
+      if(n.t==='frac'&&(!n.s[0].length||!n.s[1].length))return n.s[0].length?n.s[1]:n.s[0];
+      if((n.t==='sup'||n.t==='sub'||n.t==='over')&&!n.s[0].length)return n.s[0];
+      for(var j=0;j<n.s.length;j++){var r=emptyCoreSlot(n.s[j]);if(r)return r;}
+    }
+    return null;
+  }
   function insertIntoWord(){
+    if(typeof root!=='undefined'&&root.length){
+      var empty=emptyCoreSlot(root);
+      if(empty){go(empty);notify('في خانة فارغة داخل المعادلة (مثل داخل الجذر). اكتب فيها أولًا ثم اضغط إدراج.','error');return}
+    }
     if(dialogMode){imageFallbackTried=false;sendToParent();return}
     if(busy)return;
     if(typeof root==='undefined'||!root.length){notify('اكتب معادلة أولًا، ثم اضغط زر الإدراج في '+hostName()+'.','error');return}
@@ -1729,8 +1779,8 @@ search.oninput=render;render();
 window.khattatLibraryCounts=DATA.reduce(function(a,x){a[x[0]]=(a[x[0]]||0)+1;return a},{});
 })();
 </script>
-<script src="en.js?v=38"></script>
-<script src="pro.js?v=38"></script>
+<script src="en.js?v=41"></script>
+<script src="pro.js?v=41"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){return (navigator.serviceWorker.register('sw.js').catch(function(){}));});
