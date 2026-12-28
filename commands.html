@@ -5,17 +5,36 @@
 <title>خطّاط الرياضيات — أوامر Office</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <script>
-/* خطّاط الرياضيات: زر التبويب يفتح المحرّر في نافذة حوار مستقلة كبيرة،
+/* خطّاط الرياضيات: زر الشريط يفتح المحرّر في نافذة حوار مستقلة كبيرة،
    لا لوحة جانبية. النافذة ترسل المعادلة هنا عبر messageParent،
-   وهذه الصفحة الأم تدرجها في Word مكان المؤشر، أو صورةً على شريحة PowerPoint. */
+   وهذه الصفحة الأم تدرجها في Word مكان المؤشر، أو صورةً على شريحة PowerPoint.
+
+   مهم: هذا الملف مكتوب بصيغة JavaScript قديمة (ES5) عمداً، بلا async/await
+   وبلا Promise من عندنا. وورد/بوربوينت ٢٠١٩ على ويندوز يشغّل الإضافات
+   بمحرّك متصفح قديم لا يفهم async/await، فوجودها كان يُسقط السكربت كله
+   عند التحليل ويصير زر الشريط لا يفعل شيئاً بصمت، بينما يعمل على الوورد
+   الأحدث. لا تُعد إدخال صيغ حديثة هنا. */
 var mathWriterDialog = null;
 var mathWriterEvent = null;
+var mathWriterRegistered = false;
 
-if(typeof Office!=="undefined"&&Office.onReady)Office.onReady(function () {
-  if (Office.actions && Office.actions.associate) {
-    Office.actions.associate('openMathWriter', openMathWriter);
+function registerMathWriter() {
+  if (mathWriterRegistered) return;
+  mathWriterRegistered = true;
+  if (typeof Office !== "undefined" && Office.actions && Office.actions.associate) {
+    try { Office.actions.associate('openMathWriter', openMathWriter); } catch (e) {}
   }
-});
+}
+
+/* المضيفات القديمة تستدعي Office.initialize، والجديدة تدعم Office.onReady.
+   نسجّل في الحالتين، والتسجيل نفسه لا يتكرر. الدالة openMathWriter معرّفة
+   في النطاق العام أيضاً كما يتطلب ExecuteFunction في ملف التعريف. */
+if (typeof Office !== "undefined") {
+  Office.initialize = function () { registerMathWriter(); };
+  if (Office.onReady) {
+    Office.onReady(function () { registerMathWriter(); });
+  }
+}
 
 function finishEvent() {
   if (mathWriterEvent) {
@@ -49,95 +68,135 @@ function closeDialog() {
 }
 
 function isPowerPoint() {
-  return !!(Office.context && Office.HostType && Office.context.host === Office.HostType.PowerPoint);
+  return !!(typeof Office !== "undefined" && Office.context && Office.HostType &&
+    Office.context.host === Office.HostType.PowerPoint);
 }
-function hostName() { return isPowerPoint() ? 'PowerPoint' : 'Word'; }
 
-function setSelectedImage(b64, width, height) {
-  return new Promise(function (res, rej) {
-    if (!Office.context || !Office.context.document || !Office.context.document.setSelectedDataAsync) {
-      rej(new Error('Office image insertion is unavailable'));
-      return;
-    }
-    var opts = { coercionType: Office.CoercionType.Image };
-    if (width) opts.imageWidth = width;
-    if (height) opts.imageHeight = height;
-    Office.context.document.setSelectedDataAsync(b64, opts,
-      function (r) {
-        if (r.status === Office.AsyncResultStatus.Succeeded) res();
-        else rej(r.error || new Error('Office image insertion failed'));
-      });
+function setSelectedImage(b64, width, height, done) {
+  if (typeof Office === "undefined" || !Office.context || !Office.context.document ||
+      !Office.context.document.setSelectedDataAsync) {
+    done(new Error('Office image insertion is unavailable'));
+    return;
+  }
+  var opts = { coercionType: Office.CoercionType.Image };
+  if (width) opts.imageWidth = width;
+  if (height) opts.imageHeight = height;
+  Office.context.document.setSelectedDataAsync(b64, opts, function (r) {
+    if (r.status === Office.AsyncResultStatus.Succeeded) done(null);
+    else done(r.error || new Error('Office image insertion failed'));
   });
 }
 
-async function insertPayload(data) {
-  var editableFailed = false;
+/* Word.run يعيد كائناً له then حتى في المضيفات القديمة (office.js يوفّره)،
+   فنستعمله كما هو دون الاعتماد على Promise في المتصفح نفسه. */
+function runWord(batch, done) {
+  var result;
+  try {
+    result = Word.run(batch);
+  } catch (e) {
+    done(e);
+    return;
+  }
+  if (result && typeof result.then === 'function') {
+    result.then(function () { done(null); }, function (e) { done(e || new Error('Word.run failed')); });
+  } else {
+    done(null);
+  }
+}
+
+function insertOoxml(ooxml, done) {
+  runWord(function (ctx) {
+    var added = ctx.document.getSelection().insertOoxml(ooxml, Word.InsertLocation.replace);
+    added.select('End');
+    return ctx.sync();
+  }, done);
+}
+
+function insertPicture(data, editableFailed, done) {
+  function finishWithImage() {
+    setSelectedImage(data.pngBase64, data.width, data.height, function (err) {
+      if (err) { done(err); return; }
+      done(null, editableFailed
+        ? 'تعذّر إدراج المعادلة القابلة للتعديل، فأُدرجت صورة بدلًا منها في Word.'
+        : 'أُدرجت المعادلة صورةً في Word.');
+    });
+  }
+  if (typeof Word !== 'undefined' && Word.run) {
+    runWord(function (ctx) {
+      var pic = ctx.document.getSelection()
+        .insertInlinePictureFromBase64(data.pngBase64, Word.InsertLocation.replace);
+      if (data.width) pic.width = data.width;
+      if (data.height) pic.height = data.height;
+      return ctx.sync();
+    }, function (err) {
+      if (err) { finishWithImage(); return; }
+      done(null, editableFailed
+        ? 'تعذّر إدراج المعادلة القابلة للتعديل، فأُدرجت صورة بدلًا منها في Word.'
+        : 'أُدرجت المعادلة صورةً في Word.');
+    });
+  } else {
+    finishWithImage();
+  }
+}
+
+function insertPayload(data, done) {
   if (isPowerPoint()) {
     /* PowerPoint لا يقبل OMML: المعادلة صورة PNG على الشريحة الحالية */
-    if (!data.pngBase64) throw new Error('empty payload');
-    await setSelectedImage(data.pngBase64, data.width, data.height);
-    return 'أُدرجت المعادلة صورةً على الشريحة في PowerPoint.';
+    if (!data.pngBase64) { done(new Error('empty payload')); return; }
+    setSelectedImage(data.pngBase64, data.width, data.height, function (err) {
+      if (err) { done(err); return; }
+      done(null, 'أُدرجت المعادلة صورةً على الشريحة في PowerPoint.');
+    });
+    return;
   }
   if (data.ooxml) {
     if (typeof Word !== 'undefined' && Word.run) {
-      try {
-        try {
-          await Word.run(async function (ctx) {
-            var added = ctx.document.getSelection().insertOoxml(data.ooxml, Word.InsertLocation.replace);
-            added.select('End');
-            await ctx.sync();
-          });
-        } catch (inlineError) {
-          if (data.ooxml.indexOf('<w:body><m:oMath>') < 0) throw inlineError;
-          var wrapped = data.ooxml.replace('<w:body>', '<w:body><w:p>')
-            .replace('</w:body>', '</w:p></w:body>');
-          await Word.run(async function (ctx) {
-            var added = ctx.document.getSelection().insertOoxml(wrapped, Word.InsertLocation.replace);
-            added.select('End');
-            await ctx.sync();
-          });
+      insertOoxml(data.ooxml, function (inlineError) {
+        if (!inlineError) {
+          done(null, 'أُدرجت معادلة قابلة للتعديل في Word.');
+          return;
         }
-        return 'أُدرجت معادلة قابلة للتعديل في Word.';
-      } catch (e) { editableFailed = true; }
-    } else editableFailed = true;
-  }
-  if (!data.pngBase64) throw new Error('empty payload');
-  var inserted = false;
-  if (typeof Word !== 'undefined' && Word.run) {
-    try {
-      await Word.run(async function (ctx) {
-        var pic = ctx.document.getSelection()
-          .insertInlinePictureFromBase64(data.pngBase64, Word.InsertLocation.replace);
-        if (data.width) pic.width = data.width;
-        if (data.height) pic.height = data.height;
-        await ctx.sync();
+        if (data.ooxml.indexOf('<w:body><m:oMath>') < 0) {
+          if (!data.pngBase64) { done(new Error('empty payload')); return; }
+          insertPicture(data, true, done);
+          return;
+        }
+        var wrapped = data.ooxml.replace('<w:body>', '<w:body><w:p>')
+          .replace('</w:body>', '</w:p></w:body>');
+        insertOoxml(wrapped, function (wrappedError) {
+          if (!wrappedError) {
+            done(null, 'أُدرجت معادلة قابلة للتعديل في Word.');
+            return;
+          }
+          if (!data.pngBase64) { done(new Error('empty payload')); return; }
+          insertPicture(data, true, done);
+        });
       });
-      inserted = true;
-    } catch (e) { inserted = false; }
+      return;
+    }
+    if (!data.pngBase64) { done(new Error('empty payload')); return; }
+    insertPicture(data, true, done);
+    return;
   }
-  if (!inserted) await setSelectedImage(data.pngBase64, data.width, data.height);
-  return editableFailed
-    ? 'تعذّر إدراج المعادلة القابلة للتعديل، فأُدرجت صورة بدلًا منها في Word.'
-    : 'أُدرجت المعادلة صورةً في Word.';
+  if (!data.pngBase64) { done(new Error('empty payload')); return; }
+  insertPicture(data, false, done);
 }
 
-async function onDialogMessage(arg) {
+function onDialogMessage(arg) {
   var data = null;
-  try { data = JSON.parse(arg && arg.message || '{}'); } catch (e) {}
+  try { data = JSON.parse((arg && arg.message) || '{}'); } catch (e) {}
   if (!data || data.type !== 'math-writer-insert') return;
-  try {
-    var message = await insertPayload(data);
-    /* أخبر النافذة بالنجاح ثم أغلقها؛ إن تعذّر الرد أغلق مباشرة */
-    replyToDialog(true, message);
-    setTimeout(closeDialog, 350);
-  } catch (e) {
-    /* عند الفشل تبقى النافذة مفتوحة مع رسالة واضحة */
-    var sent = replyToDialog(false,
-      isPowerPoint() ? 'تعذّر الإدراج في PowerPoint. اختر شريحة ثم حاول مرة أخرى.' : 'تعذّر الإدراج في Word. ضع المؤشر داخل المستند ثم حاول مرة أخرى.');
-    if (!sent) {
-      /* لا قناة رد متاحة: أبقِ النافذة مفتوحة ليحاول المستخدم مجدداً */
+  insertPayload(data, function (err, message) {
+    if (!err) {
+      /* أخبر النافذة بالنجاح ثم أغلقها؛ إن تعذّر الرد أغلق مباشرة */
+      replyToDialog(true, message);
+      setTimeout(closeDialog, 350);
+    } else {
+      /* عند الفشل تبقى النافذة مفتوحة مع رسالة واضحة */
+      replyToDialog(false,
+        isPowerPoint() ? 'تعذّر الإدراج في PowerPoint. اختر شريحة ثم حاول مرة أخرى.' : 'تعذّر الإدراج في Word. ضع المؤشر داخل المستند ثم حاول مرة أخرى.');
     }
-  }
+  });
 }
 
 function onDialogEvent() {
@@ -149,6 +208,11 @@ function onDialogEvent() {
 function openMathWriter(event) {
   mathWriterEvent = event;
   var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&v=36';
+  if (typeof Office === "undefined" || !Office.context || !Office.context.ui ||
+      !Office.context.ui.displayDialogAsync) {
+    finishEvent();
+    return;
+  }
   Office.context.ui.displayDialogAsync(url,
     { height: 80, width: 80, displayInIframe: false },
     function (result) {
@@ -163,8 +227,6 @@ function openMathWriter(event) {
          حتى يبقى ملف الأوامر حياً لاستقبال رسالة الإدراج */
     });
 }
-
-/* تسجيل الدالة لزر الشريط يتم داخل Office.onReady أعلاه */
 </script>
 </head>
 <body></body>
