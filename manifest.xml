@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <!-- Production manifest candidate for Microsoft Marketplace / AppSource.
-     Before submission, ProviderName must match the Partner Center publisher name. -->
+     Before submission, ProviderName must match the Partner Center publisher name.
+     Compatibility (Microsoft requirement-set tables, checked 2026-12-28):
+     - Home-tab button + separate dialog: Office on the web; Windows Microsoft 365
+       and retail perpetual from Version 1603 (Build 6769.0000); volume-licensed
+       perpetual/LTSC only from Office 2021 (Version 1809, Build 10827.20150);
+       Mac from 15.33. DialogApi 1.1 has the same volume-licensed floor (2021).
+     - Volume-licensed Word/PowerPoint 2016 and 2019, Word/PowerPoint 2013 and
+       iPad do NOT support add-in commands or the dialog API at all: no manifest
+       can add a ribbon button there. Those clients fall back to the task pane
+       (DefaultSettings/SourceLocation below), which is the maximum possible.
+     - Do NOT declare <Requirements><Set Name="AddinCommands" MinVersion="1.1"/>
+       in VersionOverrides: the initial commands release has no requirement set,
+       and declaring 1.1 would raise the retail floor to Version 1705 and lose
+       retail 1603-1704 clients that currently get the Home button. -->
 <OfficeApp
   xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -9,7 +22,7 @@
   xsi:type="TaskPaneApp">
 
   <Id>41fc28aa-5858-4f2b-a974-eac695628e5d</Id>
-  <Version>1.0.0.9</Version>
+  <Version>1.0.0.10</Version>
   <ProviderName>أ. عبد عمار</ProviderName>
   <DefaultLocale>ar-SA</DefaultLocale>
 
