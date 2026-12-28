@@ -1368,14 +1368,20 @@ html:has(dialog[open]){overflow:hidden}
   var status=document.createElement('span');
   status.id='word-insert-status';
   status.setAttribute('aria-live','polite');
-  status.style.cssText='display:none;flex:1 0 100%;box-sizing:border-box;padding:7px 10px;border-radius:9px;background:#fff;font-weight:700;line-height:1.5';
-  if(topBtn&&topBtn.parentNode)topBtn.after(status);
+  status.style.cssText='display:none;flex:1 0 100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;background:#fff;font-weight:700;font-size:1.05rem;line-height:1.5;text-align:center';
+  /* الرسالة في رأس السبورة جنب زر الإدراج نفسه: النافذة تبقى مفتوحة بعد
+     الإدراج والمستند مخفي خلفها، فإذا كانت الرسالة أعلى الصفحة ظنّ المعلم
+     أن الضغط لم يُدرج شيئاً. هنا يراها وهو ينظر إلى الزر. */
+  var whead=document.getElementById('whead');
+  if(whead)whead.appendChild(status);
+  else if(topBtn&&topBtn.parentNode)topBtn.after(status);
   else if(btn&&btn.parentNode)btn.after(status);
   function notify(text,kind){
     status.textContent=text;
     status.style.display='block';
-    status.style.color=kind==='error'?'#9b1c1c':kind==='success'?'#14603f':'#185abd';
-    status.style.border='1px solid '+(kind==='error'?'#e5a3a3':kind==='success'?'#8fc7a8':'#9db9dd');
+    status.style.color=kind==='error'?'#9b1c1c':kind==='success'?'#0c5a36':'#185abd';
+    status.style.background=kind==='error'?'#fdecec':kind==='success'?'#dff3e6':'#e3eefb';
+    status.style.border='2px solid '+(kind==='error'?'#e5a3a3':kind==='success'?'#4caf7d':'#9db9dd');
     if(typeof say==='function')say(text);
   }
   var busy=false;
@@ -1400,6 +1406,20 @@ html:has(dialog[open]){overflow:hidden}
     if(btn)btn.disabled=false;
     if(topBtn)topBtn.disabled=false;
   }
+  /* تأكيد ظاهر على زر الإدراج نفسه لثوانٍ، لأن المستند مخفي خلف النافذة
+     الباقية مفتوحة؛ زر رأس السبورة ينسخ نص هذا الزر كل ٨٠٠ مللي ثانية. */
+  var flashTimer=null;
+  function flashInserted(){
+    if(!btn)return;
+    btn.textContent='أُدرجت ✓';
+    btn.style.background='#0f766e';
+    if(flashTimer)clearTimeout(flashTimer);
+    flashTimer=setTimeout(function(){
+      flashTimer=null;
+      btn.textContent='إدراج في '+hostName();
+      btn.style.background=isPpt?'#c43e1c':'#185abd';
+    },4000);
+  }
   function onParentMessage(arg){
     var data=null;
     try{data=JSON.parse(arg&&arg.message||'{}')}catch(e){}
@@ -1409,6 +1429,7 @@ html:has(dialog[open]){overflow:hidden}
     if(data.ok){
       imageFallbackTried=false;
       notify((data.message||('أُدرجت المعادلة في '+hostName()+'.'))+' يمكنك تعديل المعادلة وإدراج أخرى، أو إغلاق النافذة متى انتهيت.','success');
+      flashInserted();
       /* النافذة تبقى مفتوحة بعد الإدراج حتى يغلقها المعلم بنفسه */
     }else if(!imageFallbackTried){
       imageFallbackTried=true;
@@ -1457,7 +1478,7 @@ html:has(dialog[open]){overflow:hidden}
     }
   }
   function insertIntoWord(){
-    if(dialogMode){sendToParent();return}
+    if(dialogMode){imageFallbackTried=false;sendToParent();return}
     if(busy)return;
     if(typeof root==='undefined'||!root.length){notify('اكتب معادلة أولًا، ثم اضغط زر الإدراج في '+hostName()+'.','error');return}
     busy=true;
@@ -1482,7 +1503,7 @@ html:has(dialog[open]){overflow:hidden}
         if(!b64)throw new Error('Equation image export is empty');
       }catch(e){fail();return}
       function success(){
-        notify(editableFailed?'تعذّر إدراج المعادلة القابلة للتعديل، فأُدرجت صورة بدلًا منها في Word.':'أُدرجت المعادلة صورةً في Word.','success');
+        notify(editableFailed?'تعذّر إدراج المعادلة القابلة للتعديل، فأُدرجت صورة بدلًا منها في Word.':'أُدرجت المعادلة صورةً في Word.','success');flashInserted();
         done();
       }
       function viaSelected(){
@@ -1504,7 +1525,7 @@ html:has(dialog[open]){overflow:hidden}
         var pb=pc.toDataURL('image/png').split(',')[1];
         if(!pb)throw new Error('Equation image export is empty');
         setSelectedImage(pb,pc.width/3*0.75,pc.height/3*0.75).then(function(){
-          notify('أُدرجت المعادلة صورةً على الشريحة في PowerPoint.','success');
+          notify('أُدرجت المعادلة صورةً على الشريحة في PowerPoint.','success');flashInserted();
           done();
         },fail);
       }catch(e){fail()}
@@ -1516,7 +1537,7 @@ html:has(dialog[open]){overflow:hidden}
         try{xml=window.proExport.ooxml()}catch(e){xml=''}
         if(!xml){editableFailed=true;imageInsert();return}
         function editableSuccess(){
-          notify('أُدرجت معادلة قابلة للتعديل في Word.','success');
+          notify('أُدرجت معادلة قابلة للتعديل في Word.','success');flashInserted();
           done();
         }
         try{
@@ -1614,7 +1635,7 @@ bar.innerHTML='<b>شكل الكتابة:</b>';
  b.onclick=function(){font=x[1];window.kmStyle=x[2];bar.querySelectorAll('button').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});document.fonts.load(F(30),'س').then(draw,draw);b.blur()};
  bar.appendChild(b);
 });
-var wi=document.createElement('button');wi.type='button';wi.textContent='إدراج في Word';wi.style.cssText='background:#185abd;color:#fff;border-color:#11417f';wi.onclick=function(){var b=document.getElementById('word-insert');if(b&&b.style.display!=='none')b.click();else if(window.wordEquationButton)window.wordEquationButton.click()};wi.style.display='none';var wh=document.getElementById('whead');if(wh)wh.appendChild(wi);setInterval(function(){var b=document.getElementById('word-insert');wi.style.display=(b&&b.style.display!=='none')?'':'none';if(b){wi.textContent=b.textContent;wi.style.background=b.style.background||'#185abd'}},800);
+var wi=document.createElement('button');wi.type='button';wi.textContent='إدراج في Word';wi.style.cssText='background:#185abd;color:#fff;border-color:#11417f';wi.onclick=function(){var b=document.getElementById('word-insert');if(b&&b.style.display!=='none')b.click();else if(window.wordEquationButton)window.wordEquationButton.click()};wi.style.display='none';var wh=document.getElementById('whead');if(wh){var st=document.getElementById('word-insert-status');if(st&&st.parentNode===wh)wh.insertBefore(wi,st);else wh.appendChild(wi)}setInterval(function(){var b=document.getElementById('word-insert');wi.style.display=(b&&b.style.display!=='none')?'':'none';if(b){wi.textContent=b.textContent;wi.style.background=b.style.background||'#185abd';wi.disabled=!!b.disabled}},800);
 if(work)work.before(bar);
 })();
 </script>

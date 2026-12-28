@@ -103,6 +103,24 @@ function insertOoxml(ooxml, done) {
   }, done);
 }
 
+/* بديل ثالث قبل الصورة: إدراج OOXML عبر setSelectedDataAsync، ينفع إذا
+   رفض Word.run الحزمة أو لم يتوفر في المضيف. */
+function insertOoxmlViaSelected(ooxml, done) {
+  if (typeof Office === "undefined" || !Office.context || !Office.context.document ||
+      !Office.context.document.setSelectedDataAsync || !Office.CoercionType) {
+    done(new Error('Office OOXML insertion is unavailable'));
+    return;
+  }
+  try {
+    Office.context.document.setSelectedDataAsync(ooxml,
+      { coercionType: Office.CoercionType.Ooxml },
+      function (r) {
+        if (r.status === Office.AsyncResultStatus.Succeeded) done(null);
+        else done(r.error || new Error('Office OOXML insertion failed'));
+      });
+  } catch (e) { done(e); }
+}
+
 function insertPicture(data, editableFailed, done) {
   function finishWithImage() {
     setSelectedImage(data.pngBase64, data.width, data.height, function (err) {
@@ -147,9 +165,21 @@ function insertPayload(data, done) {
           done(null, 'أُدرجت معادلة قابلة للتعديل في Word.');
           return;
         }
-        if (data.ooxml.indexOf('<w:body><m:oMath>') < 0) {
+        function pictureOrFail() {
           if (!data.pngBase64) { done(new Error('empty payload')); return; }
           insertPicture(data, true, done);
+        }
+        function viaSelectedOrPicture() {
+          insertOoxmlViaSelected(data.ooxml, function (selError) {
+            if (!selError) {
+              done(null, 'أُدرجت معادلة قابلة للتعديل في Word.');
+              return;
+            }
+            pictureOrFail();
+          });
+        }
+        if (data.ooxml.indexOf('<w:body><m:oMath>') < 0) {
+          viaSelectedOrPicture();
           return;
         }
         var wrapped = data.ooxml.replace('<w:body>', '<w:body><w:p>')
@@ -159,14 +189,19 @@ function insertPayload(data, done) {
             done(null, 'أُدرجت معادلة قابلة للتعديل في Word.');
             return;
           }
-          if (!data.pngBase64) { done(new Error('empty payload')); return; }
-          insertPicture(data, true, done);
+          viaSelectedOrPicture();
         });
       });
       return;
     }
-    if (!data.pngBase64) { done(new Error('empty payload')); return; }
-    insertPicture(data, true, done);
+    insertOoxmlViaSelected(data.ooxml, function (selError) {
+      if (!selError) {
+        done(null, 'أُدرجت معادلة قابلة للتعديل في Word.');
+        return;
+      }
+      if (!data.pngBase64) { done(new Error('empty payload')); return; }
+      insertPicture(data, true, done);
+    });
     return;
   }
   if (!data.pngBase64) { done(new Error('empty payload')); return; }
@@ -177,6 +212,7 @@ function onDialogMessage(arg) {
   var data = null;
   try { data = JSON.parse((arg && arg.message) || '{}'); } catch (e) {}
   if (!data || data.type !== 'math-writer-insert') return;
+  try {
   insertPayload(data, function (err, message) {
     if (!err) {
       /* أخبر النافذة بالنجاح وأبقها مفتوحة: المعلم يدرج معادلات كثيرة
@@ -192,6 +228,11 @@ function onDialogMessage(arg) {
         isPowerPoint() ? 'تعذّر الإدراج في PowerPoint. اختر شريحة ثم حاول مرة أخرى.' : 'تعذّر الإدراج في Word. ضع المؤشر داخل المستند ثم حاول مرة أخرى.');
     }
   });
+  } catch (e) {
+    /* لا تترك النافذة بلا رد أبداً: بلا رد يبدو الضغط وكأنه لم يفعل شيئاً */
+    replyToDialog(false,
+      isPowerPoint() ? 'تعذّر الإدراج في PowerPoint. اختر شريحة ثم حاول مرة أخرى.' : 'تعذّر الإدراج في Word. ضع المؤشر داخل المستند ثم حاول مرة أخرى.');
+  }
 }
 
 function onDialogEvent() {
@@ -202,7 +243,7 @@ function onDialogEvent() {
 
 function openMathWriter(event) {
   mathWriterEvent = event;
-  var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&lang=ar&v=38';
+  var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&lang=ar&v=39';
   if (typeof Office === "undefined" || !Office.context || !Office.context.ui ||
       !Office.context.ui.displayDialogAsync) {
     finishEvent();
