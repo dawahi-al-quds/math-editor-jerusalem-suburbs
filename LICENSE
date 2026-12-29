@@ -1,23 +1,19 @@
-MIT License
+خطّاط الرياضيات — Math Writer
+© 2026 Abd Ammar (أ. عبد عمار). All rights reserved. جميع الحقوق محفوظة.
 
-Copyright (c) 2026 الإشراف التربوي للرياضيات - ضواحي القدس
+This software, its source code, design, name, texts, templates and
+documentation are the exclusive property of Abd Ammar.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+No part of this work may be copied, modified, distributed, sublicensed,
+sold, or used to create derivative works, in whole or in part, without
+prior written permission from the owner.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Using the application through its official links and stores is permitted
+for personal and classroom educational use only. This permission does
+not transfer any ownership or intellectual-property rights.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-Embedded libraries: html2canvas (MIT), jsPDF (MIT).
+هذا البرنامج وكوده وتصميمه واسمه ونصوصه وقوالبه ملكية حصرية
+للأستاذ عبد عمار. يُمنع النسخ أو التعديل أو التوزيع أو البيع أو
+إنشاء أعمال مشتقة دون إذن خطي مسبق من المالك. يُسمح باستخدام
+التطبيق من روابطه ومتاجره الرسمية للاستخدام الشخصي والتعليمي
+داخل الغرفة الصفية فقط، دون نقل أي حق من حقوق الملكية.
