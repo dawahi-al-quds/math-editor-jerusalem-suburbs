@@ -7,7 +7,7 @@
 <title>خطّاط الرياضيات — أ. عبد عمار</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5c46">
-<meta name="km-version" content="45">
+<meta name="km-version" content="46">
 <script>
 /* تحديث ذاتي: إذا وصل المعلم نسخة قديمة من الكاش (Wef/المتجر) وكانت
    النسخة على الرابط أحدث، تُعاد الصفحة مرة واحدة برقم النسخة الجديد.
@@ -16,7 +16,7 @@
 (function(){
   try{
     if(location.protocol!=="http:"&&location.protocol!=="https:")return;
-    var cur=45;
+    var cur=46;
     var x=new XMLHttpRequest();
     x.open("GET",location.pathname+"?kmcheck="+new Date().getTime(),true);
     x.onreadystatechange=function(){
@@ -487,7 +487,7 @@ if(oldEngine){
 <ol id="sheet"></ol>
 <p contenteditable="true">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق</p>
 <div class="no"><h2>معادلاتي</h2><div class="keys"><button class="wide main" id="keep">احفظ المعادلة</button><label class="wide">لون الصورة <input type="color" id="color" value="#000000"></label></div><div id="mine"></div></div>
-<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٤٥</footer>
+<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٤٦</footer>
 </main>
 <script>
 var $=function(id){return (document.getElementById(id));},cv=$('c');
@@ -1209,7 +1209,7 @@ var el=function(n,x){return ('<m:'+n+'>'+x+'</m:'+n+'>');},val=function(n,v){ret
 var BLANK=function(){return (run('\u200b'));};
 /* قوسا الفترات في الاتجاه العربي كما يرسمهما المحرّر: o[0] على اليمين وo[1] على اليسار */
 var rtlEnds=function(o){return (Array.isArray(o)?[{r:'(',i:']',s:'['}[o[1]],{r:')',i:'[',s:']'}[o[0]]]:o==='{'?['','}']:ends(o));};
-var delim=function(l,r,body,small){return (el('d',el('dPr',val('begChr',l)+val('endChr',r)+val('shp','ctr')+(small?val('grow','0'):''))+el('e',body)));}; /* shp ctr: المحتوى في منتصف القوس في Word */
+var delim=function(l,r,body,small){return (el('d',el('dPr',val('begChr',l)+val('endChr',r)+(small?val('grow','0'):'')+val('shp','ctr'))+el('e',body)));}; /* shp ctr: المحتوى في منتصف القوس في Word */
 var tallNodes=function(a){return a.some(function(n){return n.t==='frac'||n.t==='sqrt'||n.t==='big'||n.t==='grid'||(n.s&&n.s.some(tallNodes))})};
 function ommlNode(n){var s=n.s;
   if(n.t==='x'){var v=mirror(conv(plainSet(n.v)));if(v==='أ')return glyphRun('أ');if(v==='أب')return ltr?glyphRun('أ')+run('ب'):run('ب')+glyphRun('أ');if(!ltr&&FLIP.has(v))return glyphRun(v);return run('∧∨'.includes(v)?' '+v+' ':v)}
@@ -1823,8 +1823,8 @@ search.oninput=render;render();
 window.khattatLibraryCounts=DATA.reduce(function(a,x){a[x[0]]=(a[x[0]]||0)+1;return a},{});
 })();
 </script>
-<script src="en.js?v=45"></script>
-<script src="pro.js?v=45"></script>
+<script src="en.js?v=46"></script>
+<script src="pro.js?v=46"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){return (navigator.serviceWorker.register('sw.js').catch(function(){}));});
