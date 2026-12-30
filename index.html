@@ -7,7 +7,7 @@
 <title>خطّاط الرياضيات — أ. عبد عمار</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5c46">
-<meta name="km-version" content="56">
+<meta name="km-version" content="57">
 <script>
 /* تحديث ذاتي: إذا وصل المعلم نسخة قديمة من الكاش (Wef/المتجر) وكانت
    النسخة على الرابط أحدث، تُعاد الصفحة مرة واحدة برقم النسخة الجديد.
@@ -16,7 +16,7 @@
 (function(){
   try{
     if(location.protocol!=="http:"&&location.protocol!=="https:")return;
-    var cur=56;
+    var cur=57;
     var x=new XMLHttpRequest();
     x.open("GET",location.pathname+"?kmcheck="+new Date().getTime(),true);
     x.onreadystatechange=function(){
@@ -652,7 +652,7 @@ function node(n,z){
  var __d85=k,__a86=__spread(__d85),p=__a86[0],q=__a86[1];
  if(n.t==='frac'){var w=Math.max(p.w,q.w)+10,m=z*.3;return{w:w,a:m+p.a+p.d+4,d:q.a+q.d+4-m,draw:function(c,x,y,e){line(c,[[x,y-m],[x+w,y-m]]);p.draw(c,x+(w-p.w)/2,y-m-p.d-4,e);q.draw(c,x+(w-q.w)/2,y-m+q.a+4,e)}}}
  if(n.t==='sup'||n.t==='sub'){var u=n.t==='sup'?(prime?-z*.34:-z*.3):z*.16;return{w:p.w,a:Math.max(0,p.a-u),d:Math.max(0,p.d+u),draw:function(c,x,y,e){p.draw(c,x,y+u,e)}}}
- if(n.t==='sqrt'){var pad=Math.max(4,z*.14),h=Math.max(z*.62,(p.a+p.d)*.42),a=p.a+Math.max(7,z*.22),d=p.d+2,W=p.w+pad*2+h;return{w:W,a:a,d:d,draw:function(c,x,y,e){var r=x+p.w+pad*2,top=y-a+2,M=function(v){return (ltr?2*x+W-v:v);};c.save();c.lineWidth=Math.max(1.8,z*.055);c.lineJoin='round';c.lineCap='round';line(c,[[x+1,top],[r,top],[r+h*.34,y+d-1],[r+h*.68,y-z*.16],[r+h,y-z*.24]].map(function(qq){return ([M(qq[0]),qq[1]]);}));c.restore();p.draw(c,ltr?x+h+pad:x+pad,y,e);if(q)q.draw(c,ltr?x+2:r+h*.12,y-z*.34-q.d,e)}}}
+ if(n.t==='sqrt'){var pad=Math.max(4,z*.14),iw=q?Math.max(q.w,z*.3)+z*.1:0,clr=Math.max(6,z*.18),a=p.a+clr+(q?q.a+z*.08:0),d=p.d+2,hh=Math.max(z*.52,Math.min(z*1.5,(p.a+clr+d)*.55)),W=p.w+pad*2+hh+iw;return{w:W,a:a,d:d,draw:function(c,x,y,e){var top=y-p.a-clr,bot=y+d-1,HH=bot-top,hx=ltr?x+iw:x+W-iw-hh,A=[ltr?hx:hx+hh,top+HH*.35],V=[ltr?hx+hh*.3:hx+hh*.7,bot],B=[ltr?hx+hh:hx,top],be=ltr?x+W-1:x+1;c.save();c.lineWidth=Math.max(1.8,z*.055);c.lineJoin='round';c.lineCap='round';line(c,[A,V,B,[be,top]]);c.restore();p.draw(c,ltr?x+iw+hh+pad:x+pad,y,e);if(q)q.draw(c,ltr?x:x+W-q.w,top-z*.06,e)}}}
  /* big operators: ∑ ∫ mirrored, نها */
  var o=n.o,lim=o==='نها'||o==='lim';g.font=F(lim?z:z*1.5);var ow=g.measureText(o).width,w=Math.max(ow,p.w,q?q.w:0)+4;
  var top=lim?z*.8:z*1.2,bot=lim?z*.25:z*.45;
@@ -1220,10 +1220,10 @@ var delim=function(l,r,body){return (el('d',el('dPr',val('begChr',l)+val('endChr
 function ommlNode(n){var s=n.s;
   if(n.t==='x'){var v=mirror(conv(plainSet(n.v)));if(v==='أ')return glyphRun('أ');if(v==='أب')return ltr?glyphRun('أ')+run('ب'):run('ب')+glyphRun('أ');if(!ltr&&FLIP.has(v))return glyphRun(v);return run('∧∨'.includes(v)?' '+v+' ':v)}
   if(n.t==='frac')return el('f',el('num',ommlA(s[0]))+el('den',ommlA(s[1])));
-  if(n.t==='sqrt'){if(ltr)return el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0])));
-   var body=el('bar',el('barPr',val('pos','top'))+el('e',ommlA(s[0])+run('\u00a0',1,false,-Math.round(+$('wsize').value*7),0)));
-   var glyph=s[1]?el('sSup',el('e',glyphRun('√'))+el('sup',ommlA(s[1]))):glyphRun('√');
-   return body+glyph}
+  /* الجذر في وورد عنصر رياضي حقيقي (m:rad) لا شريطًا فوق المحتوى وصورة √ بجانبه:
+     هكذا يمكن للمعلم أن يكتب داخل الجذر في وورد، ويتمدد الراديكال مع المحتوى،
+     ويدعم الجذر النوني (m:deg) بدل حشر الدليل داخل الشريط. */
+  if(n.t==='sqrt')return el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0])));
   if(n.t==='over'){var b=el('e',ommlA(s[0]));
    if(n.o===0||n.o==='u')return el('bar',el('barPr',val('pos',n.o===0?'top':'bot'))+b);
    if(n.o in ACC)return el('acc',el('accPr',val('chr',{1:ltr?'\u20d7':'\u20d6',2:'\u033f',3:'\u20e1',a:'\u0311','^':'\u0302','~':'\u0303','.':'\u0307','..':'\u0308'}[n.o]))+b);
@@ -1829,8 +1829,8 @@ search.oninput=render;render();
 window.khattatLibraryCounts=DATA.reduce(function(a,x){a[x[0]]=(a[x[0]]||0)+1;return a},{});
 })();
 </script>
-<script src="en.js?v=56"></script>
-<script src="pro.js?v=56"></script>
+<script src="en.js?v=57"></script>
+<script src="pro.js?v=57"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){return (navigator.serviceWorker.register('sw.js').catch(function(){}));});
