@@ -95,10 +95,18 @@ function runWord(batch, done) {
   }
 }
 
-function insertOoxml(ooxml, done) {
+function insertOoxml(ooxml, done, wrapped) {
   runWord(function (ctx) {
     var added = ctx.document.getSelection().insertOoxml(ooxml, Word.InsertLocation.replace);
-    added.select('End');
+    /* المؤشر بعد الصيغة وخارجها على يسارها (نهاية النطاق منطقياً في RTL،
+       وبعد المسافة RTL الملحقة بالمعادلة) ليكمل المعلم كتابة السؤال
+       نصاً عادياً مباشرة، لا داخل المعادلة ولا على يمينها. في البديل
+       المغلّف بفقرة نأخذ نهاية محتوى الفقرة لا ما بعد علامتها. */
+    if (wrapped && added.paragraphs && added.paragraphs.getFirst) {
+      added.paragraphs.getFirst().getRange('End').select('End');
+    } else {
+      added.select('End');
+    }
     return ctx.sync();
   }, done);
 }
@@ -136,6 +144,7 @@ function insertPicture(data, editableFailed, done) {
         .insertInlinePictureFromBase64(data.pngBase64, Word.InsertLocation.replace);
       if (data.width) pic.width = data.width;
       if (data.height) pic.height = data.height;
+      if (pic.select) pic.select('End');
       return ctx.sync();
     }, function (err) {
       if (err) { finishWithImage(); return; }
@@ -190,7 +199,7 @@ function insertPayload(data, done) {
             return;
           }
           viaSelectedOrPicture();
-        });
+        }, true);
       });
       return;
     }
@@ -251,7 +260,7 @@ function onDialogEvent() {
 
 function openMathWriter(event) {
   mathWriterEvent = event;
-  var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&lang=ar&v=46';
+  var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&lang=ar&v=47';
   if (typeof Office === "undefined" || !Office.context || !Office.context.ui ||
       !Office.context.ui.displayDialogAsync) {
     finishEvent();
