@@ -4,7 +4,7 @@
    تحديث ذاكرة الكاش القديمة: اسم الخزانة الجديد يمحو كل خزائن الأجيال السابقة
    عند التنشيط، وعملاء الصفحة يُستولون فوراً (clients.claim + skipWaiting)،
    فلا يبقى أحد عالقاً على نسخة قديمة من عامل خدمة سابق. */
-var C = 'math-writer-v31';
+var C = 'math-writer-v32';
 var CORE = ['./', 'index.html', 'commands.html', 'word-addin.html',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'en.js', 'pro.js'];
 
