@@ -22,7 +22,7 @@
   xsi:type="TaskPaneApp">
 
   <Id>41fc28aa-5858-4f2b-a974-eac695628e5d</Id>
-  <Version>1.0.0.22</Version>
+  <Version>1.0.0.23</Version>
   <ProviderName>أ. عبد عمار</ProviderName>
   <DefaultLocale>ar-SA</DefaultLocale>
 
@@ -135,7 +135,7 @@
         <bt:Image id="Icon.80" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/icon-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Commands.Url" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/commands.html?v=48"/>
+        <bt:Url id="Commands.Url" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/commands.html?v=49"/>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/support.html"/>
       </bt:Urls>
       <bt:ShortStrings>
