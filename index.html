@@ -7,7 +7,7 @@
 <title>خطّاط الرياضيات — أ. عبد عمار</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5c46">
-<meta name="km-version" content="51">
+<meta name="km-version" content="52">
 <script>
 /* تحديث ذاتي: إذا وصل المعلم نسخة قديمة من الكاش (Wef/المتجر) وكانت
    النسخة على الرابط أحدث، تُعاد الصفحة مرة واحدة برقم النسخة الجديد.
@@ -16,7 +16,7 @@
 (function(){
   try{
     if(location.protocol!=="http:"&&location.protocol!=="https:")return;
-    var cur=51;
+    var cur=52;
     var x=new XMLHttpRequest();
     x.open("GET",location.pathname+"?kmcheck="+new Date().getTime(),true);
     x.onreadystatechange=function(){
@@ -487,7 +487,7 @@ if(oldEngine){
 <ol id="sheet"></ol>
 <p contenteditable="true">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق</p>
 <div class="no"><h2>معادلاتي</h2><div class="keys"><button class="wide main" id="keep">احفظ المعادلة</button><label class="wide">لون الصورة <input type="color" id="color" value="#000000"></label></div><div id="mine"></div></div>
-<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٥١</footer>
+<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٥٢</footer>
 </main>
 <script>
 var $=function(id){return (document.getElementById(id));},cv=$('c');
@@ -1205,6 +1205,34 @@ var glyphRun=function(v,hF,dropF){var g=GLYPH_IMG[v];if(!g)return mirroredRun(v)
  +'<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rIdGlyph'+g.id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
  +'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic>'
  +'</a:graphicData></a:graphic></wp:inline></w:drawing></m:r>'};
+/* الجذر العربي في Word: لا توجد خاصية OMML تقلب علامة m:rad لليمين، وWord لا يطبّق rtlm
+   على الجذر، ففصل الخط عن العلامة في كل محاولات m:bar+صورة. الحل: الجذر كله
+   (العلامة والخط والمجذور) صورة واحدة متصلة مرسومة بنفس رسم السبورة داخل المعادلة؛
+   باقي المعادلة يبقى نصًا قابلًا للتحرير، وداخل الجذر وحده لا يُحرَّر في Word. */
+var dynGlyphs=[];
+var rootRun=function(n){
+ var z=120,m=node(n,z),pad=8,k=3;
+ var cv=document.createElement('canvas');
+ cv.width=Math.ceil((m.w+pad*2)*k);cv.height=Math.ceil((m.a+m.d+pad*2)*k);
+ var c=cv.getContext('2d');c.scale(k,k);
+ var col=($('color')&&$('color').value)||'#000000';
+ c.fillStyle=c.strokeStyle=col;c.lineWidth=2.2;
+ m.draw(c,pad,m.a+pad,false);
+ var b64=cv.toDataURL('image/png').split(',')[1]||'';
+ var id=200+dynGlyphs.length,name='root-'+dynGlyphs.length;
+ dynGlyphs.push({id:id,name:name,b64:b64});
+ var W=+$('wsize').value*(scriptTight?.72:1);
+ var hPt=W*(m.a+m.d+pad*2)/z,wPt=W*(m.w+pad*2)/z,dropPt=W*(m.d+pad)/z;
+ var h=Math.round(hPt*12700),w=Math.round(wPt*12700);
+ var pos=dropPt?'<w:position w:val="'+(-Math.round(dropPt*2))+'"/>':'';
+ return '<m:r><m:rPr><m:nor/></m:rPr><w:rPr>'+pos+'<w:sz w:val="'+Math.round(W*2)+'"/><w:szCs w:val="'+Math.round(W*2)+'"/></w:rPr>'
+ +'<w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">'
+ +'<wp:extent cx="'+w+'" cy="'+h+'"/><wp:docPr id="'+id+'" name="'+name+'.png" descr="جذر"/>'
+ +'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+ +'<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="'+name+'.png"/><pic:cNvPicPr/></pic:nvPicPr>'
+ +'<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rIdGlyph'+id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+ +'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic>'
+ +'</a:graphicData></a:graphic></wp:inline></w:drawing></m:r>'};
 var el=function(n,x){return ('<m:'+n+'>'+x+'</m:'+n+'>');},val=function(n,v){return ('<m:'+n+' m:val="'+esc(v)+'"/>');};
 var BLANK=function(){return (run('\u200b'));};
 /* قوسا الفترات في الاتجاه العربي كما يرسمهما المحرّر: o[0] على اليمين وo[1] على اليسار */
@@ -1214,12 +1242,7 @@ function ommlNode(n){var s=n.s;
   if(n.t==='x'){var v=mirror(conv(plainSet(n.v)));if(v==='أ')return glyphRun('أ');if(v==='أب')return ltr?glyphRun('أ')+run('ب'):run('ب')+glyphRun('أ');if(!ltr&&FLIP.has(v))return glyphRun(v);return run('∧∨'.includes(v)?' '+v+' ':v)}
   if(n.t==='frac')return el('f',el('num',ommlA(s[0]))+el('den',ommlA(s[1])));
   if(n.t==='sqrt'){if(ltr)return el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0])));
-   var mm=measure(s[0],100),asc=mm.a/100,desc=mm.d/100,W=+$('wsize').value;
-   var hF=(asc+.2+desc*.7)/1.35,dropF=(desc*.7)/1.35;
-   var ext=run('\u00a0\u00a0',1,false,-Math.round(W*3));
-   var body=el('bar',el('barPr',val('pos','top'))+el('e',ommlA(s[0])+ext));
-   var glyph=s[1]?el('sSup',el('e',glyphRun('√',hF,dropF))+el('sup',ommlA(s[1]))):glyphRun('√',hF,dropF);
-   return body+glyph}
+   return rootRun(n)}
   if(n.t==='over'){var b=el('e',ommlA(s[0]));
    if(n.o===0||n.o==='u')return el('bar',el('barPr',val('pos',n.o===0?'top':'bot'))+b);
    if(n.o in ACC)return el('acc',el('accPr',val('chr',{1:ltr?'\u20d7':'\u20d6',2:'\u033f',3:'\u20e1',a:'\u0311','^':'\u0302','~':'\u0303','.':'\u0307','..':'\u0308'}[n.o]))+b);
@@ -1314,9 +1337,10 @@ var paragraph=function(){var x=fragment();return x.startsWith('<m:oMath>')?'<w:p
 function ooxml(){var part=function(n,t,x){return ('<pkg:part pkg:name="'+n+'" pkg:contentType="application/vnd.openxmlformats-'+t+'+xml"><pkg:xmlData>'+x+'</pkg:xmlData></pkg:part>');};
  var bin=function(n,b){return ('<pkg:part pkg:name="'+n+'" pkg:contentType="image/png"><pkg:binaryData>'+b+'</pkg:binaryData></pkg:part>');};
  var isHeader=root.map(function(n){return (n.v||'');}).join(' ').includes('دولة فلسطين');
- usedGlyphs.clear();var body=fragment();
+ usedGlyphs.clear();dynGlyphs=[];var body=fragment();
  var rels=[],media=[];
  if(isHeader){rels.push('<Relationship Id="rIdEmblem" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/emblem.png"/>');media.push(bin('/word/media/emblem.png','iVBORw0KGgoAAAANSUhEUgAAAF4AAABgCAMAAACjfDWBAAABgFBMVEX////+/v79/f38/Pz7+/v6+vr5+fn4+Pj39/f29vb19fX09PTz8/Py8vLx8fHw8PDv7+/u7u7t7e3s7Ozr6+vq6urp6eno6Ojn5+fm5ubl5eXk5OTj4+Ph4eHg4ODf39/d3d3b29va2trZ2dnY2NjX19fW1tbV1dXU1NTT09PS0tLQ0NDPz8/Ozs7Nzc3MzMzLy8vKysrJycnHx8fGxsbFxcXExMTDw8PBwcHAwMC/v7++vr68vLy7u7u6urq5ubm4uLi2tra0tLSzs7OysrKxsbGwsLCvr6+srKyrq6uoqKinp6empqakpKSioqKgoKCcnJyYmJiVlZWSkpKPj4+Li4uJiYmGhoaDg4OBgYF9fX13d3d0dHRubm5oaGhiYmJcXFxWVlZPT09HR0dCQkI+Pj45OTk0NDQxMTEvLy8sLCwqKionJyclJSUgICAbGxsYGBgWFhYTExMREREQEBAODg4LCwsKCgoJCQkGBgYFBQUEBAQDAwMCAgIBAQEAAABOH5Y+AAASzElEQVR42q1aB0Nay9ad02gigopYUMSCiA1BERVQEKUoXWwISBEVe8FIOWf++ttz0Nz7Ijfve+8LMQmBOWv2rL12mZkg9F+9KIqiafhNiS+aQn/yRVGI/jsmTf9JbIru7uY4Tj67ZltzLi8sGKQM9SfhVcYROYu06evXWu25mo3bZBQiv/7MS7oWsMyuOu3zwfLz44WzS+JZ5/4YPIUU7oj3qArIpqFVmxo+MoY1iEZ/yMEUI5dy2sQ9rgWJhyUM1R0bJ5z9KfJphkFs6O15E7Esy7AUd2Al5PwxfIZmWe3l9RhIkmVAlhtehv5j5pMZWJrNlvtFlTI0Wowq/pzx7UiiYpku1A5bZI53/Vl4ikZb+6wYBfDWFOtC1J/NC5TLKU4FnkDT0f8PPNUp6zD+JfIXfMegqZiy47D/EzZht50a/5bFKEVwCihiIHOyaDrW/b9aTxGsb/AUGgj2U6BPUCSNpvcV/7vxYrhT6N+UTVEzgR6JjKM5uUyKZgLS/x6ecPKFSX2S9Ek3vHXsWobNfWhwamIITYRkP7mnvoZS6PPnN/KAP7mesYlhiWj+X2WDkm57vdZ9E7L6PStIH+n5qXvqr/TzH9CB1y7tjCscCkVcBmU7mMQSSIMW/W6fPTKOVkPugLQ/MoQ+56Zp+BIpRk2TY72s+AT1T4HPKJY8Xs+Cvkc5uOzdsWpI0mXEUoi4rVXH+rKrC1m8U7sjisj4F4kwCTe6seXdgdV557rpf8ZneuzOUSXTnqtrdGt3Xk21yzdDjQXGV5eW5xAa9+o881Rwvu0RMFcx7g6t62UsI+lbdK0NcZ0KvQjTs7rESkdYxBCWKMSOre+Ype0ve/0L+vVx2wxCI5ERhw05PEybcnYuGFoZouEZ8i/O4DAyNNPRreywQaXP5dUsye8MsVpu2PRZB7oQki/PKcybatsUQgMxnWUVDYd6yTOaxS2nQUm1AwWNBvoojdUopTqKRtKjNBVw2RBdJ5RShEW6y7AZizpM65tSzmtSeI0U0uzrRg8GKcccJZ/YTCRmOVET4CKVZu3+TIP6tJ0qAQ1cso5LHhcmyzdOAs8gmvQbVJ/FsZsJcMZdlTqsR5AbRqVRD1qIu/yBzXGF2F0R6y352NJjvTDdWTtkxvlL3MQXkyV8tU2JiiT5heRf6cSmbSfYp48bEFInzKpYbNCbdk9I27oUlbVVwWeLDxiXjJ9u+DVgkbyAGwIuzpcwLg9xsk/Ng6fAtv4ld8TnSyxq1JbEtifpX/YY6HY3KOZ/ynmL8fnyPW7hoonqQA58oq5gQcCl2QLG91NWKBhQVKnPH1iGZkTTNebes2l0erVEKiEfMmLnCWoayGEeZy1VoYWbx4juCD9wheGVNxQxvtHvXx/1IpZm0M8cJLpQo5W3g5hkfYINS2Nj+QkCf6avCC0B59gOygcQ0z2MqafGLjG+Hjtqvmc1xLyf0Um1O1exFhCtUCJ7MFH87UGfarXwsazIt3hc6vueeEhsO5+xgN/9ljtBuLOctYRmbkBEpETjabHfkbBfeVRknmVQ9/Ebvu5z1zA+RoWWwOPrkc7wezWAf9vYe+Xx7WIW8/xHZpITnU61rUeUft6o+OysyA8It+u8LuCK2v2G8Qm6aLQwvh1HHZRDoeA7wL+4440mvprM4Vbz/aq89zPpI0Y5Ordmt1v0XUj0NVEOZz56ArVUNDs/MD5D+SaBN36HJ1EVqQN8zXMAJpSGLshKis83NjFpIkaqm9/cml8OrphW3YtDck6MJUn4+rQA8FfqrRq4FuUEXugITyw8FuD16gzXWzgnuwA3P2bu8Z0fCNDObThdc/oRf/n1KmE0WDY25if13ag/W3tPXAh14UbnfBWAe2BUIOSgDvCACBY/maP1JhhSAPj7xA3Gj6FRq3XRYjItJIpPAsavxaRlcMrpWJrT+F5xLU2sf5hxvgjwUBa3uUcdolZVJlFV1UXqPJ+mijDVbfQaxpddNutO+rxwC+LAoGv8Xr04iq5NzUyfNfF7+gI+e9ncfIOwYr7gO6W07hIg4kp3rN4UTiQgflyN3mDh/fjg2HvyTKZutXihxfNNjOtXx3uuZVjuD4CHSUK+N0gnY2Sqf4CnlGAwjyvKdKMpHOnugJzr6B3Gz67QU94aLr4J9QbfavJE2m+FWLJ84ShCmBwS+I+k74XH1flcoyW6tkPUfpJT7gf3fwRnnmAp1cNHjN8868/vBas2WcVCE2KNmB63nd41S9YCCC0JFuP64foTDx7YfoWn7jrDj9yIKaengIXnpbkXMvDsFVy7Z38Q3iv7A+azaqMFRFymF/bLH3yz7LwA69O5Bi/UU1N3JA8uPoEyn+YRRX937cIjWM8fsyCFuzHLE6ykcvaB8ZXX+SA0+Ze8DU3mP/DToXbs7AmDukrrEBv1TOYHJKrkQAWD2XYC8WO7U9SiLbKyxqEMXFDV2V54oXl+0gD4I6gUdZjs/kStPiz46J0KOEFoNHOW01fMXyTB642kCtLs3fjCE7Ew3qnDRn6Sclop7SVZ5jbkkMbJWQO3SmfrOdwgqbB+JqO7keEK801Yzseheb+KcTH6BCMTUIrwnQHgASPRoVej0K6o69TCvYAfV2I/wIsnIOxaOuI5bTSbAg+pYgAGrj7DTK2W8BRY3ABLigdPkPzOei5+C0+J1oMdyV2g5cGWroO1x2D9YygRTbzxdQJfHoTnlh4FvgkSutqw2cpQNgG+JVSM+Z/wQqIjOZAwMf6IB2uCcDt90iJl7byJH92bkeAdkA+KvhyEErX4zDdbfAMX11YXAf4y9gyJ5mYm92/WdyhWyQZ89erfrfHCpfYUwoeEDH5y9vv2SiQaRXgazYO1PEyes1smgZxylBShKzNYXx2dI67FqU4pjckR2T9ava+CkJefAruPcQi0JwfrCGc+WqAIAg/6fRZa8HpNLw6OgBrLkacv+Mcl0wOMwulO8IoCgb81gj5b5/Qp4N1HoLa/uJHpIAD1EX/CE+vBuUXPgmpYhH+Gx65mAb62NwmyIFWrA3xviaScG13glRcybAbeV8OQBx4dqH/PRrI/8DxE4J+BGv4lujJFfVlP4IHHepJ8IOC8rAM80TOssj8Kksz2ZIHrmzj0RpUR1O3dTL4D4Z/WgyubuGD0TCH9FeGewFeAHIh4YIAEe38H+KUH0G+roDqDzHWoAWfi62PIaCXtmCuZcBfJ3G3un6A81RLTcbdqisCHH4jTjefw/TGXJ9bfDHWAdxAF8OdKaIjevGPXYEYBWgx865qdXj3a9j3AfJ/WQytWsLvdK0Yv9JSXPmAQVwbTTQJ/Qay/GewAv0FcxB9D1sePZvM9bvLnJ1D+awcKmrIn5s7rrZ/KwQ871kWZrDsKaeTaXSLkaMIfbXhwUgd4hFaIwJpHkJuEB+MsYSpz1oDS7oP0yoZT2xetn7p/ObL7euFtDCLlfvcCDL5U7kFQivDCb+D5E6UIvw6JpJ7JQu14gV6cRr5CxF3BlWHAXHp5Pl2KRHugQUvUYaWxHIjxesgPKz0B7oWO3CMEfVYLtw77IJQeTEf1VquZyUBmfHYjjupLHGV8gcrlMCSFueszszUU6mIRd/QEdSAFIuM/9rxQGs657D/AUyj6AbTVAuPgqYf5DFAP8LD4jzCUto24xnboc+8qoaeVucKu0anwGI30J+UGX0tlIYHy+16oKgVpSmwyBztktCMScA9zIAzh0ZoB6n8cZ2BwNYSo/rQd0cH8yZqUk3YPrqXWWJnDIUWWWL4JiQnIaTZCBL6s8r+TDgA632/4GdHp+uVXgX8wn4NBtWgW1y8WrXqJI7eA0MRZoZQ6PcnlYoeTiOpe16Nld/KVfwF4ga+Htn+APHXrpCTdGzvk+4zo9GHbGy+Uh88hih52S43zAWSIuFdPPFRvxBUs5h/vq5fTtjnYEO3sGzzWvvP351SOcB/0fvD4ahDggWH/9/67HXD3Bhv0Q3kptFvCXSKfliBamopwk66Z2KluNZt8rV5eTmg2h5EmdZ5NqmnFxVM8C8GOYwFS9Ydc78CnkPquHCixpAUcsUF3n+/OAzlPoUE5Q6NBj47SRBPxGBu4SLzcXl5PI2vMGA3qfD4Zg4znqYIgNPiY5/0LXuA7wBuuSQt4qYIBODdegtarrEewOUf2SYSG89GV1Gy2mHy5Kb2ElMHTo4tlZNjoQiwasEAaa9X3jPeg/uHNd+gTO8Ebb0nSylP7UIiy85BYxb0zTavSQZaZPtQNFavvJQJfv0r6dPpDCzUY1yOapZEXtpvNiBwK482IqwbWC8nv8JN3pJpk0RFu4OzCNS4tiDsc2WY8NUF5txF72sDldK2ar+GCDoLQjKbO3Bzsrli0eQ0ViiP7yRFPDUKlk/UTJPEJWXRO4C2VymT7WGE2NDjpMoWCNDI+4MvMR/XkEZd0SB2NmVxOp0VKNrxovtJKKUoEfusd0lQn15JdpwDWw54K50aTdnHPjCQ7cxyzEjTtmrtWn3DlAl/Fqrioky1HTk6B/ZgWifyslcPQvuOqfqPWVs63sIJtIc/zJ2wOqkmclSBxS4vke2MUZ1ulljMByBDXRXwVvm5lDYGEyhmWUD1x8RifYZkRTT9wf28ZuAFN8Ie/Wk+hQyL79wCVwy8ZjXiUQPbJ0uAMJfW70ETa7H3GN0XhKnbVOpsIepV2K6Llgen2aRUsQAtqeFxmSZXjv7uWOiHUv6yi7HtKgcTNPGGH9TppxrlJqd2GuQd8W8KPxzdCTr9s7Vq0UWxP0NA+B4QNrpzU8ij0v6DM8+8N+ClJOW8rKJKUI4YWz6LIPnxqT4M2XKjXZQy94KsSfs9VccVo2ZaYgxJkioiHeeKZPrVY+MCnKtjxQVhyneAhVc4hJTD5ecVGMpHctrOcPDH7Y+Y8zxfBtuItfg3YEgbn4ZDRPUFIFEfDUpWJmwTIE2puUfYtH5+S5j7fTZFDNEJ7++KLRoZju/k4sReIPeAfOQJfhZ4+lgyepOynAUJLe2dGbjyQY5YrkHax3P2twzwB6rJammXEQxBWv+aY0fdwCGl8/TLHsGTqosm/F24hQ1dxs3mm3Tg2KOPb5NGe0TENjGPIASBNp1vQR1z2UL+c1kP/8XzUBzazYBCjXNqYtYciId/K0o6vd2BXj2SFZuul8AzWX4I2Ml12N40mJ1QG24bPv+f1mmWfx6O6U2heKt/gDbcPMSnZcoGTWNBKF0KSnmHT4mbiQKeyTquSsKm/P4Nd+UUOdsaFQbsFqSPp0LZ3cUCm6DF6J79OfqhUDV/pfj1SH72IMOLBGDkS5lYskEza576KqRlLJH1Ugh7zaruMX+PZj2fhIRBOzHiiGwYlR4v7tAn/AN1WBGJT77cDv4aVRCcRnUkEKel3HoV7xWlphpH027Yclsn9o/Klce/mbC6XXgoknVtpjx26HobjGCJyS1DdPpsHG5n4sfJXYdJtrROBqdYCPiDeppXTJKP0miYYkb/p861uo9oXl4uKlWgs2s9GWzq0cZKeGVK2A4ycztDf97XiysCc8d0lDUdxJl8k6LKMjvkOdoMj4qkfWouOoH7vcDuQVOu7rimJRGuYXtlNBMcmXRGvlmLof76KFleG9H4jLIKlKU5tXN+IHAf1CoNTB/Yzaqe1i1ZvLoJcWdXojkU6mT7wxSOBjekRGVDea3GqaQmL2lfenS5NCLpzWExn4sUD1CrvCoRj8thts6+vWeQMw/atbLvta75galmxmPSZ9N0Sqi16lrV7pAzzmYQ6LoBGlrAOugbiUiIhGmlC/umZlVmTbdUxISWkUtLRmXmTrntkye/Tik5jJRIWigpHDe7rRav+8X6DouVrsTHEtjOD6Gntrt8pyrhn+PO8VzqghJzBqOdG2zomZlA0NHBTa8Ogo99dntBIYo2OkPNypo0PDuFY0VmzPrl4kk7JIqFuDnTGsNTX5RbJJexKcJBjmN9eNxF1ur2caNNXKiRxJpcibdSo7JUDDZTr2NZHkkA7PYmhClqw+Hs/by1+e++LBgITZNVs22gyhVI33KfqdscTcXKogIYCW27DX/8noq1FdWAStef77b0VsDITGPgKBfH4nB0YVJhCTs9pJhu1O5yrW4njwmn/F3ibDW5zVyHeJ/4enQzglnywL1MzX5+xJtvMauwgeZ5Ipg+TkXD8MJneU7I/bxkoVj21E9O3a9BvrG9f9QKDxlVfMOxzzo71dUlBaX1LLteGN7GmlHYppDQjV8nYT1cptCOmVX9432cbEC/Rfw9PQqstF0YxtrC5Fwr6AwHH5NiUcVDVt6j+a6BM1jU0s7SxexA7CGzZzKPk8oemf7kk/a5L0UvEQWw7Gw8MjZlXPTu+UDi4Cxtck8lsmjFZNyOJaDgSDa2b9T09Mka8N/iS0X8ipy1H5rOWk8VIVUrt0KDJGwiE98P7+weQ6vT64T6F5OvG80vDf4P/F3U6YI9kxuhsAAAAAElFTkSuQmCC'))}
+ dynGlyphs.forEach(function(g){rels.push('<Relationship Id="rIdGlyph'+g.id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/'+g.name+'.png"/>');media.push(bin('/word/media/'+g.name+'.png',g.b64))});
  usedGlyphs.forEach(function(v){var g=GLYPH_IMG[v];rels.push('<Relationship Id="rIdGlyph'+g.id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/'+g.name+'.png"/>');media.push(bin('/word/media/'+g.name+'.png',g.b64))});
  var extra=(rels.length?part('/word/_rels/document.xml.rels','package.relationships','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels.join('')+'</Relationships>'):'')+media.join('');
  return '<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">'+extra
@@ -1826,8 +1850,8 @@ search.oninput=render;render();
 window.khattatLibraryCounts=DATA.reduce(function(a,x){a[x[0]]=(a[x[0]]||0)+1;return a},{});
 })();
 </script>
-<script src="en.js?v=51"></script>
-<script src="pro.js?v=51"></script>
+<script src="en.js?v=52"></script>
+<script src="pro.js?v=52"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){return (navigator.serviceWorker.register('sw.js').catch(function(){}));});
