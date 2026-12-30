@@ -7,7 +7,7 @@
 <title>خطّاط الرياضيات — أ. عبد عمار</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5c46">
-<meta name="km-version" content="55">
+<meta name="km-version" content="56">
 <script>
 /* تحديث ذاتي: إذا وصل المعلم نسخة قديمة من الكاش (Wef/المتجر) وكانت
    النسخة على الرابط أحدث، تُعاد الصفحة مرة واحدة برقم النسخة الجديد.
@@ -16,7 +16,7 @@
 (function(){
   try{
     if(location.protocol!=="http:"&&location.protocol!=="https:")return;
-    var cur=55;
+    var cur=56;
     var x=new XMLHttpRequest();
     x.open("GET",location.pathname+"?kmcheck="+new Date().getTime(),true);
     x.onreadystatechange=function(){
@@ -36,7 +36,7 @@
 </script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="محرر معادلات رياضية عربي من اليمين إلى اليسار. يكتب المستخدم الكسور والجذور والأسس والنهايات ويحفظ المعادلة صورة أو يجمعها في ورقة عمل. لوحة خضراء بأزرار لمس.">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo&family=Tajawal&family=Scheherazade+New&family=Aref+Ruqaa&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo&family=Tajawal&family=Scheherazade+New&family=Aref+Ruqaa&family=Noto+Naskh+Arabic:wght@400;700&family=Lateef&family=Harmattan&family=Markazi+Text&family=Mirza&family=Noto+Kufi+Arabic&family=Reem+Kufi&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f6f7f8;--card:#fff;--ink:#14241d;--line:#c5d3cb;--board:#1f5c46;--chalk:#fff;--mark:#1e5fbf;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#101815;--card:#1a2621;--ink:#e8f0eb;--line:#33473d}}
@@ -487,7 +487,7 @@ if(oldEngine){
 <ol id="sheet"></ol>
 <p contenteditable="true">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق</p>
 <div class="no"><h2>معادلاتي</h2><div class="keys"><button class="wide main" id="keep">احفظ المعادلة</button><label class="wide">لون الصورة <input type="color" id="color" value="#000000"></label></div><div id="mine"></div></div>
-<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٥٥</footer>
+<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٥٦</footer>
 </main>
 <script>
 var $=function(id){return (document.getElementById(id));},cv=$('c');
@@ -652,7 +652,7 @@ function node(n,z){
  var __d85=k,__a86=__spread(__d85),p=__a86[0],q=__a86[1];
  if(n.t==='frac'){var w=Math.max(p.w,q.w)+10,m=z*.3;return{w:w,a:m+p.a+p.d+4,d:q.a+q.d+4-m,draw:function(c,x,y,e){line(c,[[x,y-m],[x+w,y-m]]);p.draw(c,x+(w-p.w)/2,y-m-p.d-4,e);q.draw(c,x+(w-q.w)/2,y-m+q.a+4,e)}}}
  if(n.t==='sup'||n.t==='sub'){var u=n.t==='sup'?(prime?-z*.34:-z*.3):z*.16;return{w:p.w,a:Math.max(0,p.a-u),d:Math.max(0,p.d+u),draw:function(c,x,y,e){p.draw(c,x,y+u,e)}}}
- if(n.t==='sqrt'){var h=z*.55,a=p.a+6,d=p.d;return{w:p.w+h+4,a:a,d:d,draw:function(c,x,y,e){var r=x+p.w+4,W=p.w+h+4,M=function(v){return (ltr?2*x+W-v:v);};line(c,[[x,y-a+2],[r,y-a+2],[r+h*.45,y+d],[r+h*.75,y-z*.2],[r+h,y-z*.25]].map(function(__p77){var __a78=__spread(__p77),u=__a78[0],v=__a78[1];return ([M(u),v]);}));p.draw(c,ltr?x+h+2:x+2,y,e);if(q)q.draw(c,ltr?x:x+p.w+4+h*.5,y-z*.45-q.d,e)}}}
+ if(n.t==='sqrt'){var pad=Math.max(4,z*.14),h=Math.max(z*.62,(p.a+p.d)*.42),a=p.a+Math.max(7,z*.22),d=p.d+2,W=p.w+pad*2+h;return{w:W,a:a,d:d,draw:function(c,x,y,e){var r=x+p.w+pad*2,top=y-a+2,M=function(v){return (ltr?2*x+W-v:v);};c.save();c.lineWidth=Math.max(1.8,z*.055);c.lineJoin='round';c.lineCap='round';line(c,[[x+1,top],[r,top],[r+h*.34,y+d-1],[r+h*.68,y-z*.16],[r+h,y-z*.24]].map(function(qq){return ([M(qq[0]),qq[1]]);}));c.restore();p.draw(c,ltr?x+h+pad:x+pad,y,e);if(q)q.draw(c,ltr?x+2:r+h*.12,y-z*.34-q.d,e)}}}
  /* big operators: ∑ ∫ mirrored, نها */
  var o=n.o,lim=o==='نها'||o==='lim';g.font=F(lim?z:z*1.5);var ow=g.measureText(o).width,w=Math.max(ow,p.w,q?q.w:0)+4;
  var top=lim?z*.8:z*1.2,bot=lim?z*.25:z*.45;
@@ -1100,7 +1100,7 @@ P.splice(19,0,['المتجهات','أ⃗',[Q([vec('')],'متجه'),Q([vec('أ')]
 window.kmPalettes=P;
 var clone=function(x){return (JSON.parse(JSON.stringify(x)));};
 var fill=function(ns){return (ns.forEach(function(n){return ((n.s||[]).forEach(function(s){if(!s.length)s.push(T('▫'));else fill(s)}));}));};
-function icon(it){var ns=clone(it.q||[it.n]).filter(function(n){return (n.v!=='');});fill(ns);if(ns[0]&&(ns[0].t==='sup'||ns[0].t==='sub'))ns.unshift(T('س'));var m=measure(ns,22),c=E('canvas'),W=Math.ceil(m.w)+4,H=Math.ceil(m.a+m.d)+6;c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';var x=c.getContext('2d');x.scale(2,2);x.fillStyle=x.strokeStyle='#10213f';x.lineWidth=1.4;m.draw(x,2,3+m.a,false);return c}
+function icon(it){var ns=clone(it.q||[it.n]).filter(function(n){return (n.v!=='');});fill(ns);if(ns[0]&&(ns[0].t==='sup'||ns[0].t==='sub'))ns.unshift(T('س'));var m=measure(ns,ns[0]&&ns[0].t==='sqrt'?30:22),c=E('canvas'),W=Math.ceil(m.w)+4,H=Math.ceil(m.a+m.d)+6;c.width=W*2;c.height=H*2;c.style.width=W+'px';c.style.height=H+'px';var x=c.getContext('2d');x.scale(2,2);x.fillStyle=x.strokeStyle='#10213f';x.lineWidth=ns[0]&&ns[0].t==='sqrt'?2:1.4;m.draw(x,2,3+m.a,false);return c}
 var fav=[],adding=false;try{fav=JSON.parse(localStorage.getItem('fav'));if(!Array.isArray(fav))fav=[];fav=fav.filter(function(x){return (x&&typeof x==='object');})}catch(e){fav=[]}
 var keep=function(){try{localStorage.setItem('fav',JSON.stringify(fav))}catch(e){}};
 function use(it){if(adding){fav.push(it);keep();adding=false;drawFav();return say('أُضيف إلى رموزي المفضلة.')}
@@ -1112,7 +1112,14 @@ var fmt=E('div','prow');pro.append(fmt);
 var act=function(label,title,fn,cls){var b=E('button',cls,label);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.onclick=function(){b.blur();fn()};fmt.append(b);return b};
 var seg=E('span','seg');fmt.append(seg);
 [['١٢٣',0],['123','0123456789'],['۱۲۳','۰۱۲۳۴۵۶۷۸۹']].forEach(function(__p138,i){var __a139=__spread(__p138),n=__a139[0],d=__a139[1];var b=E('button','',n);b.type='button';b.setAttribute('aria-pressed',!i);b.onclick=function(){digits=d;__spread(seg.children).forEach(function(x){return (x.setAttribute('aria-pressed',x===b));});draw()};seg.append(b)});
-var fs=E('select');fs.setAttribute('aria-label','الخط');['Amiri','Cairo','Tajawal','Scheherazade New','Aref Ruqaa'].forEach(function(n){return (fs.add(new Option('الخط: '+n,n)));});fs.onchange=function(){font=fs.value;draw();document.fonts.load(F(30),'س').then(draw,draw)};fmt.append(fs);
+var fs=E('select');fs.setAttribute('aria-label','الخط');fs.title='الخط';
+var fontGroups=[['خطوط الرياضيات',[['خط وديع المقري','Wadih Al-Maqri'],['خط المزيري (مات تايب)','Al-Maziri'],['خط مطر (أحمد شكري)','Matar'],['خط زياد فلمبان','Ziad Falamiban'],['خط رموز الرياضيات العربية','Arabic Math Symbols'],['+ حمّل خطًا رياضيًا من جهازي','__upload']]],['خطوط عربية',[['أميري','Amiri'],['شهرزاد','Scheherazade New'],['نوتو نسخ','Noto Naskh Arabic'],['لطيف','Lateef'],['هرمطان','Harmattan'],['مركزي','Markazi Text'],['ميرزا','Mirza'],['عارف رقعة','Aref Ruqaa'],['ثابت ديكوتايب','Thabit DecoType'],['نوتو كوفي','Noto Kufi Arabic'],['ريم كوفي','Reem Kufi'],['القاهرة','Cairo'],['تجوال','Tajawal']]]];
+fontGroups.forEach(function(gr){var og=document.createElement('optgroup');og.label=gr[0];gr[1].forEach(function(n){og.appendChild(new Option(n[0],n[1]))});fs.appendChild(og)});
+fs.value='Amiri';
+var fontFile=E('input');fontFile.type='file';fontFile.accept='.ttf,.otf,.woff,.woff2,font/*';fontFile.style.display='none';fmt.append(fontFile);
+var prevFont='Amiri';
+fontFile.onchange=function(){var f=fontFile.files&&fontFile.files[0];if(!f){fs.value=prevFont;return}var name='خطي: '+f.name.replace(/\.[^.]+$/,'');f.arrayBuffer().then(function(buf){return new FontFace(name,buf).load()}).then(function(ff){document.fonts.add(ff);fs.add(new Option(name,name));fs.value=name;font=name;prevFont=name;draw();say('حُمّل الخط: '+name)}).catch(function(){fs.value=prevFont;say('تعذّر تحميل هذا الخط.')})};
+fs.onchange=function(){if(fs.value==='__upload'){fontFile.click();return}font=fs.value;prevFont=font;draw();if(document.fonts&&document.fonts.load)document.fonts.load(F(30),'س').then(draw,draw)};fmt.append(fs);
 var zoom=function(d){return (function(){$('size').value=+$('size').value+d;draw()});};
 act('أ▲','تكبير المعادلة',zoom(3));act('أ▼','تصغير المعادلة',zoom(-3));
 var al=E('span','seg');fmt.append(al);[['⇥','محاذاة يمين','flex-end'],['↔','توسيط','center'],['⇤','محاذاة يسار','flex-start']].forEach(function(__p136){var __a137=__spread(__p136),i=__a137[0],t=__a137[1],v=__a137[2];var b=E('button','',i);b.type='button';b.title=t;b.setAttribute('aria-label',t);b.onclick=function(){cv.style.margin=v==='center'?'auto':v==='flex-end'?'auto 0 auto auto':'auto auto auto 0'};al.append(b)});
@@ -1214,7 +1221,7 @@ function ommlNode(n){var s=n.s;
   if(n.t==='x'){var v=mirror(conv(plainSet(n.v)));if(v==='أ')return glyphRun('أ');if(v==='أب')return ltr?glyphRun('أ')+run('ب'):run('ب')+glyphRun('أ');if(!ltr&&FLIP.has(v))return glyphRun(v);return run('∧∨'.includes(v)?' '+v+' ':v)}
   if(n.t==='frac')return el('f',el('num',ommlA(s[0]))+el('den',ommlA(s[1])));
   if(n.t==='sqrt'){if(ltr)return el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0])));
-   var body=el('bar',el('barPr',val('pos','top'))+el('e',ommlA(s[0])));
+   var body=el('bar',el('barPr',val('pos','top'))+el('e',ommlA(s[0])+run('\u00a0',1,false,-Math.round(+$('wsize').value*7),0)));
    var glyph=s[1]?el('sSup',el('e',glyphRun('√'))+el('sup',ommlA(s[1]))):glyphRun('√');
    return body+glyph}
   if(n.t==='over'){var b=el('e',ommlA(s[0]));
@@ -1822,8 +1829,8 @@ search.oninput=render;render();
 window.khattatLibraryCounts=DATA.reduce(function(a,x){a[x[0]]=(a[x[0]]||0)+1;return a},{});
 })();
 </script>
-<script src="en.js?v=55"></script>
-<script src="pro.js?v=55"></script>
+<script src="en.js?v=56"></script>
+<script src="pro.js?v=56"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){return (navigator.serviceWorker.register('sw.js').catch(function(){}));});
