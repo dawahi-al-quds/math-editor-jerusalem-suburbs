@@ -7,7 +7,7 @@
 <title>خطّاط الرياضيات — أ. عبد عمار</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5c46">
-<meta name="km-version" content="52">
+<meta name="km-version" content="53">
 <script>
 /* تحديث ذاتي: إذا وصل المعلم نسخة قديمة من الكاش (Wef/المتجر) وكانت
    النسخة على الرابط أحدث، تُعاد الصفحة مرة واحدة برقم النسخة الجديد.
@@ -16,7 +16,7 @@
 (function(){
   try{
     if(location.protocol!=="http:"&&location.protocol!=="https:")return;
-    var cur=52;
+    var cur=53;
     var x=new XMLHttpRequest();
     x.open("GET",location.pathname+"?kmcheck="+new Date().getTime(),true);
     x.onreadystatechange=function(){
@@ -487,7 +487,7 @@ if(oldEngine){
 <ol id="sheet"></ol>
 <p contenteditable="true">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق</p>
 <div class="no"><h2>معادلاتي</h2><div class="keys"><button class="wide main" id="keep">احفظ المعادلة</button><label class="wide">لون الصورة <input type="color" id="color" value="#000000"></label></div><div id="mine"></div></div>
-<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٥٢</footer>
+<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٥٣</footer>
 </main>
 <script>
 var $=function(id){return (document.getElementById(id));},cv=$('c');
@@ -1185,7 +1185,7 @@ var tight=function(x,kind,factor){if(kind===undefined)kind='sup';if(factor===und
  try{return x()}finally{scriptTight=k1;scriptPos=k2}};
 var logBase=function(a){var k1=scriptTight,k2=scriptPos;scriptTight=0;scriptPos=Math.round($('wsize').value*.35);
  try{return ommlA(a)}finally{scriptTight=k1;scriptPos=k2}};
-var run=function(v,scale,mirrorGlyph,spacing,pos){if(scale===undefined)scale=1;if(mirrorGlyph===undefined)mirrorGlyph=false;if(spacing===undefined)spacing=null;if(pos===undefined)pos=null;if(spacing===null)spacing=Math.round(scriptTight/Math.max(1,__spread(v).length));if(pos===null)pos=scriptPos;var ar=ARABIC.test(v),sz=Math.round(2*$('wsize').value*scale),st=window.kmStyle==='700'?'<w:b/><w:bCs/>':window.kmStyle==='italic'?'<w:i/><w:iCs/>':'';return'<m:r><m:rPr>'+(ar||mirrorGlyph?'<m:nor/>':'<m:sty m:val="p"/>')+'</m:rPr><w:rPr>'+(mirrorGlyph?'<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/>':ar?'<w:rFonts w:cs="Arial"/>':'')+st+(spacing?'<w:spacing w:val="'+spacing+'"/>':'')+(pos?'<w:position w:val="'+pos+'"/>':'')+'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>'+(mirrorGlyph?'<w:rtl/><w:cs/><w:lang w:bidi="ar-SA"/>':'')+'</w:rPr><m:t xml:space="preserve">'+esc(mirrorGlyph?'\u200f'+v+'\u200f':ar&&!ltr?'\u200e'+v+'\u200e':v)+'</m:t></m:r>'};
+var run=function(v,scale,mirrorGlyph,spacing,pos){if(scale===undefined)scale=1;if(mirrorGlyph===undefined)mirrorGlyph=false;if(spacing===undefined)spacing=null;if(pos===undefined)pos=null;if(spacing===null)spacing=Math.round(scriptTight/Math.max(1,__spread(v).length));if(pos===null)pos=scriptPos;var ar=ARABIC.test(v),sz=Math.round(2*$('wsize').value*scale),st=window.kmStyle==='700'?'<w:b/><w:bCs/>':window.kmStyle==='italic'?'<w:i/><w:iCs/>':'';return'<m:r><m:rPr>'+(ar||mirrorGlyph?'<m:nor/>':'<m:sty m:val="p"/>')+'</m:rPr><w:rPr>'+(mirrorGlyph?'<w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/>':ar?'<w:rFonts w:cs="Arial"/>':'')+st+(spacing?'<w:spacing w:val="'+spacing+'"/>':'')+(pos?'<w:position w:val="'+pos+'"/>':'')+'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>'+((mirrorGlyph||(ar&&!ltr))?'<w:rtl/><w:cs/><w:lang w:bidi="ar-SA"/>':'')+'</w:rPr><m:t xml:space="preserve">'+esc(mirrorGlyph?'\u200f'+v+'\u200f':ar&&!ltr?'\u200e'+v+'\u200e':v)+'</m:t></m:r>'};
 /* ∑ ∫ √ في Word: نص عادي بخط Cambria Math واتجاه عربي ولغة عربية وعلامتا RLM،
    حتى يفعّل Word خاصية rtlm فيرسم الرمز معكوسًا كما على السبورة */
 var mirroredRun=function(v){return (run(v,1.35,true));};
@@ -1205,34 +1205,8 @@ var glyphRun=function(v,hF,dropF){var g=GLYPH_IMG[v];if(!g)return mirroredRun(v)
  +'<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rIdGlyph'+g.id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
  +'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic>'
  +'</a:graphicData></a:graphic></wp:inline></w:drawing></m:r>'};
-/* الجذر العربي في Word: لا توجد خاصية OMML تقلب علامة m:rad لليمين، وWord لا يطبّق rtlm
-   على الجذر، ففصل الخط عن العلامة في كل محاولات m:bar+صورة. الحل: الجذر كله
-   (العلامة والخط والمجذور) صورة واحدة متصلة مرسومة بنفس رسم السبورة داخل المعادلة؛
-   باقي المعادلة يبقى نصًا قابلًا للتحرير، وداخل الجذر وحده لا يُحرَّر في Word. */
+/* الجذر في Word بنية OMML أصلية m:rad قابلة للتحرير داخل Word، لا صورة. */
 var dynGlyphs=[];
-var rootRun=function(n){
- var z=120,m=node(n,z),pad=8,k=3;
- var cv=document.createElement('canvas');
- cv.width=Math.ceil((m.w+pad*2)*k);cv.height=Math.ceil((m.a+m.d+pad*2)*k);
- var c=cv.getContext('2d');c.scale(k,k);
- var col=($('color')&&$('color').value)||'#000000';
- c.fillStyle=c.strokeStyle=col;c.lineWidth=2.2;
- m.draw(c,pad,m.a+pad,false);
- var b64=cv.toDataURL('image/png').split(',')[1]||'';
- var id=200+dynGlyphs.length,name='root-'+dynGlyphs.length;
- dynGlyphs.push({id:id,name:name,b64:b64});
- var W=+$('wsize').value*(scriptTight?.72:1);
- var hPt=W*(m.a+m.d+pad*2)/z,wPt=W*(m.w+pad*2)/z,dropPt=W*(m.d+pad)/z;
- var h=Math.round(hPt*12700),w=Math.round(wPt*12700);
- var pos=dropPt?'<w:position w:val="'+(-Math.round(dropPt*2))+'"/>':'';
- return '<m:r><m:rPr><m:nor/></m:rPr><w:rPr>'+pos+'<w:sz w:val="'+Math.round(W*2)+'"/><w:szCs w:val="'+Math.round(W*2)+'"/></w:rPr>'
- +'<w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">'
- +'<wp:extent cx="'+w+'" cy="'+h+'"/><wp:docPr id="'+id+'" name="'+name+'.png" descr="جذر"/>'
- +'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
- +'<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="'+name+'.png"/><pic:cNvPicPr/></pic:nvPicPr>'
- +'<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rIdGlyph'+id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
- +'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+h+'"/></a:xfrm><a:prstGeom prst="rect"/></pic:spPr></pic:pic>'
- +'</a:graphicData></a:graphic></wp:inline></w:drawing></m:r>'};
 var el=function(n,x){return ('<m:'+n+'>'+x+'</m:'+n+'>');},val=function(n,v){return ('<m:'+n+' m:val="'+esc(v)+'"/>');};
 var BLANK=function(){return (run('\u200b'));};
 /* قوسا الفترات في الاتجاه العربي كما يرسمهما المحرّر: o[0] على اليمين وo[1] على اليسار */
@@ -1241,8 +1215,8 @@ var delim=function(l,r,body){return (el('d',el('dPr',val('begChr',l)+val('endChr
 function ommlNode(n){var s=n.s;
   if(n.t==='x'){var v=mirror(conv(plainSet(n.v)));if(v==='أ')return glyphRun('أ');if(v==='أب')return ltr?glyphRun('أ')+run('ب'):run('ب')+glyphRun('أ');if(!ltr&&FLIP.has(v))return glyphRun(v);return run('∧∨'.includes(v)?' '+v+' ':v)}
   if(n.t==='frac')return el('f',el('num',ommlA(s[0]))+el('den',ommlA(s[1])));
-  if(n.t==='sqrt'){if(ltr)return el('rad',(s[1]?'':el('radPr',val('degHide','1')))+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0])));
-   return rootRun(n)}
+  if(n.t==='sqrt'){var radCtrl=ltr?'':'<m:ctrlPr><w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Cambria Math"/><w:rtl/><w:cs/><w:lang w:bidi="ar-SA"/></w:rPr></m:ctrlPr>';
+   return el('rad',el('radPr',(s[1]?'':val('degHide','1'))+radCtrl)+el('deg',s[1]?ommlA(s[1]):'')+el('e',ommlA(s[0])))}
   if(n.t==='over'){var b=el('e',ommlA(s[0]));
    if(n.o===0||n.o==='u')return el('bar',el('barPr',val('pos',n.o===0?'top':'bot'))+b);
    if(n.o in ACC)return el('acc',el('accPr',val('chr',{1:ltr?'\u20d7':'\u20d6',2:'\u033f',3:'\u20e1',a:'\u0311','^':'\u0302','~':'\u0303','.':'\u0307','..':'\u0308'}[n.o]))+b);
@@ -1297,8 +1271,8 @@ function mixedRuns(nodes){
    if((n.t==='sup'||n.t==='sub')&&text.length)group.push({t:'x',v:text.pop()});
    flush();group.push(n);
    while(i+1<nodes.length&&(nodes[i+1].s||mathToken(nodes[i+1])))group.push(nodes[++i]);
-   out+='<m:oMath>'+ommlA(group)+'</m:oMath>'+wordRun(' ');
-  }else if(n.v==='أ'||n.v==='أب'){flush();out+='<m:oMath>'+ommlA([n])+'</m:oMath>'+wordRun(' ')}
+   out+='<m:oMath>'+mathPr()+ommlA(group)+'</m:oMath>'+wordRun(' ');
+  }else if(n.v==='أ'||n.v==='أب'){flush();out+='<m:oMath>'+mathPr()+ommlA([n])+'</m:oMath>'+wordRun(' ')}
   else text.push(plainSet(n.v));
  }
  flush();return out;
@@ -1325,15 +1299,16 @@ function headerParagraph(lines){
  return '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6"/><w:left w:val="single" w:sz="6"/><w:bottom w:val="single" w:sz="6"/><w:right w:val="single" w:sz="6"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid><w:tr>'+left+center+right+'</w:tr><w:tr><w:tc><w:tcPr><w:gridSpan w:val="3"/></w:tcPr><w:p><w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>'+wordRun(title,28,true)+'</w:p></w:tc></w:tr></w:tbl>';
 }
 /* المسافة RTL بعد المعادلة تخرج المؤشر منها إلى يسارها ليكمل المعلم كتابة السؤال نصاً عادياً */
+var mathPr=function(){return ltr?'':'<m:mathPr><m:mathFont m:val="Cambria Math"/><m:brkBin m:val="before"/><m:brkBinSub m:val="--"/><m:dispDef m:val="1"/><m:defJc m:val="right"/><m:wrapRight m:val="1"/><m:rtl m:val="1"/></m:mathPr>'};
 var fragment=function(){
  var lines=splitLines(root),texts=lines.map(lineText).filter(Boolean),txt=texts.join('\n');
  if((txt.includes('دولة فلسطين')&&txt.includes('بسم الله'))||(txt.includes('مديرية التربية والتعليم')&&txt.includes('المبحث')))return headerParagraph(texts);
  if(/ضع دائرة|أكمل الفراغ|صح أو خطأ|ضع إشارة|جد قيمة|سؤال مقالي/.test(txt)){
   return lines.filter(function(nodes){return (lineText(nodes)||nodes.some(function(n){return (n.s);}));}).map(function(nodes){return ('<w:p><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr>'+mixedRuns(nodes)+'</w:p>');}).join('');
  }
- return '<m:oMath>'+ommlA(root)+'</m:oMath>'+wordRun(' ');
+ return '<m:oMath>'+mathPr()+ommlA(root)+'</m:oMath>'+wordRun(' ');
 };
-var paragraph=function(){var x=fragment();return x.startsWith('<m:oMath>')?'<w:p>'+x+'</w:p>':x};
+var paragraph=function(){var x=fragment();return x.startsWith('<m:oMath>')?'<w:p>'+(ltr?'':'<w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr>')+x+'</w:p>':x};
 function ooxml(){var part=function(n,t,x){return ('<pkg:part pkg:name="'+n+'" pkg:contentType="application/vnd.openxmlformats-'+t+'+xml"><pkg:xmlData>'+x+'</pkg:xmlData></pkg:part>');};
  var bin=function(n,b){return ('<pkg:part pkg:name="'+n+'" pkg:contentType="image/png"><pkg:binaryData>'+b+'</pkg:binaryData></pkg:part>');};
  var isHeader=root.map(function(n){return (n.v||'');}).join(' ').includes('دولة فلسطين');
@@ -1850,8 +1825,8 @@ search.oninput=render;render();
 window.khattatLibraryCounts=DATA.reduce(function(a,x){a[x[0]]=(a[x[0]]||0)+1;return a},{});
 })();
 </script>
-<script src="en.js?v=52"></script>
-<script src="pro.js?v=52"></script>
+<script src="en.js?v=53"></script>
+<script src="pro.js?v=53"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){return (navigator.serviceWorker.register('sw.js').catch(function(){}));});
