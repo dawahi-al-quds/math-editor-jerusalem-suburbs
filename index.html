@@ -631,6 +631,7 @@ function measure(row,z){
   else{i=node(n,z);i.idx=k;i.span=1;
    i.gap=prime?-z*.32:script?-z*.18:z*.1}
   if(script&&!ltr&&it.length)attach(it[it.length-1],i,z,prime);
+  var pv=row[i.idx-1];if(script&&!prime&&pv&&(pv.t==='grid'||(pv.t==='x'&&(pv.v===')'||pv.v==='أ'))))i.gap=z*.02;
   it.push(i)}
  if(!it.length)it.push({w:z*.7,a:z*.6,d:z*.2,empty:1,idx:0,span:0,gap:z*.1,draw:function(){}});
  var w=it.reduce(function(s,i){return (s+i.w+i.gap);},0),a=Math.max.apply(Math,__spread(it.map(function(i){return (i.a);}))),d=Math.max.apply(Math,__spread(it.map(function(i){return (i.d);})));
@@ -644,7 +645,7 @@ function measure(row,z){
 /* رموز تُعكس في الاتجاه العربي كما في Word تمامًا، وتُرسم ltr حتى لا يعكسها
    المتصفح مرة ثانية بحسب الخط البديل؛ والمجموع والتكامل والجذر تُقلب يدويًا */
 var SWAP={'<':'>','>':'<','≤':'≥','≥':'≤','≪':'≫','≫':'≪','⊂':'⊃','⊃':'⊂','⊆':'⊇','⊇':'⊆','⊄':'⊅','⊅':'⊄','∈':'∋','∋':'∈','∉':'∌','∌':'∉','(' :')',')':'(','[':']',']':'[','{':'}','}':'{','⟨':'⟩','⟩':'⟨','⌊':'⌋','⌋':'⌊','⌈':'⌉','⌉':'⌈'};
-var FLIP=__set(['∑','∫','∮','∬','√']);
+var FLIP=__set(['∑','∫','∮','∬','√','∝','∠','∡']);
 function text(v,z){if(v==='أ')return alefText(z);
  if(v==='أب'){var A=alefText(z),B=text('ب',z);return{w:A.w+B.w+z*.04,a:Math.max(A.a,B.a),d:Math.max(A.d,B.d),draw:function(c,x,y){A.draw(c,x+B.w+z*.04,y);B.draw(c,x,y)}}}
  if(TAILED[v])return tailedText(v,z);v=conv(v);var flip=!ltr&&FLIP.has(v);if(!ltr)v=SWAP[v]||v;g.font=F(z);var sym=!/[\u0600-\u06FF]/.test(v);return{w:g.measureText(v).width+(/^(جا|جتا|ظا|قا|قتا|ظتا|لو)$/.test(v)?z*.25:0),a:z*(/[أآ]/.test(v)?1.08:.8),d:z*.3,draw:function(c,x,y){c.font=F(z);c.direction=ltr||sym?'ltr':'rtl';c.textAlign='right';if(flip){c.save();c.translate(x+this.w/2,y);c.scale(-1,1);c.fillText(v,this.w/2,0);c.restore()}else c.fillText(v,x+this.w,y)}}}
@@ -826,9 +827,23 @@ Object.entries({'ملف':'معادلة جديدة|ورقة العمل|أدرج �
  list.split('|').forEach(function(t){var b=document.createElement('button');b.textContent=t;b.onclick=function(){d.open=false;if(n==='مساعدة')say('اكتب من لوحة المفاتيح. / كسر، ^ أس، _ دليل، الأسهم للتنقل، Ctrl+Z تراجع.');else press(t)};box.append(b)})});
 addEventListener('keydown',function(e){var tg=e.target&&e.target.closest?e.target:null;if(tg&&tg.closest('input,select,summary,[contenteditable]'))return;var k=e.key;if(tg&&tg.closest('button')&&(k===' '||k==='Enter'))return;var f;
  if(e.ctrlKey||e.metaKey)f={z:function(){return (swap(undo,redo));},y:function(){return (swap(redo,undo));},c:copy,x:cut,v:paste,a:all}[k.toLowerCase()];
- else f={Backspace:deleteBackward,Delete:deleteForward,ArrowLeft:function(){return (moveCursor(1));},ArrowRight:function(){return (moveCursor(-1));},ArrowUp:function(){return (step(-1));},ArrowDown:function(){return (step(1));},'/':function(){return (press('كسر'));},'^':function(){return (press('أس'));},'_':function(){return (press('دليل'));},Tab:function(){return (step(1));},Enter:function(){return (press('سطر جديد'));},'(':function(){return (press('( )'));},'[':function(){return (press('[ ]'));},'{':function(){return (press('{ }'));},'|':function(){return (press('مطلق'));}}[k]
+ else f={Backspace:deleteBackward,Delete:deleteForward,ArrowLeft:function(){return (moveCursor(1));},ArrowRight:function(){return (moveCursor(-1));},ArrowUp:function(){return (step(-1));},ArrowDown:function(){return (step(1));},'/':typeFraction,'^':function(){return (press('أس'));},'_':function(){return (press('دليل'));},Tab:function(){return (step(1));},Enter:function(){return (press('سطر جديد'));},'(':function(){return (press('( )'));},'[':function(){return (press('[ ]'));},'{':function(){return (press('{ }'));},'|':function(){return (press('مطلق'));}}[k]
+  ||((k===')'||k===']'||k==='}')&&closeBracket(k))
+  ||(!ltr&&{'.':1,',':1,'?':1,';':1}[k]&&function(){return (ins(T({'.':'٫',',':'،','?':'؟',';':'؛'}[k])));})
   ||(k.length===1&&(function(){return (ins(T(/\d/.test(k)?'٠١٢٣٤٥٦٧٨٩'[k]:k==='-'?'−':k==='*'?'×':k)));}));
  if(f){e.preventDefault();f()}});
+/* الكسر يأخذ العدد أو الحد الذي قبل المؤشر بسطًا له */
+function typeFraction(){var i=pos;
+ while(i>0&&(path[i-1].t==='sup'||path[i-1].t==='sub'))i--;
+ if(i>0){var n=path[i-1];
+  if(n.t==='x'&&/^[0-9٠-٩٫]$/.test(n.v)){while(i>0&&path[i-1].t==='x'&&/^[0-9٠-٩٫]$/.test(path[i-1].v))i--}
+  else if(n.t!=='x'||!/^[+−×÷=<>≤≥≠±(،؛ ]$/.test(n.v))i--}
+ if(i===pos){press('كسر');return}
+ snap();var num=path.splice(i,pos-i),den=[],f={t:'frac',s:[num,den]};path.splice(i,0,f);pos=i+1;go(den)}
+/* قوس الإغلاق من لوحة المفاتيح يُخرج المؤشر من القالب */
+function closeBracket(k){var o={')':'()',']':'[]','}':'{}'}[k],hit=null;
+ (function find(row){row.forEach(function(n,i){(n.s||[]).forEach(function(r){if(r===path&&n.t==='grid'&&n.o===o)hit={row:row,i:i};find(r)})})})(root);
+ if(!hit)return null;return function(){go(hit.row);pos=hit.i+1;draw()}}
 var AR=function(s){return (String(s).replace(/\d/g,function(d){return ('٠١٢٣٤٥٦٧٨٩'[d]);}).replace(/-/g,'−').replace(/\./g,'٫'));};
 var EN=function(s){return (String(s===null||s===undefined?'':s).replace(/[٠-٩]/g,function(d){return (d.charCodeAt(0)-1632);}).replace(/٫/g,'.').replace(/[−–]/g,'-').trim());};
 var NUM=function(s,d){var v=parseFloat(EN(s).replace(/(\d)-$/,'$1'));return isFinite(v)?v:d};
@@ -1187,7 +1202,8 @@ function mnode(n){var s=n.s;
  return''}
 var hasFig=function(a){return (a.some(function(n){return (n.t==='fig'||(n.s||[]).some(hasFig));}));};
 function mathml(){if(!root.length)return'';if(hasFig(root)){say('الرسوم تُنسخ صورةً لا معادلةً.');return''}return'<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"'+(ltr?'':' dir="rtl"')+'>'+mrow(root)+'</math>'}
-function latex(a){a=normalizePrimes(JSON.parse(JSON.stringify(a)));return a.map(function(n){var s=(n.s||[]).map(latex);if(n.t==='x'){var v=conv(plainSet(n.v));return/[\u0600-\u06FF]/.test(v)&&!/^[٠-٩۰-۹٫]+$/.test(v)?'\\text{'+v+'}':v.replace(/[%{}#&_]/g,'\\$&')}
+var TEX={'≤':'le','≥':'ge','≠':'ne','≈':'approx','≡':'equiv','±':'pm','∓':'mp','×':'times','÷':'div','−':'mathbin{-}','∈':'in','∉':'notin','⊂':'subset','⊃':'supset','⊆':'subseteq','∪':'cup','∩':'cap','∅':'emptyset','∞':'infty','π':'pi','θ':'theta','α':'alpha','β':'beta','Δ':'Delta','Σ':'Sigma','μ':'mu','σ':'sigma','∴':'therefore','∵':'because','→':'rightarrow','←':'leftarrow','↔':'leftrightarrow','⇒':'Rightarrow','⇐':'Leftarrow','⇔':'Leftrightarrow','∠':'angle','⊥':'perp','∥':'parallel','△':'triangle','∀':'forall','∃':'exists','∝':'propto','°':'degree'};
+function latex(a){a=normalizePrimes(JSON.parse(JSON.stringify(a)));return a.map(function(n){var s=(n.s||[]).map(latex);if(n.t==='x'){var v=conv(plainSet(n.v));return/[\u0600-\u06FF]/.test(v)&&!/^[٠-٩۰-۹٫]+$/.test(v)?'\\text{'+v+'}':TEX[v]?'\\'+TEX[v]+' ':v.replace(/[%{}#&_]/g,'\\$&')}
   if(n.t==='frac')return'\\frac{'+s[0]+'}{'+s[1]+'}';if(n.t==='sqrt')return'\\sqrt'+(s[1]?'['+s[1]+']':'')+'{'+s[0]+'}';if(n.t==='sup')return'^{'+s[0]+'}';if(n.t==='sub')return'_{'+s[0]+'}';
   if(n.t==='big')return({'∑':'\\sum','∏':'\\prod','∫':'\\int','∮':'\\oint','∬':'\\iint','⋃':'\\bigcup','⋂':'\\bigcap'}[n.o]||'\\lim')+'_{'+s[0]+'}'+(s[1]!==undefined?'^{'+s[1]+'}':'')+' ';
   if(n.t==='over')return'\\'+({0:'overline',1:'overrightarrow',2:'overline',3:'overleftrightarrow',a:'overparen','^':'widehat','~':'widetilde','.':'dot','..':'ddot',u:'underline',box:'boxed','/':'cancel',x:'xcancel','-':'sout'}[n.o])+'{'+s[0]+'}';
