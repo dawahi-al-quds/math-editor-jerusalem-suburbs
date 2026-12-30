@@ -1780,6 +1780,129 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     g: '5',
     l: null
   };
+  /* ═════════ فاحص الورقة وجدول المواصفات ═════════ */
+  var LEVELS = [t('معرفة وتذكّر', 'Knowledge'), t('فهم واستيعاب', 'Understanding'), t('تطبيق', 'Application'), t('مهارات عليا', 'Higher order')];
+  var latin = function (v) {
+    return parseInt(String(v || '').replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }), 10) || 0;
+  };
+  var qName = function (i) { return t('السؤال ', 'Question ') + num(i + 1); };
+  var unbalanced = function (s) {
+    /* ترقيم مثل «١)» أو «أ)» ليس قوسًا ناقصًا */
+    var x = String(s || '').replace(/(^|\s)[0-9٠-٩ء-يa-zA-Z]\)/g, '$1');
+    return [['(', ')'], ['[', ']'], ['{', '}']].some(function (b) { return x.split(b[0]).length !== x.split(b[1]).length; });
+  };
+  var emptySlot = function (row) {
+    return (row || []).some(function (n) {
+      var s = n.s || [], need = n.t === 'frac' ? [0, 1] : n.t === 'sqrt' || n.t === 'sup' || n.t === 'sub' ? [0] : [];
+      return need.some(function (k) { return !s[k] || !s[k].length; }) || s.some(emptySlot);
+    });
+  };
+  var checkPaper = function () {
+    var out = [], seen = {};
+    if (!_paper.qs.length) return [t('الورقة فارغة.', 'The paper is empty.')];
+    _paper.qs.forEach(function (q, i) {
+      var say_ = function (ar, en) { out.push(qName(i) + ': ' + t(ar, en)); };
+      var text = String(q.t || '').trim();
+      if (!text && !q.m && !q.u && !q.tb) say_('فارغ.', 'is empty.');
+      if (text.indexOf('اكتب نص السؤال هنا') > -1) say_('لم يُكتب نصّه بعد.', 'text has not been written.');
+      if (unbalanced(text) || unbalanced(q.a)) say_('فيه قوس غير مغلق.', 'has an unmatched bracket.');
+      if (emptySlot(q.m) || emptySlot(q.am)) say_('في معادلته خانة فارغة.', 'equation has an empty box.');
+      if (!(+q.marks)) say_('بلا علامة.', 'has no mark.');
+      if (!String(q.a || '').trim() && !q.am) say_('بلا إجابة في نموذج الإجابة.', 'has no answer.');
+      var key = JSON.stringify([text, q.m || null, q.u || null, q.tb || null]);
+      if (seen[key]) say_('مكرر، يطابق ' + seen[key] + '.', 'repeats ' + seen[key] + '.');
+      else seen[key] = qName(i);
+    });
+    var full = latin(_paper.head.full);
+    if (full && full !== total()) out.push(t('مجموع علامات الأسئلة ' + num(total()) + '، والعلامة الكلية ' + num(full) + '.', 'Question marks add to ' + total() + ', but the full mark is ' + full + '.'));
+    return out;
+  };
+  /* الصفوف: الدروس، الأعمدة: مستويات الأهداف؛ كل خلية مجموع العلامات (وعدد الأسئلة) */
+  var specRows = function () {
+    var names = [], cells = {};
+    var add = function (r, c, m) {
+      var k = r + '|' + c, x = cells[k] || (cells[k] = { n: 0, m: 0 });
+      x.n++; x.m += m;
+    };
+    _paper.qs.forEach(function (q) {
+      var les = String(q.les || '').trim() || t('غير محدد', 'Unspecified');
+      var r = names.indexOf(les);
+      if (r < 0) r = names.push(les) - 1;
+      var c = q.lvl === undefined || q.lvl === '' ? LEVELS.length : +q.lvl, m = +q.marks || 0;
+      add(r, c, m); add(r, 'all', m); add('all', c, m); add('all', 'all', m);
+    });
+    var cols = LEVELS.map(function (_, i) { return i; });
+    if (cells['all|' + LEVELS.length]) cols.push(LEVELS.length);
+    var cell = function (r, c) {
+      var x = cells[r + '|' + c];
+      return x ? num(x.m) + ' (' + num(x.n) + ')' : '—';
+    };
+    var sum = total();
+    var pct = function (r, c) {
+      var x = cells[r + '|' + c];
+      return sum ? num(Math.round((x ? x.m : 0) * 100 / sum)) + (EN ? '%' : '٪') : '—';
+    };
+    var rows = [[t('الدرس', 'Lesson')].concat(cols.map(function (c) { return c < LEVELS.length ? LEVELS[c] : t('غير محدد', 'Unspecified'); }), t('المجموع', 'Total'), t('الوزن', 'Weight'))];
+    names.forEach(function (n, r) {
+      rows.push([n].concat(cols.map(function (c) { return cell(r, c); }), cell(r, 'all'), pct(r, 'all')));
+    });
+    rows.push([t('المجموع', 'Total')].concat(cols.map(function (c) { return cell('all', c); }), cell('all', 'all'), pct('all', 'all')));
+    rows.push([t('الوزن', 'Weight')].concat(cols.map(function (c) { return pct('all', c); }), pct('all', 'all'), ''));
+    return rows;
+  };
+  var specTitle = function () { return t('جدول المواصفات', 'Table of specifications') + ' — ' + _paper.head.title; };
+  var specNote = t('في كل خانة: العلامة (وعدد الأسئلة بين قوسين).', 'Each cell: marks (number of questions).');
+  var specTable = function () {
+    return h('table', { style: 'width:100%;border-collapse:collapse;font-size:12px' }, specRows().map(function (r) {
+      return h('tr', {}, r.map(function (c) { return h('td', { style: 'border:1px solid #888;padding:3px 2px;text-align:center' }, c); }));
+    }));
+  };
+  var specXml = function () {
+    return Pp(R(specTitle(), { b: 1, sz: 32 }), true) + Pp(R(info()), true) + '<w:tbl><w:tblPr>' + (EN ? '' : '<w:bidiVisual/>') + '<w:tblW w:w="5000" w:type="pct"/><w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (s) {
+      return '<w:' + s + ' w:val="single" w:sz="4" w:color="888888"/>';
+    }).join('') + '</w:tblBorders></w:tblPr>' + specRows().map(function (r, i) {
+      return '<w:tr>' + r.map(function (c) { return '<w:tc><w:tcPr/>' + Pp(R(c, { b: i ? 0 : 1, sz: 22 }), true) + '</w:tc>'; }).join('') + '</w:tr>';
+    }).join('') + '</w:tbl>' + Pp(R(specNote, { sz: 20 }));
+  };
+  var specPrint = function () {
+    var old = $('kp-print');
+    if (old) old.parentNode.removeChild(old);
+    document.body.appendChild(h('div', { id: 'kp-print', dir: EN ? 'ltr' : 'rtl' }, h('h1', {}, specTitle()), h('p', { class: 'kp-info' }, info()), specTable(), h('p', {}, specNote)));
+    document.body.classList.add('kp-printing');
+    window.print();
+  };
+  var specDocx = function () {
+    download(zip([['[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'], ['_rels/.rels', rels([['rId1', 'officeDocument', 'word/document.xml']])], ['word/document.xml', docXml(specXml())]]), t('جدول المواصفات', 'specification-table') + '.docx');
+  };
+  var specInsert = function () {
+    var part = function (n, type, data) {
+      return '<pkg:part pkg:name="' + n + '" pkg:contentType="' + type + '"><pkg:xmlData>' + data + '</pkg:xmlData></pkg:part>';
+    };
+    var pkg = '<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">' + part('/_rels/.rels', 'application/vnd.openxmlformats-package.relationships+xml', rels([['rId1', 'officeDocument', 'word/document.xml']])) + part('/word/document.xml', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml', docXml(specXml())) + '</pkg:package>';
+    var fail = function () { alert(t('تعذّر الإدراج في Word.', 'Could not insert into Word.')); };
+    Word.run(function (ctx) {
+      ctx.document.getSelection().insertOoxml(pkg, Word.InsertLocation.replace);
+      return ctx.sync();
+    }).then(function () {
+      close();
+      say(t('أُدرج جدول المواصفات في Word.', 'Specification table inserted into Word.'));
+    }, fail);
+  };
+  var tools_ = function () {
+    var box = h('div', { 'aria-live': 'polite' });
+    var clear = function () { while (box.firstChild) box.removeChild(box.firstChild); };
+    return h('div', {}, h('div', { class: 'kp-row' }, button(t('فحص الورقة', 'Check the paper'), function () {
+      var found = checkPaper();
+      clear();
+      box.appendChild(found.length ? h('ul', {}, found.map(function (x) { return h('li', {}, x); })) : h('p', {}, t('✓ لم أجد ملاحظات.', '✓ No problems found.')));
+    }, 'kp-gold'), button(t('جدول المواصفات', 'Specification table'), function () {
+      clear();
+      if (!_paper.qs.length) return box.appendChild(h('p', {}, t('أضف أسئلة إلى الورقة أولًا.', 'Add questions to the paper first.')));
+      box.appendChild(h('div', { style: 'overflow-x:auto' }, specTable()));
+      box.appendChild(h('p', {}, specNote));
+      box.appendChild(h('div', { class: 'kp-row' }, inWord() ? [button(t('إدراج الجدول في Word', 'Insert table into Word'), specInsert, 'kp-go')] : [button(t('طباعة الجدول', 'Print table'), specPrint, 'kp-go'), button(t('الجدول ملف Word', 'Table as Word file'), specDocx)]));
+    }, 'kp-gold')), box);
+  };
   var VIEW = {
     about: function about(m) {
       m.append(active() ? h('p', {}, t('اشتراكك مفعّل: ', 'Your subscription is active: ') + PLAN[lic.plan] + t('، حتى ', ', until ') + date(lic.exp)) : h('p', {}, t('الكتابة والرموز والقوالب والنسخ وورقة العمل تبقى مجانية كما هي. وتضيف نسخة برو:', 'Writing, symbols, templates, copying and the worksheet stay free. Pro adds:')), featureList(), prices(), h('div', {
@@ -1853,6 +1976,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           }, field(t('الإجابة', 'Answer'), q.a || '', function (v) {
             q.a = v;
             persist();
+          }), field(t('الدرس', 'Lesson'), q.les || '', function (v) {
+            q.les = v;
+            persist();
+          }), select(t('مستوى الهدف', 'Objective level'), [['', '—']].concat(LEVELS.map(function (n, k) {
+            return [String(k), n];
+          })), q.lvl || '', function (v) {
+            q.lvl = v;
+            persist();
           }), field(t('العلامة', 'Marks'), q.marks || '', function (v) {
             q.marks = Math.max(0, parseInt(v.replace(/[٠-٩]/g, function (d) {
               return d.charCodeAt(0) - 1632;
@@ -1871,7 +2002,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             persist();
             _draw_();
           })));
-        })).concat([_paper.qs.length ? null : h('p', {}, t('الورقة فارغة. أضف أسئلة من البنك أو من ورقة العمل.', 'The paper is empty. Add questions from the bank or the worksheet.'))]));
+        })).concat([_paper.qs.length ? null : h('p', {}, t('الورقة فارغة. أضف أسئلة من البنك أو من ورقة العمل.', 'The paper is empty. Add questions from the bank or the worksheet.'))]).filter(Boolean));
       };
       var hd = _paper.head,
         f = function f(k, l) {
@@ -1893,7 +2024,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }, hd.title === v.title ? 'kp-gold' : '');
       })), h('div', {
         class: 'kp-row'
-      }, f('title', t('العنوان', 'Title')), f('school', t('المدرسة', 'School')), f('grade', t('الصف', 'Grade')), f('time', t('الزمن', 'Time')), f('note', t('التعليمات', 'Instructions'))), h('div', {
+      }, f('title', t('العنوان', 'Title')), f('school', t('المدرسة', 'School')), f('grade', t('الصف', 'Grade')), f('time', t('الزمن', 'Time')), f('note', t('التعليمات', 'Instructions')), f('full', t('العلامة الكلية', 'Full mark'))), h('div', {
         class: 'kp-row'
       }, button(t('إضافة من البنك', 'Add from bank'), function () {
         return panel('bank');
@@ -1916,7 +2047,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           persist();
           _draw_();
         }
-      })), list, h('div', {
+      })), list, tools_(), h('div', {
         class: 'kp-row'
       }, inWord() ? [button(t('إدراج الورقة في Word', 'Insert paper into Word'), function () {
         return insertWord(false);
