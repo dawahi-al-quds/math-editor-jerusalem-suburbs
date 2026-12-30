@@ -1209,7 +1209,7 @@ var el=function(n,x){return ('<m:'+n+'>'+x+'</m:'+n+'>');},val=function(n,v){ret
 var BLANK=function(){return (run('\u200b'));};
 /* قوسا الفترات في الاتجاه العربي كما يرسمهما المحرّر: o[0] على اليمين وo[1] على اليسار */
 var rtlEnds=function(o){return (Array.isArray(o)?[{r:'(',i:']',s:'['}[o[1]],{r:')',i:'[',s:']'}[o[0]]]:o==='{'?['','}']:ends(o));};
-var delim=function(l,r,body,small){return (el('d',el('dPr',val('begChr',l)+val('endChr',r)+(small?val('grow','0'):''))+el('e',body)));};
+var delim=function(l,r,body,small){return (el('d',el('dPr',val('begChr',l)+val('endChr',r)+val('shp','ctr')+(small?val('grow','0'):''))+el('e',body)));}; /* shp ctr: المحتوى في منتصف القوس في Word */
 var tallNodes=function(a){return a.some(function(n){return n.t==='frac'||n.t==='sqrt'||n.t==='big'||n.t==='grid'||(n.s&&n.s.some(tallNodes))})};
 function ommlNode(n){var s=n.s;
   if(n.t==='x'){var v=mirror(conv(plainSet(n.v)));if(v==='أ')return glyphRun('أ');if(v==='أب')return ltr?glyphRun('أ')+run('ب'):run('ب')+glyphRun('أ');if(!ltr&&FLIP.has(v))return glyphRun(v);return run('∧∨'.includes(v)?' '+v+' ':v)}
