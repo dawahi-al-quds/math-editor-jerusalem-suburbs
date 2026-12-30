@@ -637,7 +637,7 @@ function node(n,z){
   k.forEach(function(m,i){col[i%C]=Math.max(col[i%C],m.w);var R=rows[i/C|0]||(rows[i/C|0]={a:0,d:0});R.a=Math.max(R.a,m.a);R.d=Math.max(R.d,m.d)});
   var gap=14,W=col.reduce(function(s,v){return (s+v+gap);},0),H=rows.reduce(function(s,R){return (s+R.a+R.d+8);},0),b=12,a=H/2+z*.25,bow=9;
    /* قوس حول سطر واحد: معتدل على قد المحتوى، لجميع أشكال الأقواس */
-   if(k.length===1&&n.o!=='#'){a=Math.max(z*.72,k[0].a-z*.1);H=a+Math.max(z*.22,k[0].d-z*.08);b=8;gap=4;W=col[0]+gap;bow=Math.max(4,Math.min(9,H*.14))}
+   if(k.length===1&&n.o!=='#'){a=k[0].a+z*.1;H=a+k[0].d+z*.1;b=8;gap=4;W=col[0]+gap;bow=Math.max(4,Math.min(9,H*.14))} /* المحتوى في منتصف القوس تمامًا */
   return{w:W+b*2,a:a,d:H-a,draw:function(c,x,y,e){var t=y-a,B=t+H,M=t+H/2,L=x+b-3,Q=x+b+W+3;
    if(n.o==='()'){[[L,-bow],[Q,bow]].forEach(function(__p83){var __a84=__spread(__p83),X=__a84[0],d=__a84[1];c.beginPath();c.moveTo(X,t);c.quadraticCurveTo(X+d,M,X,B);c.stroke()})}
    if(n.o==='[]'){line(c,[[L+4,t],[L-4,t],[L-4,B],[L+4,B]]);line(c,[[Q-4,t],[Q+4,t],[Q+4,B],[Q-4,B]])}
