@@ -1224,7 +1224,7 @@ function ommlNode(n){var s=n.s;
    return el('borderBox',(n.o==='box'?'':el('borderBoxPr',['hideTop','hideBot','hideLeft','hideRight'].map(function(k){return (val(k,'1'));}).join('')+(n.o==='-'?val('strikeH','1'):val('strikeBLTR','1')+(n.o==='x'?val('strikeTLBR','1'):''))))+b)}
   if(n.t==='grid'){var __d144=ltr?ends(n.o):rtlEnds(n.o),__a145=__spread(__d144),l=__a145[0],r=__a145[1],rows=[];for(var k=0;k<s.length;k+=n.c)rows.push(s.slice(k,k+n.c));
    var body=rows.length===1&&n.c===1?ommlA(s[0]):el('m',rows.map(function(R){return (el('mr',(ltr?R:__spread(R).reverse()).map(function(c){return (el('e',ommlA(c)));}).join('')));}).join(''));
-   return l||r?delim(l,r,body):body}
+   return l||r?delim(l,r,body,rows.length===1&&n.c===1&&!tallNodes(s[0])):body} /* في Word المحتوى في منتصف القوس */
   return''}
 var isLim=function(o){return (o==='نها'||o==='lim');};
 var limit=function(n){return (el('limLow',el('e',run(n.o))+el('lim',ommlA(n.s[0]))));};
