@@ -21,33 +21,43 @@
   <p>جارٍ فتح خطّاط الرياضيات…</p>
 </div>
 <script>
-  /* صفحة دخول الإضافة (اللوحة الجانبية في الإصدارات القديمة):
-     تنتقل إلى المحرّر بالعربي دائماً، مهما كانت لغة واجهة الوورد.
-     صيغة قديمة (ES5) لتعمل على محرك وورد ٢٠١٩ وما قبله. */
+  /* صفحة اللوحة الجانبية في ملف التعريف (word-addin.html): كانت تحوّل إلى المحرّر
+     نفسه فيعروض تطبيق صفحة كاملة داخل لوحة ضيقة مشوهة. الآن تحوّل إلى صفحة
+     الأوامر بمعامل pane=1، فتفتح المحرّر في نافذة مستقلة كاملة إن كان الإصدار
+     يدعم نوافذ الحوار (أغلب الإصدارات)، أو تعرض زر فتح المحرّر في نافذة المتصفح
+     مع إرشاد النسخ كصورة — وهو أقصى الممكن في نسخ 2016/2019 المؤسسية التي لا
+     تدعم أزرار الشريط ولا النوافذ أبداً.
+     صيغة قديمة (ES5) لتعمل على محرك وورد ٢٠١٦/٢٠١٩ القديم. */
   var done = false;
+  var LATEST = 61;
   function go() {
     if (done) return; done = true;
-    var q = location.search ? location.search.replace(/^\?/, '') : '';
-    var parts = q ? q.split('&') : [];
-    var keep = [];
-    for (var i = 0; i < parts.length; i++) {
-      var p = parts[i];
-      if (!p) continue;
-      if (p.indexOf('word=') === 0 || p.indexOf('lang=') === 0) continue;
-      keep.push(p);
-    }
-    keep.push('word=1');
-    keep.push('lang=ar');
-    keep.push('v=60');
-    location.replace('index.html?' + keep.join('&'));
+    location.replace('commands.html?pane=1&lang=ar&b=' + LATEST);
+  }
+  /* (و) التحديث بلا كاش: نقرأ أحدث بناء من version.json (طلب لا يُخزَّن)، فإذا
+     نُشر بناء أحدث فتحنا عنوانه المستحدث مباشرة من أول مرة. */
+  function build() {
+    var x;
+    try {
+      x = new XMLHttpRequest();
+      x.open('GET', 'version.json?ts=' + Date.now(), true);
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        try {
+          var v = JSON.parse(x.responseText);
+          if (v && +v.build > LATEST) LATEST = +v.build;
+        } catch (e) {}
+        go();
+      };
+      x.send();
+    } catch (e) { go(); }
   }
   if (typeof Office !== 'undefined') {
-    /* المضيفات القديمة: Office.initialize، والجديدة: Office.onReady */
-    Office.initialize = function () { go(); };
-    if (Office.onReady) Office.onReady(go);
-    setTimeout(go, 4000);
+    Office.initialize = function () { build(); };
+    if (Office.onReady) Office.onReady(build);
+    setTimeout(build, 4000);
   } else {
-    go();
+    build();
   }
 </script>
 </body>

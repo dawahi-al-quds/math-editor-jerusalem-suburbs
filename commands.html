@@ -4,35 +4,84 @@
 <meta charset="utf-8">
 <title>خطّاط الرياضيات — أوامر Office</title>
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+  body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;background:#f2f6fb;color:#10213f}
+  .card{max-width:520px;margin:18px auto;padding:22px;background:#fff;border:2px solid #0d3b66;
+        border-radius:16px;box-shadow:0 8px 24px #0d3b6626;text-align:center}
+  .card h1{font-size:1.25rem;margin:0 0 8px;color:#0d3b66}
+  .card p{font-size:.98rem;line-height:1.7;margin:8px 0}
+  .card .eq{font-size:44px;font-weight:700;line-height:1.1}
+  .card .bar{height:5px;background:#c9a86a;border-radius:3px;margin:8px auto;width:64px}
+  .card button{font:700 1.05rem "Segoe UI",Tahoma,sans-serif;min-height:52px;padding:2px 22px;
+        margin:10px 4px;border-radius:12px;border:1px solid #11417f;cursor:pointer;
+        background:#185abd;color:#fff;box-shadow:0 3px 0 #11417f}
+  .card button:active{transform:translateY(2px);box-shadow:0 1px 0 #11417f}
+  .card button.open{background:#0f766e;border-color:#0a4f4a;box-shadow:0 3px 0 #0a4f4a}
+  .card small{display:block;color:#56657a;margin-top:10px;line-height:1.8}
+  #pane{display:none}
+</style>
+</head>
+<body>
+<div id="pane" class="card">
+  <div class="eq">س<div class="bar"></div>ص</div>
+  <h1>خطّاط الرياضيات</h1>
+  <p id="pane-status">جارٍ فتح خطّاط الرياضيات في نافذة مستقلة…</p>
+  <button id="pane-open" class="open" type="button">افتح خطّاط الرياضيات الآن</button>
+  <p>اكتب معادلتك في النافذة ثم اضغط <b>«إدراج في Word»</b> فتُدرج في المستند عند المؤشر قابلةً للتعديل.</p>
+  <small>إن لم تُفتح النافذة تلقائيًا فوق المستند، فاضغط الزر أعلاه.<br>
+  في إصدارات Word القديمة (نسخ المؤسسات 2016/2019) قد يتعذّر فتح النافذة داخل Word؛
+  استخدم زر <b>«المحرّر في نافذة المتصفح»</b> ثم انسخ المعادلة كصورة والصقها في المستند (Ctrl+V).</small>
+  <button id="pane-web" type="button">المحرّر في نافذة المتصفح</button>
+</div>
 <script>
-/* خطّاط الرياضيات: زر الشريط يفتح المحرّر في نافذة حوار مستقلة كبيرة،
-   لا لوحة جانبية. النافذة ترسل المعادلة هنا عبر messageParent،
-   وهذه الصفحة الأم تدرجها في Word مكان المؤشر، أو صورةً على شريحة PowerPoint.
+/* خطّاط الرياضيات: هذه الصفحة تعمل في ثلاثة أوضاع من الوجهة نفسها:
+   1) ملف دوال زر الشريط (كما في manifest): الدالة openMathWriter تفتح المحرّر في نافذة
+      حوار مستقلة كبيرة، والنافذة ترسل المعادلة هنا عبر messageParent فتُدرج في Word
+      مكان المؤشر، أو صورةً على شريحة PowerPoint.
+   2) لوحة جانبية للإصدارات القديمة (word-addin.html يحوّل إليها بمعامل pane=1):
+      تفتح نافذة الحوار تلقائيًا إن كان الإصدار يدعمها، وإلا عرضت زر فتح المحرّر في
+      نافذة متصفح كاملة مع إرشاد النسخ كصورة — أقصى الممكن فعليًا لكل إصدار.
+   3) نسخة قديمة من هذا الملف محفوظة في كاش Word: تعمل بالوضع الأول كما هي.
+   مهم: هذا الملف بصيغة JavaScript قديمة (ES5) عمداً، بلا async/await ولا fetch،
+   لأن Word/PowerPoint 2016/2019 يشغّلان الإضافات بمحرك قديم لا يفهمها؛ وجود أي صيغة
+   حديثة يُسقط السكربت كله عند التحليل فيصير الزر لا يفعل شيئاً بصمت. لا تُحدثوه. */
 
-   مهم: هذا الملف مكتوب بصيغة JavaScript قديمة (ES5) عمداً، بلا async/await
-   وبلا Promise من عندنا. وورد/بوربوينت ٢٠١٩ على ويندوز يشغّل الإضافات
-   بمحرّك متصفح قديم لا يفهم async/await، فوجودها كان يُسقط السكربت كله
-   عند التحليل ويصير زر الشريط لا يفعل شيئاً بصمت، بينما يعمل على الوورد
-   الأحدث. لا تُعد إدخال صيغ حديثة هنا. */
 var mathWriterDialog = null;
 var mathWriterEvent = null;
 var mathWriterRegistered = false;
+var BUILD = 61;            /* رقم بناء هذه النسخة */
+var LATEST = 61;            /* أحدث بناء منشور على الخادم (version.json) */
+var PANE = /[?&]pane=1(&|$)/.test(location.search);
+
+/* (و) التحديث بلا كاش: version.json يُطلب بمعامل زمني فلا يخدمه أي كاش، وإن كان
+   على الخادم بناء أحدث صار هو رقم عنوان نافذة المحرّر، فيفتح المعلم أحدث نسخة
+   من أول ضغطة زر بعد النشر مباشرة دون أي عمل من جهته. */
+function fetchBuild(cb) {
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', 'version.json?ts=' + Date.now(), true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      try {
+        var v = JSON.parse(x.responseText);
+        if (v && +v.build > LATEST) LATEST = +v.build;
+      } catch (e) {}
+      if (cb) cb();
+    };
+    x.send();
+  } catch (e) { if (cb) cb(); }
+}
+
+/* عنوان نافذة المحرّر: معامل b برقم البناء الأحدث يضمن عنواناً مستحدثاً لا يخدمه كاش */
+function editorUrl() {
+  return 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&lang=ar&b=' + LATEST;
+}
 
 function registerMathWriter() {
   if (mathWriterRegistered) return;
   mathWriterRegistered = true;
   if (typeof Office !== "undefined" && Office.actions && Office.actions.associate) {
     try { Office.actions.associate('openMathWriter', openMathWriter); } catch (e) {}
-  }
-}
-
-/* المضيفات القديمة تستدعي Office.initialize، والجديدة تدعم Office.onReady.
-   نسجّل في الحالتين، والتسجيل نفسه لا يتكرر. الدالة openMathWriter معرّفة
-   في النطاق العام أيضاً كما يتطلب ExecuteFunction في ملف التعريف. */
-if (typeof Office !== "undefined") {
-  Office.initialize = function () { registerMathWriter(); };
-  if (Office.onReady) {
-    Office.onReady(function () { registerMathWriter(); });
   }
 }
 
@@ -224,10 +273,9 @@ function onDialogMessage(arg) {
   try {
   insertPayload(data, function (err, message) {
     if (!err) {
-      /* أخبر النافذة بالنجاح ثم أغلقها كما طلب الأستاذ: صفحة التبويب
-         تختفي بعد الإدراج ويرجع المعلم للمستند مباشرة. مهلة قصيرة
-         حتى تصل رسالة النجاح ويراها قبل الإغلاق. عند الفشل تبقى
-         مفتوحة مع رسالة واضحة (أسفل). */
+      /* أخبر النافذة بالنجاح ثم أغلقها كما طلب الأستاذ: صفحة التبويب تختفي بعد
+         الإدراج ويرجع المعلم للمستند مباشرة. مهلة قصيرة حتى تصل رسالة النجاح
+         ويراها قبل الإغلاق. عند الفشل تبقى مفتوحة مع رسالة واضحة (أسفل). */
       replyToDialog(true, message);
       setTimeout(closeDialog, 350);
     } else {
@@ -247,21 +295,23 @@ function onDialogEvent() {
   /* أغلق المستخدم النافذة بنفسه */
   mathWriterDialog = null;
   finishEvent();
+  if (PANE) paneStatus('أغلقتَ نافذة خطّاط الرياضيات. اضغط الزر لفتحها من جديد.');
 }
 
 function openMathWriter(event) {
-  mathWriterEvent = event;
-  var url = 'https://dawahi-al-quds.github.io/math-editor-jerusalem-suburbs/index.html?word=1&dialog=1&lang=ar&v=60';
+  mathWriterEvent = event || null;
   if (typeof Office === "undefined" || !Office.context || !Office.context.ui ||
       !Office.context.ui.displayDialogAsync) {
     finishEvent();
+    if (PANE) paneFallback('هذا الإصدار من Office لا يدعم فتح النوافذ المستقلة داخل المستند.');
     return;
   }
-  Office.context.ui.displayDialogAsync(url,
-    { height: 80, width: 80, displayInIframe: false },
+  Office.context.ui.displayDialogAsync(editorUrl(),
+    { height: 95, width: 95, displayInIframe: false },
     function (result) {
       if (result.status !== Office.AsyncResultStatus.Succeeded) {
         finishEvent();
+        if (PANE) paneFallback('تعذّر فتح نافذة خطّاط الرياضيات في هذا الإصدار.');
         return;
       }
       mathWriterDialog = result.value;
@@ -269,9 +319,49 @@ function openMathWriter(event) {
       mathWriterDialog.addEventHandler(Office.EventType.DialogEventReceived, onDialogEvent);
       /* لا نستدعي event.completed() إلا بعد إغلاق النافذة،
          حتى يبقى ملف الأوامر حياً لاستقبال رسالة الإدراج */
+      if (PANE) paneStatus('نافذة خطّاط الرياضيات مفتوحة. اكتب معادلتك ثم اضغط «إدراج في Word».');
     });
 }
+
+/* ────────── وضع اللوحة الجانبية (الإصدارات القديمة) ────────── */
+function paneStatus(text) {
+  var el = document.getElementById('pane-status');
+  if (el) el.textContent = text;
+}
+function paneFallback(text) {
+  paneStatus(text + ' استخدم الأزرار أدناه.');
+}
+function paneInit() {
+  var pane = document.getElementById('pane');
+  var openBtn = document.getElementById('pane-open');
+  var webBtn = document.getElementById('pane-web');
+  if (!pane) return;
+  pane.style.display = 'block';
+  if (openBtn) openBtn.onclick = function () { openMathWriter(null); };
+  if (webBtn) webBtn.onclick = function () {
+    /* نافذة متصفح كاملة: المحرّر يعمل فيها كالموقع، والنسخ كصورة ثم اللصق في Word */
+    try { window.open(editorUrl().replace('&dialog=1', ''), '_blank'); }
+    catch (e) {}
+  };
+  /* افتح نافذة الحوار تلقائيًا: المعلم لا يفعل شيئًا */
+  openMathWriter(null);
+}
+
+/* المضيفات القديمة تستدعي Office.initialize، والجديدة تدعم Office.onReady.
+   نسجّل في الحالتين، والتسجيل نفسه لا يتكرر. الدالة openMathWriter معرّفة في
+   النطاق العام أيضاً كما يتطلب ExecuteFunction في ملف التعريف. */
+if (typeof Office !== "undefined") {
+  Office.initialize = function () { registerMathWriter(); fetchBuild(function(){ if (PANE) paneInit(); }); };
+  if (Office.onReady) {
+    Office.onReady(function () {
+      registerMathWriter();
+      fetchBuild(function () { if (PANE) paneInit(); });
+    });
+  }
+} else if (PANE) {
+  /* خارج Office (متصفح عادي): اعرض الواجهة فقط */
+  paneInit();
+}
 </script>
-</head>
-<body></body>
+</body>
 </html>
