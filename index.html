@@ -1302,7 +1302,10 @@ function ommlNode(n){var s=n.s;
       المجذور كله يبقى نصاً قابلاً للتحرير داخل Word. */
    var tick=glyphRun('√bar').replace('<w:rPr>','<w:rPr><w:spacing w:val="-900"/>');
    var sign=s[1]?el('sPre',el('sub',SBLANK())+el('sup',script(function(){return (ommlA(s[1]))}))+el('e',tick)):tick;
-   return '<m:phant><m:phantPr><m:show m:val="1"/><m:zeroWid m:val="1"/></m:phantPr><m:e>'+sign+'</m:e></m:phant>'+ommlA(s[0])}
+   // Keep the radicand and the right-hand root sign in one editable Word structure.
+   // A zero-width phantom leaves the radicand outside the sign's layout.
+   var frame=el('borderBoxPr',val('hideLeft','1')+val('hideBot','1')+val('hideRight','1'));
+   return el('borderBox',frame+el('e',ommlA(s[0])+sign))}
   if(n.t==='over'){var b=el('e',ommlA(s[0]));
    if(n.o===0||n.o==='u')return el('bar',el('barPr',val('pos',n.o===0?'top':'bot'))+b);
    if(n.o in ACC)return el('acc',el('accPr',val('chr',{1:ltr?'\u20d7':'\u20d6',2:'\u033f',3:'\u20e1',a:'\u0311','^':'\u0302','~':'\u0303','.':'\u0307','..':'\u0308'}[n.o]))+b);
