@@ -49,8 +49,8 @@
 var mathWriterDialog = null;
 var mathWriterEvent = null;
 var mathWriterRegistered = false;
-var BUILD = 63;            /* رقم بناء هذه النسخة */
-var LATEST = 63;            /* أحدث بناء منشور على الخادم (version.json) */
+var BUILD = 85;            /* رقم بناء هذه النسخة */
+var LATEST = 85;            /* أحدث بناء منشور على الخادم (version.json) */
 var PANE = /[?&]pane=1(&|$)/.test(location.search);
 
 /* (و) التحديث بلا كاش: version.json يُطلب بمعامل زمني فلا يخدمه أي كاش، وإن كان
@@ -197,7 +197,25 @@ function insertPicture(data, editableFailed, done) {
   }
 }
 
+/* Match standalone radical pictures to the Word insertion font. */
+function fitRootRuns(xml,ratio){return xml.replace(/<w:r>[\s\S]*?<\/w:r>/g,function(run){if(!/name="word-root-\d+\.png"/.test(run)||run.indexOf('<w:drawing>')<0)return run;return run.replace(/<w:position\b[^>]*\/>/g,'').replace(/<(?:wp:extent|a:ext)\b[^>]*>/g,function(tag){return tag.replace(/\b(cx|cy)="(\d+)"/g,function(_,attr,val){return attr+'="'+Math.max(1,Math.round(Number(val)*ratio))+'"';});});});}
 function insertPayload(data, done) {
+  if (!data.ooxml || !data.wordSize || !/name="word-root-\d+\.png"/.test(data.ooxml) ||
+      typeof Word === 'undefined' || !Word.run || isPowerPoint()) {
+    insertPayloadUnfitted(data, done); return;
+  }
+  var size = null;
+  runWord(function (ctx) {
+    var font = ctx.document.getSelection().font;
+    font.load('size');
+    return ctx.sync().then(function () { size = font.size; });
+  }, function () {
+    if (size > 0) data.ooxml = fitRootRuns(data.ooxml, size / Number(data.wordSize));
+    insertPayloadUnfitted(data, done);
+  });
+}
+
+function insertPayloadUnfitted(data, done) {
   if (isPowerPoint()) {
     /* PowerPoint لا يقبل OMML: المعادلة صورة PNG على الشريحة الحالية */
     if (!data.pngBase64) { done(new Error('empty payload')); return; }

@@ -495,7 +495,7 @@ if(oldEngine){
    عنوان مستحدث لا يخدمه أي كاش، فيصل التحديث في أول فتح بعد النشر مباشرة.
    مرة واحدة في الجلسة، وبصيغة XHR القديمة لكل المحركات. */
 (function(){
- var BUILD=84;
+ var BUILD=85;
  try{
   if(/[?&]b=\d+/.test(location.search))return;
   if(sessionStorage.getItem('kmHealed'))return;
@@ -1411,7 +1411,7 @@ function inlineRadicalParagraph(a){
   if(n.t!=='sqrt'){text.push(n);return}
   flush();
   var id=wordRootImageId,raw=ommlNode(n),g=GLYPH_IMG['word-root-'+id],pt=+$('wsize').value*1.35;
-  var shift=-Math.round(pt*g.drop*2);
+  var shift=0;
   var rpr='<w:rPr>'+(shift?'<w:position w:val="'+shift+'"/>':'')+'</w:rPr>';
   var run=raw.replace('<m:r><m:rPr><m:nor/></m:rPr><w:rPr></w:rPr>','<w:r>'+rpr).replace('</m:r>','</w:r>');
   parts.push(run);
@@ -1659,6 +1659,7 @@ html:has(dialog[open]){overflow:hidden}
       if(!ooxml&&!b64)throw new Error('empty export');
       Office.context.ui.messageParent(JSON.stringify({
         type:'math-writer-insert',
+        wordSize:+$('wsize').value,
         ooxml:ooxml,
         pngBase64:b64,
         width:canvas?canvas.width/3*0.75:0,
