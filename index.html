@@ -452,6 +452,8 @@ if(oldEngine){
 .old dialog{margin-left:-380px}
 }
 </style>
+<style>.extraDialog{width:min(92vw,640px)!important}.extraDialog h2,.extraDialog input,.extraBody,.extraActions{width:100%}.extraDialog input{box-sizing:border-box}.extraBody{display:flex;flex-wrap:wrap;gap:8px;max-height:42vh;overflow:auto;line-height:1.6}.extraBody button{font:inherit;min-height:40px;padding:4px 12px;border:1px solid #c5d2e3;border-radius:9px;box-shadow:none;background:#eef4fa;color:#0d3b66}.extraActions{display:flex;gap:8px;justify-content:flex-end}#extraTools button{font-size:1rem}</style>
+<style>.km-compact #pro .cats,.km-compact #pro .quick,.km-compact #rib{display:none!important}</style>
 </head>
 <body>
 <main>
@@ -487,7 +489,7 @@ if(oldEngine){
 <ol id="sheet"></ol>
 <p contenteditable="true">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق</p>
 <div class="no"><h2>معادلاتي</h2><div class="keys"><button class="wide main" id="keep">احفظ المعادلة</button><label class="wide">لون الصورة <input type="color" id="color" value="#000000"></label></div><div id="mine"></div></div>
-<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٨٧</footer>
+<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٨٨</footer>
 </main>
 <script>
 /* (و) التحديث الفوري بلا كاش: نسأل version.json (طلبه لا يُخزَّن أبداً) عن رقم البناء
@@ -495,7 +497,7 @@ if(oldEngine){
    عنوان مستحدث لا يخدمه أي كاش، فيصل التحديث في أول فتح بعد النشر مباشرة.
    مرة واحدة في الجلسة، وبصيغة XHR القديمة لكل المحركات. */
 (function(){
- var BUILD=87;
+ var BUILD=88;
  try{
   if(/[?&]b=\d+/.test(location.search))return;
   if(sessionStorage.getItem('kmHealed'))return;
@@ -522,9 +524,9 @@ var snap=function(){undo.push(JSON.stringify(root));redo=[]};
 function swap(a,b){if(!a.length)return;b.push(JSON.stringify(root));root=JSON.parse(a.pop());go(root)}
 var font='Amiri',digits,ltr;
 var F=function(s){return ((window.kmStyle||'')+' '+s+'px "'+font+'", serif');};
-function conv(v){return digits?v.replace(/[٠-٩]/g,function(d){return (digits[d.charCodeAt(0)-1632]);}):v}
+function conv(v){if(digits==='as')return v;var set=digits||'٠١٢٣٤٥٦٧٨٩';return v.replace(/[0-9٠-٩۰-۹]/g,function(d){var n=d.charCodeAt(0);return set[n>=1776?n-1776:n>=1632?n-1632:n-48]})}
 var T=function(v){return (({t:'x',v:v}));},N=function(t){var s=Array.prototype.slice.call(arguments,1);return (({t:t,s:s}));};
-var isNum=function(v){return (/^[٠-٩٫]+$/.test(v));};
+var isNum=function(v){return (/^[0-9٠-٩۰-۹٫.]+$/.test(v));};
 /* شرطة المشتقة وإشارة مجموعة الأعداد أسٌّ مرتفع بعد الحرف منطقيًا، فتظهر فوقه
    على يساره في الاتجاه العربي: ق ثم ′ ثم (أ)، وص ثم ⁺ — لا ملتصقة بالحرف
    داخل رمز واحد فتظهر بمستواه على السبورة وتنقلب يمينه في Word */
@@ -563,7 +565,7 @@ function ins(n){snap();var l=path[pos-1];
   if(l.t==='sup'&&l.s[0].length===1&&/^′+$/.test(l.s[0][0].v))l.s[0][0].v+=n.v==='″'?'′′':n.v;
   else path.splice(pos++,0,primeSup(n.v));
   draw();return}
- if(n.t==='x'&&l&&l.t==='x'&&((isNum(n.v)&&isNum(l.v))||(/^[\u0621-\u064A]$/.test(n.v)&&/^[\u0621-\u064A]+$/.test(l.v))))l.v+=n.v;else path.splice(pos++,0,n);
+ if(n.t==='x'&&!n.plainText&&l&&!l.plainText&&l.t==='x'&&((isNum(n.v)&&isNum(l.v))||(/^[\u0621-\u064A]$/.test(n.v)&&/^[\u0621-\u064A]+$/.test(l.v))))l.v+=n.v;else path.splice(pos++,0,n);
  normalizePrimes(path);
  if(n.s)go(n.s[0]);else draw()}
 function slots(r,a){if(a===undefined)a=[];a.push(r);r.forEach(function(n){return ((n.s||[]).forEach(function(s){return (slots(s,a));}));});return a}
@@ -857,7 +859,7 @@ addEventListener('keydown',function(e){var tg=e.target&&e.target.closest?e.targe
  else f={Backspace:deleteBackward,Delete:deleteForward,ArrowLeft:function(){return (moveCursor(1));},ArrowRight:function(){return (moveCursor(-1));},ArrowUp:function(){return (step(-1));},ArrowDown:function(){return (step(1));},'/':typeFraction,'^':function(){return (press('أس'));},'_':function(){return (press('دليل'));},Tab:function(){return (step(1));},Enter:function(){return (press('سطر جديد'));},'(':function(){return (press('( )'));},'[':function(){return (press('[ ]'));},'{':function(){return (press('{ }'));},'|':function(){return (press('مطلق'));}}[k]
   ||((k===')'||k===']'||k==='}')&&closeBracket(k))
   ||(!ltr&&{'.':1,',':1,'?':1,';':1}[k]&&function(){return (ins(T({'.':'٫',',':'،','?':'؟',';':'؛'}[k])));})
-  ||(k.length===1&&(function(){return (ins(T(/\d/.test(k)?'٠١٢٣٤٥٦٧٨٩'[k]:k==='-'?'−':k==='*'?'×':k)));}));
+  ||(k.length===1&&(function(){return (ins(T(/\d/.test(k)?(digits==='as'?k:'٠١٢٣٤٥٦٧٨٩'[k]):k==='-'?'−':k==='*'?'×':k)));}));
  if(f){e.preventDefault();f()}});
 /* الكسر يأخذ العدد أو الحد الذي قبل المؤشر بسطًا له */
 function typeFraction(){var i=pos;
@@ -1299,7 +1301,7 @@ var pro=E('div','no');pro.id='pro';$('icons').before(pro);
 var fmt=E('div','prow');pro.append(fmt);
 var act=function(label,title,fn,cls){var b=E('button',cls,label);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.onclick=function(){b.blur();fn()};fmt.append(b);return b};
 var seg=E('span','seg');fmt.append(seg);
-[['١٢٣',0],['123','0123456789'],['۱۲۳','۰۱۲۳۴۵۶۷۸۹']].forEach(function(__p138,i){var __a139=__spread(__p138),n=__a139[0],d=__a139[1];var b=E('button','',n);b.type='button';b.setAttribute('aria-pressed',!i);b.onclick=function(){digits=d;__spread(seg.children).forEach(function(x){return (x.setAttribute('aria-pressed',x===b));});draw()};seg.append(b)});
+[['١٢٣',0],['123','0123456789'],['۱۲۳','۰۱۲۳۴۵۶۷۸۹'],['كما أكتب','as']].forEach(function(__p138,i){var __a139=__spread(__p138),n=__a139[0],d=__a139[1];var b=E('button','',n);b.type='button';b.setAttribute('aria-pressed',!i);b.onclick=function(){digits=d;__spread(seg.children).forEach(function(x){return (x.setAttribute('aria-pressed',x===b));});draw()};seg.append(b)});
 var fs=E('select');fs.setAttribute('aria-label','الخط');fs.title='الخط';
 var fontGroups=[['خطوط الرياضيات',[['خط وديع المقري','Wadih Al-Maqri'],['خط المزيري (مات تايب)','Al-Maziri'],['خط مطر (أحمد شكري)','Matar'],['خط زياد فلمبان','Ziad Falamiban'],['خط رموز الرياضيات العربية','Arabic Math Symbols'],['+ حمّل خطًا رياضيًا من جهازي','__upload']]],['خطوط عربية',[['أميري','Amiri'],['شهرزاد','Scheherazade New'],['نوتو نسخ','Noto Naskh Arabic'],['لطيف','Lateef'],['هرمطان','Harmattan'],['مركزي','Markazi Text'],['ميرزا','Mirza'],['عارف رقعة','Aref Ruqaa'],['ثابت ديكوتايب','Thabit DecoType'],['نوتو كوفي','Noto Kufi Arabic'],['ريم كوفي','Reem Kufi'],['القاهرة','Cairo'],['تجوال','Tajawal']]]];
 fontGroups.forEach(function(gr){var og=document.createElement('optgroup');og.label=gr[0];gr[1].forEach(function(n){og.appendChild(new Option(n[0],n[1]))});fs.appendChild(og)});
@@ -1335,6 +1337,70 @@ var favs=E('div','prow quick');pro.append(favs);
 function drawFav(){favs.replaceChildren(E('span','tag','♥ رموزي المفضلة'));fav.forEach(function(it,i){var b=key(it);b.oncontextmenu=function(e){e.preventDefault();fav.splice(i,1);keep();drawFav()};favs.append(b)});
  var add=E('button','pk','+');add.type='button';add.title='اضغط ثم اختر رمزًا من أي لوحة. للحذف: زر الفأرة الأيمن على الرمز.';add.setAttribute('aria-label','إضافة إلى المفضلة');add.onclick=function(e){e.stopPropagation();adding=!adding;(adding?add.classList.add('on'):add.classList.remove('on'));say(adding?'اختر الآن رمزًا من إحدى اللوحات لإضافته.':'')};favs.append(add)}
 drawFav();
+/* أدوات التحرير الإضافية */
+(function(){
+ var bar=E('div','prow');bar.id='extraTools';pro.append(bar);
+ var makeButton=function(label,fn){var b=E('button','',label);b.type='button';b.onclick=fn;return b};
+ var dlg=document.createElement('dialog');dlg.className='extraDialog';document.body.append(dlg);
+ var title=E('h2'),field=document.createElement('input'),body=E('div','extraBody'),actions=E('div','extraActions');
+ field.type='text';dlg.append(title,field,body,actions);
+ var mode='',editing=null;
+ function close(){dlg.close();editing=null}
+ var cancel=makeButton('إغلاق',close);
+ function textMode(){
+  mode='text';editing=null;
+  var prev=path[pos-1];if(prev&&prev.plainText){editing={row:path,index:pos-1,node:prev}}
+  title.textContent=editing?'تعديل النص':'إدراج نص داخل المعادلة';
+  field.value=editing?prev.v:'';field.placeholder='اكتب النص هنا';field.dir='auto';
+  body.textContent='يُدرج النص في موضع المؤشر، ويمكن تعديله بوضع المؤشر بعده والضغط على تعديل النص.';
+  actions.replaceChildren(makeButton(editing?'حفظ التعديل':'إدراج النص',submitText),cancel);
+  dlg.showModal();field.focus();field.select();
+ }
+ function submitText(){
+  var v=field.value;if(!v.trim())return;
+  if(editing&&editing.row[editing.index]===editing.node){snap();editing.node.v=v;draw()}
+  else ins({t:'x',v:v,plainText:true});
+  close();
+ }
+ function norm(s){return String(s||'').toLowerCase().replace(/[\u064b-\u065f\u0670ـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)});}
+ var catalogue=[];
+ P.forEach(function(group){group[2].forEach(function(it){
+  var label=it.title||it.s||(it.n&&it.n.title)||'';
+  if(label)catalogue.push({label:label,group:group[0],run:function(){use(it)}});
+ })});
+ Object.keys(FM).forEach(function(group){FM[group].forEach(function(f){catalogue.push({label:f[0],group:group,run:function(){put.apply(null,parse(f[1]))}})})});
+ FIG.forEach(function(f){catalogue.push({label:f[0],group:'رسوم وأشكال',run:function(){dialog(f[0],f[1])}})});
+ function showResults(){
+  var q=norm(field.value.trim()),matches=catalogue.filter(function(x){return !q||norm(x.label+' '+x.group).includes(q)});
+  if(q)Array.from(document.querySelectorAll('#khattatLibrary .libCard')).forEach(function(b){
+   if(norm(b.textContent).includes(q))matches.push({label:b.querySelector('b').textContent,group:'مكتبة خطّاط',run:function(){b.click()}});
+  });
+  body.replaceChildren();
+  if(!matches.length){body.textContent='لا توجد أدوات مطابقة. جرّب كلمة أخرى.';return}
+  matches.slice(0,60).forEach(function(x){var b=makeButton(x.label+' · '+x.group,function(){close();x.run()});body.append(b)});
+ }
+ function searchMode(){
+  mode='search';editing=null;title.textContent='البحث في الأدوات والقوانين';
+  field.value='';field.placeholder='اكتب اسم أداة أو قانون';field.dir='auto';
+  actions.replaceChildren(cancel);showResults();dlg.showModal();field.focus();
+ }
+ field.oninput=function(){if(mode==='search')showResults()};
+ field.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(mode==='text')submitText();else{var b=body.querySelector('button');if(b)b.click()}}};
+ var compact=makeButton('طي لوحات الرموز',function(){setCompact(!document.documentElement.classList.contains('km-compact'))});
+ function setCompact(on){
+  document.documentElement.classList.toggle('km-compact',on);
+  compact.textContent=on?'إظهار لوحات الرموز':'طي لوحات الرموز';
+  compact.setAttribute('aria-expanded',String(!on));
+  try{localStorage.setItem('km-palette-compact',on?'1':'0')}catch(e){}
+ }
+ var initiallyCompact=false;try{initiallyCompact=localStorage.getItem('km-palette-compact')==='1'}catch(e){}
+ setCompact(initiallyCompact);
+ bar.append(makeButton('نص داخل المعادلة / تعديل النص',textMode),makeButton('البحث في الأدوات',searchMode),compact);
+ find.onfocus=null;find.onchange=null;find.removeAttribute('list');
+ find.placeholder='ابحث عن أداة (Ctrl+K)';
+ find.onfocus=function(){find.blur();if(!dlg.open)searchMode()};
+})();
+
 /* التصدير */
 function copyText(t,msg){if(!t)return say('اكتب معادلة أولًا.');var fail=function(){var a=E('textarea');a.value=t;a.dir='ltr';a.style.cssText='width:100%;height:120px';$('img').replaceChildren(a);a.select();say('حدد النص أسفل الصفحة وانسخه.')};try{navigator.clipboard.writeText(t).then(function(){say(msg)},fail)}catch(e){fail()}}
 var esc=function(s){return (String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'));};
