@@ -465,9 +465,9 @@ if(oldEngine){
 <div class="keys" id="themes"></div><div class="keys" id="opts"></div>
 <p>الحاسبة: <input id="calc" dir="ltr" placeholder="١٢×(٣+٤)"> <output id="res"></output></p>
 </details>
-<details open><summary>رسومات</summary><div class="keys" id="figs"></div></details>
+<details><summary>رسومات</summary><div class="keys" id="figs"></div></details>
 <div class="keys" id="base"></div>
-<details open><summary>رموز وقوالب أكثر</summary>
+<details><summary>رموز وقوالب أكثر</summary>
 <div class="keys" id="nav"></div>
 <div class="keys" id="tpl"></div>
 <p>جدول: الصفوف <select id="rows"></select> الأعمدة <select id="cols"></select> <button id="table">أدرج الجدول</button></p>
@@ -1287,7 +1287,7 @@ var ctrlPr=function(){var sz=2*+$('wsize').value;return ('<m:ctrlPr><w:rPr><w:rF
    صريح يثبّت مقاس رمزَي القوس، وgrow=0 لخانة واحدة بسطر واحد يجعل القوس على قدّ
    المحتوى فلا يتمدد تحت الرقم أبداً، ويبقى التمدد الطبيعي للكسور والمصفوفات. */
 var delim=function(l,r,body,small){return (el('d',el('dPr',val('begChr',l)+val('endChr',r)+(small?val('grow','0'):'')+ctrlPr())+el('e',body)));};
-var tallRow=function(row){return row.some(function(m){return m.t==='frac'||m.t==='grid'||(m.s||[]).some(tallRow)})};
+var tallRow=function(row){return row.some(function(m){return m.t==='frac'||m.t==='grid'||m.t==='sqrt'||m.t==='over'||m.t==='big'||(m.s||[]).some(tallRow)})};
 function ommlNode(n){var s=n.s;
   if(n.t==='x'){var v=mirror(conv(plainSet(n.v)));if(v==='أ')return glyphRun('أ');if(v==='أب')return ltr?glyphRun('أ')+run('ب'):run('ب')+glyphRun('أ');if(!ltr&&FLIP.has(v))return glyphRun(v);return run('∧∨'.includes(v)?' '+v+' ':v)}
   if(n.t==='frac')return el('f',el('num',ommlA(s[0]))+el('den',ommlA(s[1])));
@@ -1888,7 +1888,7 @@ sec.innerHTML='<h2>مكتبة خطّاط</h2><p>قوالب من المنهاج �
 var filters=document.createElement('div');filters.className='libFilters';
 var search=document.createElement('input');search.id='libSearch';search.placeholder='ابحث عن قانون أو قالب';search.setAttribute('aria-label','ابحث في المكتبة');
 var grid=document.createElement('div');grid.className='libGrid';
-sec.append(filters,search,grid);
+var fold=document.createElement('details');fold.id='libFold';var sum=document.createElement('summary');sum.textContent='عرض القوالب والقوانين';fold.append(sum,filters,search,grid);sec.append(fold);
 var mine=document.getElementById('mine');
 if(mine&&mine.parentNode)mine.parentNode.before(sec);else document.querySelector('main').append(sec);
 var grade=0;
@@ -1919,13 +1919,38 @@ search.oninput=render;render();
 window.khattatLibraryCounts=DATA.reduce(function(a,x){a[x[0]]=(a[x[0]]||0)+1;return a},{});
 })();
 </script>
-<script src="en.js?v=63"></script>
-<script src="pro.js?v=63"></script>
+<script src="en.js?v=77"></script>
+<script src="pro.js?v=77"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){return (navigator.serviceWorker.register('sw.js').catch(function(){}));});
 }
 </script>
 
-<button id="kbBtn" style="display:none;position:fixed;bottom:110px;left:18px;z-index:99;background:#fff;color:#0d3b66;border:2px solid #0d3b66;border-radius:999px;padding:10px 16px;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.18)">⌨️ كيبورد</button><script>if(window.innerWidth<=600)document.getElementById('kbBtn').style.display='block';var kb=document.createElement('textarea');kb.style.cssText='position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(kb);kb.addEventListener('input',function(){var v=kb.value;kb.value='';for(var i=0;i<v.length;i++){window.dispatchEvent(new KeyboardEvent('keydown',{key:v[i],bubbles:true}));}});kb.addEventListener('keydown',function(e){if(e.key==='Backspace'||e.key==='Enter'){e.preventDefault();window.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,bubbles:true}));}});document.getElementById('kbBtn').onclick=function(){kb.focus();};document.addEventListener('click',function(e){if(window.innerWidth<=600&&e.target.closest&&e.target.closest('.keys button'))setTimeout(function(){kb.focus();},50);});</script></body>
+<button id="kbBtn" style="display:none;position:fixed;bottom:110px;left:18px;z-index:99;background:#fff;color:#0d3b66;border:2px solid #0d3b66;border-radius:999px;padding:10px 16px;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.18)">⌨️ كيبورد</button><script>if(window.innerWidth<=600)document.getElementById('kbBtn').style.display='block';var kb=document.createElement('textarea');kb.style.cssText='position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:0';document.body.appendChild(kb);kb.addEventListener('input',function(){var v=kb.value;kb.value='';for(var i=0;i<v.length;i++){window.dispatchEvent(new KeyboardEvent('keydown',{key:v[i],bubbles:true}));}});kb.addEventListener('keydown',function(e){if(e.key==='Backspace'||e.key==='Enter'){e.preventDefault();window.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,bubbles:true}));}});document.getElementById('kbBtn').onclick=function(){kb.focus();};document.addEventListener('click',function(e){if(window.innerWidth<=600&&e.target.closest&&e.target.closest('.keys button'))setTimeout(function(){kb.focus();},50);});</script><style>
+#work.min #board,#work.min #wfoot{display:none!important}
+#whead #kbBtn{position:static!important;box-shadow:none!important;padding:4px 12px!important}
+#work.min #whead>span{display:none!important}
+@media(max-width:600px){button{min-height:40px;min-width:40px}#work button{min-height:40px;padding:2px 8px}#whead,#whead span{gap:4px}#bar{position:static!important}}
+</style>
+<script>
+/* حفظ تلقائي للمعادلة، وزر لإخفاء السبورة حتى لا تغطي الأدوات */
+(function(){
+var KEY='km-autosave';
+function valid(a){return Array.isArray(a)&&a.every(function(n){return n&&typeof n.t==='string'&&(!n.s||(Array.isArray(n.s)&&n.s.every(valid)))})}
+var old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(old&&valid(old)&&old.length&&!root.length){try{root=old;go(root)}catch(e){root=[];go(root)}}
+var work=document.getElementById('work'),head=document.getElementById('whead'),last=JSON.stringify(root),btn=null;
+function setMin(on){if(!work||!btn)return;work.classList.toggle('min',on);btn.textContent=on?'▲ إظهار السبورة':'▼ إخفاء السبورة';btn.setAttribute('aria-expanded',on?'false':'true')}
+var prev=draw;
+draw=function(){prev.apply(this,arguments);var now=JSON.stringify(root);if(now!==last){last=now;try{localStorage.setItem(KEY,now)}catch(e){}if(work&&work.classList.contains('min'))setMin(false)}};
+if(head){
+ btn=document.createElement('button');btn.type='button';btn.id='wmin';
+ btn.onclick=function(){btn.blur();var on=!work.classList.contains('min');setMin(on);if(!on)draw()};
+ head.appendChild(btn);setMin(false);
+ var kb=document.getElementById('kbBtn');if(kb)head.appendChild(kb);
+}
+})();
+</script>
+</body>
 </html>
