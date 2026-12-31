@@ -487,7 +487,7 @@ if(oldEngine){
 <ol id="sheet"></ol>
 <p contenteditable="true">انتهت الأسئلة، مع تمنياتي لكم بالتوفيق</p>
 <div class="no"><h2>معادلاتي</h2><div class="keys"><button class="wide main" id="keep">احفظ المعادلة</button><label class="wide">لون الصورة <input type="color" id="color" value="#000000"></label></div><div id="mine"></div></div>
-<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٧٣</footer>
+<footer class="no" style="text-align:center;opacity:.65;font-size:.95rem;margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line)">© ٢٠٢٦ أ. عبد عمار — جميع الحقوق محفوظة · إصدار ٧٤</footer>
 </main>
 <script>
 /* (و) التحديث الفوري بلا كاش: نسأل version.json (طلبه لا يُخزَّن أبداً) عن رقم البناء
@@ -495,7 +495,7 @@ if(oldEngine){
    عنوان مستحدث لا يخدمه أي كاش، فيصل التحديث في أول فتح بعد النشر مباشرة.
    مرة واحدة في الجلسة، وبصيغة XHR القديمة لكل المحركات. */
 (function(){
- var BUILD=73;
+ var BUILD=74;
  try{
   if(/[?&]b=\d+/.test(location.search))return;
   if(sessionStorage.getItem('kmHealed'))return;
@@ -563,7 +563,7 @@ function ins(n){snap();var l=path[pos-1];
   if(l.t==='sup'&&l.s[0].length===1&&/^′+$/.test(l.s[0][0].v))l.s[0][0].v+=n.v==='″'?'′′':n.v;
   else path.splice(pos++,0,primeSup(n.v));
   draw();return}
- if(n.t==='x'&&isNum(n.v)&&l&&l.t==='x'&&isNum(l.v))l.v+=n.v;else path.splice(pos++,0,n);
+ if(n.t==='x'&&l&&l.t==='x'&&((isNum(n.v)&&isNum(l.v))||(/^[\u0621-\u064A]$/.test(n.v)&&/^[\u0621-\u064A]+$/.test(l.v))))l.v+=n.v;else path.splice(pos++,0,n);
  normalizePrimes(path);
  if(n.s)go(n.s[0]);else draw()}
 function slots(r,a){if(a===undefined)a=[];a.push(r);r.forEach(function(n){return ((n.s||[]).forEach(function(s){return (slots(s,a));}));});return a}
