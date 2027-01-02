@@ -49,8 +49,8 @@
 var mathWriterDialog = null;
 var mathWriterEvent = null;
 var mathWriterRegistered = false;
-var BUILD = 89;            /* رقم بناء هذه النسخة */
-var LATEST = 89;            /* أحدث بناء منشور على الخادم (version.json) */
+var BUILD = 90;            /* رقم بناء هذه النسخة */
+var LATEST = 90;            /* أحدث بناء منشور على الخادم (version.json) */
 var PANE = /[?&]pane=1(&|$)/.test(location.search);
 
 /* (و) التحديث بلا كاش: version.json يُطلب بمعامل زمني فلا يخدمه أي كاش، وإن كان
@@ -203,6 +203,8 @@ function fitRootRuns(xml,ratio){
   if(!/name="word-root-\d+\.png"/.test(run)||run.indexOf('<w:drawing>')<0)return run;
   return run.replace(/<w:position\b[^>]*w:val="(-?\d+)"[^>]*\/>/g,function(tag,n){
    return tag.replace(/w:val="-?\d+"/,'w:val="'+Math.round(Number(n)*ratio)+'"');
+  }).replace(/<(w:sz|w:szCs)\b[^>]*w:val="(\d+)"[^>]*\/>/g,function(tag,name,n){
+   return tag.replace(/w:val="\d+"/,'w:val="'+Math.max(1,Math.round(Number(n)*ratio))+'"');
   }).replace(/<(?:wp:extent|a:ext)\b[^>]*>/g,function(tag){
    return tag.replace(/\b(cx|cy)="(\d+)"/g,function(_,attr,val){return attr+'="'+Math.max(1,Math.round(Number(val)*ratio))+'"';});
   });
